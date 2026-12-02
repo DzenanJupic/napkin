@@ -74,6 +74,13 @@ async def test_key_boards_and_restart(state):
         assert main != lab and main.startswith(base + "/#")
         bad = httpx2.post(f"{base}/mcp", json={}, headers={"Authorization": "Bearer nope"})
         assert bad.status_code == 401 and "resource_metadata" in bad.headers["www-authenticate"]
+        with httpx2.Client(base_url=base) as h:  # what a bridge asks to embed a board
+            key = {"Authorization": f"Bearer {KEY}"}
+            assert h.get("/api/board", params={"name": "lab"}, headers=key).json() == {
+                "board": "lab", "url": lab}
+            assert h.get("/api/board", headers=key).json()["url"] == main
+            assert h.get("/api/board", params={"name": "lab"}).status_code == 401
+            assert h.get("/api/board", params={"name": "a/b"}, headers=key).status_code == 400
     with remote(state) as (base, _):  # same state: same links, boards restored
         async with client(f"{base}/mcp", KEY) as c:
             assert text(await c.call_tool("napkin_state", {})) == "selection: none\nno new events"

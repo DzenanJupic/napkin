@@ -16,8 +16,16 @@ import os
 import re
 import secrets
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+from starlette.routing import BaseRoute, Route
 
 from .session import Hub, Session
+
+if TYPE_CHECKING:
+    from .auth import KeyAuth
 
 log = logging.getLogger(__name__)
 
@@ -98,3 +106,24 @@ class Boards:
                 log.warning("board %s restored with errors: %s", token, result)
             n += 1
         return n
+
+
+def board_routes(boards: Boards, auth: KeyAuth | None) -> list[BaseRoute]:
+    """`GET /api/board?name=<board>`: the board's viewer link, for an app that
+    shows the viewer beside its own agent (a bridge to a headless Claude Code).
+    Takes the same bearer credentials as MCP."""
+
+    async def board(request: Request) -> JSONResponse:
+        if auth is not None:
+            scheme, _, token = request.headers.get("authorization", "").partition(" ")
+            if scheme.lower() != "bearer" or await auth.load_access_token(token) is None:
+                return JSONResponse({"error": "send Authorization: Bearer <access key>"},
+                                    status_code=401)
+        name = request.query_params.get("name") or DEFAULT_BOARD
+        try:
+            session = boards.get(name)
+        except ValueError as e:
+            return JSONResponse({"error": str(e)}, status_code=400)
+        return JSONResponse({"board": name, "url": session.url})
+
+    return [Route("/api/board", board)]

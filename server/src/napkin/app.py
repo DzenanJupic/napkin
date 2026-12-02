@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from . import paths
 from .auth import KeyAuth, load_key
-from .boards import Boards, BoardStore, load_secret
+from .boards import Boards, BoardStore, board_routes, load_secret
 from .claude_code import run_stdio
 from .components import Env
 from .components.circuit import lcapy_schematic
@@ -211,6 +211,7 @@ async def serve_remote(host: str, port: int, public_url: str | None, open_access
                                       transport_security=transport_security(host, public))
     viewer_app = create_app(hub, paths.viewer_dir(), exporter.files_dir,
                             routes=[*view.routes(), *pair_routes(hub, reachable=True),
+                                    *board_routes(boards, auth),
                                     *(login_routes(auth) if auth else [])])
     server = uvicorn.Server(uvicorn.Config(
         combine(mcp_app, viewer_app), log_config=None, access_log=False, lifespan="on",
