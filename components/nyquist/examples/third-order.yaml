@@ -1,0 +1,6 @@
+kind: nyquist
+id: loop
+title: Open loop with three lags
+H: K/((1 + s)*(1 + s/2)*(1 + s/5))
+params:
+  K: 4

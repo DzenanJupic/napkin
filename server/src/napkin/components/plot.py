@@ -46,7 +46,11 @@ def default_label(name: str) -> str:
 
 def axis_label(label: str, prefix: str, unit: str | None, style: str = "slash") -> str:
     """`t / ms` (ISO 80000) or `t in ms` (DIN 461)."""
-    units = unit_tex(prefix, unit)
+    return unit_label(label, unit_tex(prefix, unit), style)
+
+
+def unit_label(label: str, units: str, style: str = "slash") -> str:
+    """A label and its units in TeX, in the theme's style."""
     if not units:
         return label
     if not label:
@@ -235,6 +239,25 @@ def _params(spec: dict[str, Any]) -> tuple[list[Param], dict[str, float]]:
     return params, env
 
 
+def canonical_params(spec: dict[str, Any]) -> None:
+    """Sliders as mappings, in place, so a merge patch can target `params.tau.value`."""
+    if "params" in spec:
+        spec["params"] = {
+            name: {"value": p[0], "min": p[1], "max": p[2]} if isinstance(p, list) else p
+            for name, p in spec["params"].items()
+        }
+
+
+def params_env(spec: dict[str, Any]) -> dict[str, float]:
+    """The params' current values (a slider's value), checked."""
+    return _params(spec)[1]
+
+
+def evaluate(value: Any, path: str, env: dict[str, float]) -> float:
+    """A value (number, SI literal or expression over params) at the params' values."""
+    return _parse(value, path, set(env)).value(env)
+
+
 def _curve(fid: str, f: Any, path: str, names: set[str], var: str) -> Curve:
     if isinstance(f, str):
         return Curve(fid, _parse(f, path, names | {var}), fid)
@@ -414,7 +437,7 @@ class Layout:
         return out
 
 
-def _auto_range(values: list[np.ndarray]) -> tuple[float, float]:
+def auto_range(values: list[np.ndarray]) -> tuple[float, float]:
     """A y range for the values. Poles (tan, 1/x) must not flatten the rest:
     a range spanning many orders beyond the bulk of the values uses percentiles."""
     finite = np.concatenate([v[np.isfinite(v)] for v in values]) if values else np.array([])
@@ -440,13 +463,13 @@ def _panel_layout(model: Model, panel: Panel, x: np.ndarray, theme: Theme) -> Pa
     if y.log:
         positive = [v[v > 0] for v in values]
         logs = [np.log10(v) for v in positive if v.size]
-        lo, hi = _auto_range(logs) if logs else (0.0, 1.0)
+        lo, hi = auto_range(logs) if logs else (0.0, 1.0)
         pad = 0.05 * (hi - lo)
         ymin = y.min if y.min is not None else 10 ** (lo - pad)
         ymax = y.max if y.max is not None else 10 ** (hi + pad)
         scale, prefix = 1.0, ""
     else:
-        lo, hi = _auto_range(values)
+        lo, hi = auto_range(values)
         pad = 0.05 * (hi - lo)
         ymin = y.min if y.min is not None else lo - pad
         ymax = y.max if y.max is not None else hi + pad
@@ -503,11 +526,7 @@ class Plot(Component):
         if isinstance(spec["x"], list):
             var, lo, hi = spec["x"]
             spec["x"] = {"var": var, "min": lo, "max": hi}
-        if "params" in spec:
-            spec["params"] = {
-                name: {"value": p[0], "min": p[1], "max": p[2]} if isinstance(p, list) else p
-                for name, p in spec["params"].items()
-            }
+        canonical_params(spec)
         if "panels" in spec and (extra := [k for k in PANEL_KEYS if k in spec]):
             raise SpecError(f"`{extra[0]}` goes into each panel when `panels` is given",
                             extra[0])

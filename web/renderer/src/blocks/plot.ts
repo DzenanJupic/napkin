@@ -74,21 +74,26 @@ export class PlotBlock implements BlockRenderer {
     const [x0, x1] = [toDisplay(x, x.min), toDisplay(x, x.max)];
     const [y0, y1] = [toDisplay(y, y.min), toDisplay(y, y.max)];
     // Room left of and below the data for the axes' tick labels, in pixels.
-    const [padL, padR] = edgePads(x1 - x0, host.clientWidth || 600, 38, 0.02);
-    const [padB, padT] = edgePads(y1 - y0, host.clientHeight || 375, last ? 24 : 6, 0.03);
-    // Axes stay at 0, or stick to the edge when 0 is out of view.
+    const room = { x: last ? 24 : 6, y: 38 };
+    const [padL, padR] = edgePads(x1 - x0, host.clientWidth || 600, room.y, 0.02);
+    const [padB, padT] = edgePads(y1 - y0, host.clientHeight || 375, room.x, 0.03);
+    // A box (grid) keeps the axes at the data's lower and left edges, like the
+    // static figure; middle axes stay at 0 and stick to the edge when 0 leaves the view.
     const comma = this.ctx.theme.decimal === 'comma';
     const grid = (data.axes ?? 'box') === 'box' || Boolean(x.log || y.log);
-    const axisFor = (axis: PlotAxis, labels: boolean) => {
+    const axisFor = (axis: PlotAxis, labels: boolean, side: 'x' | 'y') => {
       const ticks = axis.ticks ?? (axis.log ? [] : null);
       return {
-        position: 'sticky',
-        anchor: 'left right',
-        anchorDist: 0,
+        ...(grid
+          // As seen along the axis: the x axis' right side is below it.
+          // anchorDist in user units: JSXGraph converts pixels with the wrong axis' unit.
+          ? { position: 'fixed', anchor: side === 'x' ? 'right' : 'left', anchorDist: side === 'x' ? padB : padL }
+          : { position: 'sticky', anchor: 'left right', anchorDist: 0 }),
         lastArrow: !grid,
         ticks: {
           label: { fontSize: 12 },
-          ...(grid ? {} : { majorHeight: 10, minorHeight: 4, insertTicks: true }),
+          // At the box's edge, 0 is a tick like any other; through 0 it is the origin.
+          ...(grid ? { drawZero: true } : { majorHeight: 10, minorHeight: 4, insertTicks: true }),
           // Explicit ticks replace the automatic ones (drawn below).
           ...(ticks || !labels ? { drawLabels: false } : {}),
           ...(ticks ? { majorHeight: 0, minorTicks: 0 } : {}),
@@ -99,7 +104,7 @@ export class PlotBlock implements BlockRenderer {
     const board = JXG.JSXGraph.initBoard(host.id, {
       boundingbox: [x0 - padL, y1 + padT, x1 + padR, y0 - padB],
       axis: true,
-      defaultAxes: { x: axisFor(x, last), y: axisFor(y, true) },
+      defaultAxes: { x: axisFor(x, last, 'x'), y: axisFor(y, true, 'y') },
       keepAspectRatio: false,
       showCopyright: false,
       showNavigation: false,
@@ -107,8 +112,8 @@ export class PlotBlock implements BlockRenderer {
       zoom: { wheel: true, needShift: true },
     } as Partial<JXG.BoardAttributes>);
     this.boards.push(board);
-    this.ticks(board, 'x', x, last, grid);
-    this.ticks(board, 'y', y, true, grid);
+    this.ticks(board, 'x', x, last, grid ? padB : null);
+    this.ticks(board, 'y', y, true, grid ? padL : null);
     for (const line of panel.lines) this.line(board, line);
     for (const curve of panel.f) {
       const style = CURVE_STYLES[curve.style ?? 'solid'];
@@ -117,11 +122,13 @@ export class PlotBlock implements BlockRenderer {
         this.stems(board, curve.id, attrs);
         continue;
       }
+      // RDP smoothing (on by default) measures in user units and drops visible
+      // detail on anisotropic axes such as 2 decades × 200°.
       const graph = board.create('functiongraph', [
         (xd: number) => model.y(curve.id, xd),
         () => model.domain(curve.id)[0],
         () => model.domain(curve.id)[1],
-      ], { ...attrs, ...style, highlightStrokeWidth: style.strokeWidth + 1 }) as JXG.Curve;
+      ], { ...attrs, ...style, highlightStrokeWidth: style.strokeWidth + 1, RDPsmoothing: false }) as JXG.Curve;
       graph.on('down', (e: Event) => {
         const [ux] = board.getUsrCoordsOfMouse(e);
         this.ctx.select([curve.id], false);
@@ -187,10 +194,12 @@ export class PlotBlock implements BlockRenderer {
 
   /** Ticks at given positions with TeX labels (pi/2, tau, 10^3). Tick labels
    * are SVG text in JSXGraph, which cannot hold KaTeX, so the labels are HTML
-   * texts that follow the (sticky) axis. A log axis gets minor ticks too. */
-  private ticks(board: JXG.Board, axis: 'x' | 'y', spec: PlotAxis, labels: boolean, grid: boolean): void {
+   * texts that follow the axis. A log axis gets minor ticks too. `edge` is
+   * the box axis' distance from the board's edge (user units); null for middle axes. */
+  private ticks(board: JXG.Board, axis: 'x' | 'y', spec: PlotAxis, labels: boolean, edge: number | null): void {
     const ticks: PlotTick[] | null = spec.ticks;
     if (!ticks) return;
+    const grid = edge !== null;
     const axisElement = board.defaultAxes[axis] as unknown as JXG.Line;
     const at = ticks.map(([v]) => toDisplay(spec, v * (spec.log ? 1 : spec.scale)));
     const height = grid ? -1 : 8;
@@ -205,9 +214,10 @@ export class PlotBlock implements BlockRenderer {
       board.create('ticks', [axisElement, minor], { drawLabels: false, majorHeight: 4, strokeOpacity: 0.6 });
     }
     if (!labels) return;
-    // Where the axis currently is: at 0, or at the edge it sticks to.
+    // Where the axis currently is: at the box's edge, or at 0 unless it sticks to an edge.
     const across = () => {
       const [left, top, right, bottom] = board.getBoundingBox();
+      if (grid) return axis === 'x' ? bottom + edge : left + edge;
       return axis === 'x' ? Math.min(Math.max(0, bottom), top) : Math.min(Math.max(0, left), right);
     };
     ticks.forEach(([, label], i) => {
@@ -243,12 +253,20 @@ export class PlotBlock implements BlockRenderer {
     }
     el.on('down', () => this.ctx.select([line.id], false));
     this.mark(line.id, el, 1.2);
-    if (line.label && line.kind === 'segment') {
+    if (!line.label) return;
+    const label = { display: 'html', fixed: true, highlight: false, cssStyle: 'padding: 2px 4px' } as const;
+    if (line.kind === 'segment') {
       const [x1, y1, x2, y2] = [c(0), c(1), c(2), c(3)];
       const vertical = Math.abs(x2() - x1()) < Math.abs(y2() - y1()) * 1e-9 + 1e-12;
       board.create('text', [() => (x1() + x2()) / 2, () => (y1() + y2()) / 2, renderTex(line.label)], {
-        display: 'html', fixed: true, highlight: false, cssStyle: 'padding: 2px 4px',
-        anchorX: vertical ? 'left' : 'middle', anchorY: vertical ? 'middle' : 'bottom',
+        ...label, anchorX: vertical ? 'left' : 'middle', anchorY: vertical ? 'middle' : 'bottom',
+      });
+    } else {
+      // Beside the line, halfway along the view (as in the static figure).
+      const mid = (i: number) => () => { const b = board.getBoundingBox(); return (b[i] + b[i + 2]) / 2; };
+      const at: [() => number, () => number] = line.kind === 'x' ? [c(0), mid(1)] : [mid(0), c(0)];
+      board.create('text', [...at, renderTex(line.label)], {
+        ...label, anchorX: line.kind === 'x' ? 'left' : 'middle', anchorY: line.kind === 'x' ? 'middle' : 'bottom',
       });
     }
   }

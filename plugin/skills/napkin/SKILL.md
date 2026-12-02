@@ -14,6 +14,8 @@ click, select, drag and move sliders there; you get that back as text.
   the topology in words.
 - Behaviour over time or frequency (charging curves, filters, signals): a plot,
   with sliders for the parameters the user is curious about.
+- A transfer function: `bode` (with sliders), `nyquist` for stability, `pz`
+  for its poles and zeros. Write H(s) and let napkin compute the curves.
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

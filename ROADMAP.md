@@ -17,9 +17,7 @@
 | Schematics, transistor circuits, equivalent circuits | `circuit` | Lcapy → circuitikz |
 | Logic gates, registers | `logic` | circuitikz / TikZ IEC |
 | Phasor diagrams, unit circle (now via `tikz`) | `phasor` | JSXGraph (draggable) / TikZ |
-| Time signals, characteristics, densities | `plot` | JSXGraph / pgfplots |
-| Bode, Nyquist / locus, pole-zero, root locus | `bode` `nyquist` `pz` | python-control or Lcapy → plot |
-| Spectra with Diracs, discrete sequences | `plot` (stem series) | JSXGraph / pgfplots |
+| Root locus | `rlocus` | NumPy → plot |
 | Phase portraits, vector fields | `field` | NumPy (RK4, streamlines) → plot |
 | Field lines, equipotentials | `field` | NumPy → SVG |
 | Block diagrams, signal-flow graphs | `blocks` | TikZ templates or D2 (decide) |

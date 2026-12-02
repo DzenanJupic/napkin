@@ -14,6 +14,9 @@ from typing import Any
 import jsonschema
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
+from referencing import Registry, Resource
+from referencing.exceptions import NoSuchResource
+from referencing.jsonschema import DRAFT202012
 
 from .blocks import SpecError
 from .paths import components_dir
@@ -24,11 +27,20 @@ def load_schema(kind: str) -> dict[str, Any]:
     return json.loads((components_dir() / kind / "schema.json").read_text())
 
 
+def _retrieve(uri: str) -> Resource:
+    """`napkin:<kind>` is that component's schema, so a schema can reuse another's
+    definitions: `{"$ref": "napkin:plot#/$defs/params"}`."""
+    scheme, _, kind = uri.partition(":")
+    if scheme != "napkin" or not (components_dir() / kind / "schema.json").is_file():
+        raise NoSuchResource(ref=uri)
+    return DRAFT202012.create_resource(load_schema(kind))
+
+
 @cache
 def _validator(kind: str) -> Draft202012Validator:
     schema = load_schema(kind)
     Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema)
+    return Draft202012Validator(schema, registry=Registry(retrieve=_retrieve))
 
 
 def validate(kind: str, spec: dict[str, Any]) -> None:

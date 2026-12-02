@@ -1,0 +1,6 @@
+kind: bode
+id: compensators
+H:
+  lead: (1 + s/10)/(1 + s/100)
+  lag: (1 + s/100)/(1 + s/10)
+w: [1, 1k]

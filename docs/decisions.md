@@ -256,3 +256,38 @@ history.
   590 MB compressed; the biggest part is the venv (Lcapy pulls in SymPy,
   SciPy and matplotlib). *Rejected:* TeX Live from the CTAN installer,
   which means slower builds and versions that drift from the tested ones.
+
+## 2026-12-02: Phase 4: plot extensions, transfer functions
+
+- **Stacked panels, log axes, sequences and Diracs extend `plot`**
+  instead of becoming new kinds. A sampled signal, a spectrum and a
+  magnitude response are all functions of one variable; `panels` share the
+  x axis and the sliders. A log axis is drawn in decades above its minimum
+  (`log10(v/min)`), so the other axis, which sticks to 0, sits at the edge.
+  A sequence's spacing may not depend on a slider: its stems would change
+  count while dragging. *Rejected:* separate `stem` and `spectrum` kinds,
+  which repeat the plot schema.
+- **Box axes sit at the data's edges in the browser too**, as in the static
+  figure (`axis lines=box`); middle axes stay at 0. JSXGraph's `anchorDist`
+  converts pixels with the wrong axis' unit on anisotropic boards, so it
+  is given in user units. Function graphs turn RDP smoothing off: it
+  measures in user units and dropped visible detail on 2 decades × 200°.
+- **`bode` compiles to a plot.** SymPy splits H(s) into factors of degree
+  ≤ 2, and each factor's magnitude and phase become real expressions in ω:
+  `10·log10(Re² + Im²)` and `atan2(Im, Re)`. A factor of degree ≤ 2 has a
+  continuous phase for ω > 0, so the sum needs no unwrapping and the
+  browser re-evaluates it as sliders move, with no server round trip.
+  Numeric polynomials of higher degree are split with `np.roots`. One with
+  params is refused, naming the product form to write instead. Delays are
+  `exp(-s*T)`. *Rejected:* python-control or Lcapy for the response (both
+  numeric at fixed params, so every slider move would be a round trip); a
+  phase unwrapped from samples (wrong for delays between samples).
+- **`nyquist` and `pz` are static figures** with clickable loci, poles and
+  zeros. Their params use the slider value: a pole-zero map that moves with
+  a slider wants a root-locus component, not a pole map. Roots come factor
+  by factor, so a power's multiplicity is exact. The viewer's copy omits
+  the title, which the block header shows; exports keep it.
+- **Schemas can reuse each other's definitions** through `napkin:<kind>`
+  references (`{"$ref": "napkin:plot#/$defs/params"}`), resolved by a
+  `referencing` registry. *Rejected:* copying the params schema into every
+  component that has sliders.

@@ -1,0 +1,9 @@
+kind: bode
+id: pt2
+title: Second-order low-pass
+H: 1/(1 + 2*D*s/w0 + (s/w0)^2)
+params:
+  w0: 1k
+  D: [0.2, 0.05, 1.5]
+lines:
+  w0: {x: w0, label: \omega_0}

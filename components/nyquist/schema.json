@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nyquist",
+  "description": "Nyquist plot (locus of H(jω)) of one or more H(s).",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "nyquist"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "H": {
+      "$ref": "napkin:bode#/$defs/H"
+    },
+    "params": {
+      "$ref": "napkin:plot#/$defs/params"
+    },
+    "w": {
+      "description": "[min, max] in rad/s; default: a decade around the corner frequencies.",
+      "type": "array",
+      "items": {
+        "$ref": "napkin:plot#/$defs/value"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "negative": {
+      "type": "boolean",
+      "description": "Draw the mirror image for ω < 0, dashed (default true)."
+    }
+  },
+  "required": [
+    "H"
+  ],
+  "additionalProperties": false
+}

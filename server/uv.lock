@@ -790,9 +790,11 @@ dependencies = [
     { name = "mcp" },
     { name = "numpy" },
     { name = "pyyaml" },
+    { name = "referencing" },
     { name = "resvg-py" },
     { name = "segno" },
     { name = "starlette" },
+    { name = "sympy" },
     { name = "uvicorn" },
     { name = "websockets" },
 ]
@@ -811,9 +813,11 @@ requires-dist = [
     { name = "mcp", specifier = ">=2.3" },
     { name = "numpy", specifier = ">=2" },
     { name = "pyyaml", specifier = ">=6" },
+    { name = "referencing", specifier = ">=0.35" },
     { name = "resvg-py", specifier = ">=0.5" },
     { name = "segno", specifier = ">=1.6" },
     { name = "starlette", specifier = ">=0.40" },
+    { name = "sympy", specifier = ">=1.13" },
     { name = "uvicorn", specifier = ">=0.30" },
     { name = "websockets", specifier = ">=14" },
 ]

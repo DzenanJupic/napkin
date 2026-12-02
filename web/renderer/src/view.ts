@@ -110,7 +110,7 @@ export class NapkinView extends HTMLElement {
     const block = item as BlockItem;
     const ctx = this.context(block.id);
     const renderer = block.kind === 'math' ? new MathBlock(ctx)
-      : block.kind === 'plot' ? new PlotBlock(ctx)
+      : block.kind === 'plot' || block.kind === 'bode' ? new PlotBlock(ctx)
       : new SvgBlock(ctx);
     const head = document.createElement('header');
     head.className = 'nk-head';

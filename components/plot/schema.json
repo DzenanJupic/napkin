@@ -277,6 +277,57 @@
           }
         ]
       }
+    },
+    "params": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected a constant (5V) or a slider [value, min, max] / {value, min, max, step}",
+        "oneOf": [
+          {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/value"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/value"
+              },
+              "min": {
+                "$ref": "#/$defs/value"
+              },
+              "max": {
+                "$ref": "#/$defs/value"
+              },
+              "step": {
+                "$ref": "#/$defs/value"
+              },
+              "label": {
+                "$ref": "#/$defs/label"
+              }
+            },
+            "required": [
+              "value",
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
     }
   },
   "properties": {
@@ -398,55 +449,7 @@
       }
     },
     "params": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/name"
-      },
-      "additionalProperties": {
-        "errorMessage": "expected a constant (5V) or a slider [value, min, max] / {value, min, max, step}",
-        "oneOf": [
-          {
-            "type": [
-              "number",
-              "string"
-            ]
-          },
-          {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/value"
-            },
-            "minItems": 3,
-            "maxItems": 3
-          },
-          {
-            "type": "object",
-            "properties": {
-              "value": {
-                "$ref": "#/$defs/value"
-              },
-              "min": {
-                "$ref": "#/$defs/value"
-              },
-              "max": {
-                "$ref": "#/$defs/value"
-              },
-              "step": {
-                "$ref": "#/$defs/value"
-              },
-              "label": {
-                "$ref": "#/$defs/label"
-              }
-            },
-            "required": [
-              "value",
-              "min",
-              "max"
-            ],
-            "additionalProperties": false
-          }
-        ]
-      }
+      "$ref": "#/$defs/params"
     },
     "legend": {
       "type": "boolean",

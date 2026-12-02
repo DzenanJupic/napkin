@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bode",
+  "description": "Bode diagram (magnitude in dB, phase in degrees) of one or more H(s).",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "bode"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "H": {
+      "$ref": "#/$defs/H"
+    },
+    "params": {
+      "$ref": "napkin:plot#/$defs/params"
+    },
+    "w": {
+      "description": "[min, max] in rad/s; default: a decade around the corner frequencies.",
+      "type": "array",
+      "items": {
+        "$ref": "napkin:plot#/$defs/value"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "f": {
+      "description": "[min, max] in Hz; default: a decade around the corner frequencies.",
+      "type": "array",
+      "items": {
+        "$ref": "napkin:plot#/$defs/value"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "phase": {
+      "type": "boolean",
+      "description": "Draw the phase panel (default true)."
+    },
+    "lines": {
+      "$ref": "napkin:plot#/$defs/lines"
+    }
+  },
+  "required": [
+    "H"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "H": {
+      "errorMessage": "expected an expression in s, or a mapping name → expression",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "H(s) in expression syntax: polynomials in s, params, exp(-s*T) for delays; or H(z)."
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "napkin:plot#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "description": "H(s) in expression syntax: polynomials in s, params, exp(-s*T) for delays; or H(z)."
+          },
+          "minProperties": 1
+        }
+      ]
+    }
+  }
+}

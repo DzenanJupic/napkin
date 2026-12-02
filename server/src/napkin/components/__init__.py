@@ -12,8 +12,10 @@ from .math import Math
 from .pinout import Pinout
 from .plot import Plot
 from .tikz import Tikz
+from .transfer import Bode, Nyquist, Pz
 
-COMPONENTS: dict[str, type[Component]] = {c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz)}
+COMPONENTS: dict[str, type[Component]] = {
+    c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz)}
 KINDS = tuple(COMPONENTS)
 
 

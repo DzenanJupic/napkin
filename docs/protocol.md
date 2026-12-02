@@ -17,8 +17,8 @@ An item is either prose, `{id, kind: "prose", text}` (Markdown), or a block:
 
 ```json
 {"id": "rc", "kind": "plot", "rev": 7, "title": "…",
- "svg": "<svg …>",            // server-rendered (circuit, pinout)
- "data": {…},                 // what the browser renders itself (math, plot)
+ "svg": "<svg …>",            // server-rendered (circuit, pinout, nyquist, pz, …)
+ "data": {…},                 // what the browser renders itself (math, plot, bode)
  "info": {"R1": {"title": "R1", "summary": "resistor, 1kΩ, nodes 1–2",
                  "lines": ["…"], "refs": [{"label": "ds", "title": "…", "url": "…"}]}}}
 ```

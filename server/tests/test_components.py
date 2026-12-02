@@ -36,6 +36,11 @@ EXPECTED_IDS = {
     "plot/sampling": {"x", "xk"},
     "plot/cosine-spectrum": {"pos", "neg"},
     "plot/rc-lowpass-gain": {"H", "fc"},
+    "bode/second-order": {"mag", "phase", "w0"},
+    "bode/lead-lag": {"lead_mag", "lead_phase", "lag_mag", "lag_phase"},
+    "nyquist/third-order": {"H", "crit"},
+    "pz/second-order": {"p1", "p2", "p3", "z1"},
+    "pz/discrete": {"p1", "p2", "z1"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
     "tikz/unit-circle": {"P", "cos", "sin"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in
@@ -53,7 +58,7 @@ async def test_example(path, env):
     ids = set(re.findall(r"data-napkin-id='([^']+)'", svg))
     key = f"{kind}/{path.stem}"
     assert ids == EXPECTED_IDS[key]
-    assert set(rendered.info) >= ids - {"tau"} or kind == "plot"
+    assert set(rendered.info) >= ids - {"tau"} or kind in ("plot", "bode")
     golden = GOLDEN / f"{kind}-{path.stem}.svg"
     if os.environ.get("NAPKIN_UPDATE_GOLDEN") or not golden.exists():
         golden.write_text(svg)

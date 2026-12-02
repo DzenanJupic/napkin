@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pz",
+  "description": "Pole-zero map of H(s), or of H(z) with the unit circle.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "pz"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "H": {
+      "type": "string",
+      "description": "H(s) or H(z), as for bode."
+    },
+    "params": {
+      "$ref": "napkin:plot#/$defs/params"
+    }
+  },
+  "required": [
+    "H"
+  ],
+  "additionalProperties": false
+}
