@@ -9,8 +9,8 @@ from ..theme import Theme, tex_color
 from .base import Component, Info, Rendered, tex_escape
 
 DEFAULT_GROUPS = ("adc", "uart", "usb", "strap", "board")
-ALL_GROUPS = ("adc", "touch", "pwm", "uart", "spi", "i2c", "jtag", "usb", "nfc", "clock", "strap", "board",
-              "arduino")
+ALL_GROUPS = ("adc", "touch", "pwm", "uart", "spi", "i2c", "jtag", "usb", "nfc", "clock",
+              "strap", "board", "arduino")
 
 # fill, text colour. Pin-type colours name the pin; group colours tag functions.
 COLORS = {
