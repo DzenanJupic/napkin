@@ -1,0 +1,46 @@
+[project]
+name = "napkin"
+version = "0.1.0"
+description = "Lets chat agents explain electrical engineering with visuals, over MCP."
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3",
+    "pyyaml>=6",
+    "jsonschema>=4.23",
+    "lcapy>=1.26",
+    "numpy>=2",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+    "resvg-py>=0.5",
+]
+
+[project.scripts]
+napkin = "napkin.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/napkin"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PIE"]
+# zip() lengths match by construction; en dashes in user-facing text are intended.
+ignore = ["B905", "RUF001", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "RUF043", "SIM117"]

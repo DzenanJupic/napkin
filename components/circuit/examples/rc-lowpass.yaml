@@ -1,0 +1,12 @@
+kind: circuit
+id: rc
+title: RC low-pass
+netlist: |
+  V1 1 0_1 5; down
+  R1 1 2 1k; right
+  C1 2 0 100n; down, v=$u_C$
+  W 0_1 0; right
+notes:
+  V1: step source, 5 V
+  R1: limits the charging current
+  C1: charges to 63 % after one time constant

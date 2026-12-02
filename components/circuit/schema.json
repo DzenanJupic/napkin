@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "circuit",
+  "description": "A schematic from a SPICE-style netlist with Lcapy layout hints.",
+  "type": "object",
+  "properties": {
+    "kind": {"const": "circuit"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "title": {"type": "string"},
+    "netlist": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One component per line: `name node node [value]; hints`, e.g. `R1 1 2 1k; right`."
+    },
+    "notes": {
+      "type": "object",
+      "description": "Role of a component, shown when the user clicks it.",
+      "propertyNames": {"pattern": "^[A-Za-z0-9_.:-]+$"},
+      "additionalProperties": {"type": "string"}
+    },
+    "highlight": {
+      "type": "array",
+      "description": "Components drawn in the accent colour.",
+      "items": {"type": "string"}
+    },
+    "labels": {
+      "enum": ["both", "names", "values", "none"],
+      "description": "What to print next to components (default: both)."
+    },
+    "nodes": {"type": "boolean", "description": "Label the netlist's node names (default: false)."}
+  },
+  "required": ["netlist"],
+  "additionalProperties": false
+}

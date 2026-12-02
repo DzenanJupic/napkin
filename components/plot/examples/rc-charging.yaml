@@ -1,0 +1,13 @@
+kind: plot
+id: rc
+title: Charging an RC low-pass
+x: [t, 0, 5ms]
+y: {label: u, unit: V}
+params:
+  U0: 5V
+  tau: [1ms, 0.2ms, 2ms]
+f:
+  uC: {expr: U0*(1 - exp(-t/tau)), label: u_C}
+  uR: {expr: U0*exp(-t/tau), label: u_R}
+points:
+  tau: [tau, U0*(1 - exp(-1))]

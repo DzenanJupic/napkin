@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "math",
+  "description": "A LaTeX formula (KaTeX subset). Subterms wrapped in \\htmlId{name}{...} are clickable.",
+  "type": "object",
+  "properties": {
+    "kind": {"const": "math"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "title": {"type": "string"},
+    "tex": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Display-style LaTeX math without $ delimiters."
+    },
+    "labels": {
+      "type": "object",
+      "description": "What each \\htmlId name stands for, shown when the user clicks it.",
+      "propertyNames": {"pattern": "^[A-Za-z0-9_.:-]+$"},
+      "additionalProperties": {"type": "string"}
+    }
+  },
+  "required": ["tex"],
+  "additionalProperties": false
+}

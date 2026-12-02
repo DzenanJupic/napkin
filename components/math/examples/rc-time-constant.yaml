@@ -1,0 +1,7 @@
+kind: math
+id: tau
+tex: \htmlId{tau}{\tau} = \htmlId{R}{R}\,\htmlId{C}{C} = 1\,\mathrm{k\Omega} \cdot 1\,\mathrm{\mu F} = 1\,\mathrm{ms}
+labels:
+  tau: time constant
+  R: series resistance
+  C: capacitance

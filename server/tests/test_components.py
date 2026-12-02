@@ -1,0 +1,140 @@
+"""Each component: its examples render live and statically, ids are clickable
+(present as data-napkin-id), and the static SVG matches a golden file.
+
+Regenerate goldens with NAPKIN_UPDATE_GOLDEN=1 after an intended change, then
+render them to PNG and look at them."""
+
+import os
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+from napkin.blocks import SpecError
+from napkin.components import COMPONENTS
+from napkin.paths import components_dir
+from napkin.theme import Theme
+
+GOLDEN = Path(__file__).parent / "golden"
+EXAMPLES = sorted(components_dir().glob("*/examples/*.yaml"))
+
+
+def load(path):
+    spec = yaml.safe_load(path.read_text())
+    return spec.pop("kind"), spec
+
+
+def normalize_svg(svg):
+    # Ids carry a content hash that includes the TeX version; numbers are stable.
+    return re.sub(r"\bn[0-9a-f]{8}-", "N-", svg)
+
+
+EXPECTED_IDS = {
+    "math/rc-time-constant": {"tau", "R", "C"},
+    "plot/rc-charging": {"uC", "uR", "tau"},
+    "circuit/rc-lowpass": {"V1", "R1", "C1"},
+    "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in
+                                                        (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21))},
+}
+
+
+@pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: f"{p.parts[-3]}/{p.stem}")
+async def test_example(path, env):
+    kind, spec = load(path)
+    component = COMPONENTS[kind](env)
+    spec = component.normalize({k: v for k, v in spec.items() if k != "id"})
+    rendered = await component.render(spec, Theme())
+    svg = await component.static_svg(spec, Theme())
+    ids = set(re.findall(r"data-napkin-id='([^']+)'", svg))
+    key = f"{kind}/{path.stem}"
+    assert ids == EXPECTED_IDS[key]
+    assert set(rendered.info) >= ids - {"tau"} or kind == "plot"
+    golden = GOLDEN / f"{kind}-{path.stem}.svg"
+    if os.environ.get("NAPKIN_UPDATE_GOLDEN") or not golden.exists():
+        golden.write_text(svg)
+    assert normalize_svg(svg) == normalize_svg(golden.read_text())
+
+
+async def test_math_rejects_unbalanced_and_unknown_labels(env):
+    math = COMPONENTS["math"](env)
+    with pytest.raises(SpecError, match="unclosed"):
+        math.normalize({"tex": "\\frac{a}{b"})
+    with pytest.raises(SpecError, match="labels.x: no \\\\htmlId"):
+        math.normalize({"tex": "a", "labels": {"x": "y"}})
+
+
+async def test_plot_canonical_form_and_layout(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({"x": ["t", 0, "5ms"], "params": {"U0": "5V", "tau": ["1ms", "0.1ms", "2ms"]},
+                           "y": {"unit": "V"}, "f": {"u": "U0*(1-exp(-t/tau))"}})
+    assert spec["x"] == {"var": "t", "min": 0, "max": "5ms"}
+    assert spec["params"]["tau"] == {"value": "1ms", "min": "0.1ms", "max": "2ms"}
+    data = (await plot.render(spec, Theme())).data
+    assert data["x"]["scale"] == 1e-3 and data["x"]["label"] == r"t \;/\; \mathrm{m}\mathrm{s}"
+    assert data["y"]["label"] == r"\mathrm{V}"
+    assert data["params"][1] == {"name": "tau", "value": 1e-3, "min": 1e-4, "max": 2e-3,
+                                 "step": None, "unit": "s", "label": "\\tau"}
+
+
+async def test_plot_semantic_errors(env):
+    plot = COMPONENTS["plot"](env)
+    with pytest.raises(SpecError, match="params.tau: value 5ms is outside"):
+        plot.normalize({"x": ["t", 0, 1], "params": {"tau": ["5ms", "1ms", "2ms"]},
+                        "f": {"y": "t"}})
+    with pytest.raises(SpecError, match="f.y: column 7: unknown name `tauu`"):
+        plot.normalize({"x": ["t", 0, 1], "params": {"tau": 1}, "f": {"y": "t/2 + tauu"}})
+    with pytest.raises(SpecError, match="x: min must be below max"):
+        plot.normalize({"x": ["t", 1, 0], "f": {"y": "t"}})
+
+
+async def test_plot_slider_and_probe(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({"x": ["t", 0, "5ms"], "params": {"tau": ["1ms", "0.1ms", "2ms"]},
+                           "y": {"unit": "V"}, "f": {"u": "1 - exp(-t/tau)"}})
+    moved = plot.set_param(spec, "tau", 0.0015)
+    assert moved["params"]["tau"]["value"] == "1.5ms"
+    assert plot.set_param(spec, "tau", 1.0)["params"]["tau"]["value"] == "2ms"  # clamped
+    assert plot.probe(spec, "u", 0.001) == "t=1ms: u=632mV"
+
+
+async def test_circuit_errors_name_the_line(env):
+    circuit = COMPONENTS["circuit"](env)
+    with pytest.raises(SpecError, match="netlist line 2: Unknown component X1"):
+        circuit.normalize({"netlist": "R1 1 2 1k; right\nX1 2 0"})
+    with pytest.raises(SpecError, match="netlist line 1: unknown hint `rihgt`; did you mean `right`"):
+        circuit.normalize({"netlist": "R1 1 2 1k; rihgt"})
+    with pytest.raises(SpecError, match="horizontal layout is contradictory"):
+        circuit.normalize({"netlist": "R1 1 2; right\nR2 2 1; right"})
+    with pytest.raises(SpecError, match="notes.R9: no part `R9`"):
+        circuit.normalize({"netlist": "R1 1 2; right", "notes": {"R9": "x"}})
+
+
+async def test_circuit_info_and_labels(env):
+    circuit = COMPONENTS["circuit"](env)
+    spec = circuit.normalize({"netlist": "V1 1 0 5; down\nR1 1 2 4.7k; right\nC1 2 0_2 100n; down\n"
+                                         "W 0 0_2; right", "notes": {"R1": "limits current"}})
+    rendered = await circuit.render(spec, Theme())
+    assert rendered.info["R1"].summary == "resistor, 4.7kΩ, nodes 1–2, limits current"
+    assert rendered.info["C1"].summary.startswith("capacitor, 100nF")
+    body = circuit.tex(spec, Theme())
+    assert "R_{1} = 4.7\\,\\mathrm{k}\\Omega" in body
+    assert "american" not in body and "american" in circuit.tex(spec, Theme(symbols="ieee"))
+
+
+async def test_pinout_unknown_part_and_pin(env):
+    pinout = COMPONENTS["pinout"](env)
+    with pytest.raises(SpecError, match="did you mean `esp32-c3-supermini`"):
+        pinout.normalize({"part": "esp32c3-supermini"})
+    with pytest.raises(SpecError, match="no pin `GPIO11`"):
+        pinout.normalize({"part": "esp32-c3-supermini", "highlight": ["GPIO11"]})
+
+
+async def test_pinout_strapping_info(env):
+    pinout = COMPONENTS["pinout"](env)
+    info = pinout.info(env.parts.get("esp32-c3-supermini"))
+    assert "strapping" in info["GPIO9"].summary and "BOOT" in info["GPIO9"].summary
+    assert any("Table 3-3" in line for line in info["GPIO9"].lines)
+    assert {r["label"] for r in info["GPIO9"].refs} >= {"ds", "sch"}
+    assert "not 5 V tolerant" in " ".join(info["GPIO3"].lines)
+    assert not any("5 V tolerant" in line for line in info["5V"].lines)

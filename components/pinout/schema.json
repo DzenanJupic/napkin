@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pinout",
+  "description": "A board or package view from verified part data. Pins are clickable.",
+  "type": "object",
+  "properties": {
+    "kind": {"const": "pinout"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "title": {"type": "string"},
+    "part": {"type": "string", "description": "Part file name, e.g. esp32-c3-supermini."},
+    "highlight": {
+      "type": "array",
+      "description": "Pins drawn in the accent colour.",
+      "items": {"type": "string"}
+    },
+    "labels": {
+      "errorMessage": "expected `all` or a list of groups: adc uart spi i2c jtag usb clock strap board arduino",
+      "oneOf": [
+        {"const": "all"},
+        {"type": "array", "items": {"type": "string"}}
+      ],
+      "description": "Function groups printed next to the pins (default: adc uart usb strap board)."
+    }
+  },
+  "required": ["part"],
+  "additionalProperties": false
+}

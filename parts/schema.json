@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "napkin part",
+  "description": "Part data for the pinout component. Every note cites one of `sources`.",
+  "type": "object",
+  "$defs": {
+    "note": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string"},
+        "src": {"type": "string", "description": "Source key, optionally followed by a section, e.g. `ds Table 3-3`."}
+      },
+      "required": ["text", "src"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "name": {"type": "string"},
+    "summary": {"type": "string"},
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {"title": {"type": "string"}, "url": {"type": "string", "format": "uri"}},
+        "required": ["title", "url"],
+        "additionalProperties": false
+      }
+    },
+    "board": {
+      "type": "object",
+      "properties": {
+        "size": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "connector": {"enum": ["usb-c", "micro-usb", "none"]},
+        "label": {"type": "array", "items": {"type": "string"}},
+        "rows": {
+          "type": "object",
+          "properties": {
+            "left": {"type": "array", "items": {"type": "string"}},
+            "right": {"type": "array", "items": {"type": "string"}}
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["size", "rows"],
+      "additionalProperties": false
+    },
+    "io_limits": {"type": "array", "items": {"$ref": "#/$defs/note"}},
+    "pins": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[A-Za-z0-9_.:-]+$"},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "silk": {"type": "string"},
+          "type": {"enum": ["io", "power", "gnd", "nc", "other"]},
+          "summary": {"type": "string"},
+          "fn": {
+            "type": "object",
+            "description": "Function name -> group (adc, uart, spi, i2c, jtag, usb, clock, strap, board, arduino, ...).",
+            "additionalProperties": {"type": "string"}
+          },
+          "notes": {"type": "array", "items": {"$ref": "#/$defs/note"}}
+        },
+        "required": ["type", "summary"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["name", "sources", "board", "pins"],
+  "additionalProperties": false
+}

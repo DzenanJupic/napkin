@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "plot",
+  "description": "Functions of one variable. Params with a range become sliders.",
+  "type": "object",
+  "$defs": {
+    "value": {
+      "description": "A number, an SI literal like 4.7k or 5ms, or an expression over params.",
+      "type": ["number", "string"]
+    },
+    "label": {"type": "string", "description": "TeX math, e.g. u_C or \\omega"},
+    "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}
+  },
+  "properties": {
+    "kind": {"const": "plot"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "title": {"type": "string"},
+    "x": {
+      "errorMessage": "expected [var, min, max] like [t, 0, 5ms], or {var, min, max, label, unit}",
+      "oneOf": [
+        {
+          "type": "array",
+          "prefixItems": [{"$ref": "#/$defs/name"}, {"$ref": "#/$defs/value"}, {"$ref": "#/$defs/value"}],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        {
+          "type": "object",
+          "properties": {
+            "var": {"$ref": "#/$defs/name"},
+            "min": {"$ref": "#/$defs/value"},
+            "max": {"$ref": "#/$defs/value"},
+            "label": {"$ref": "#/$defs/label"},
+            "unit": {"type": "string"}
+          },
+          "required": ["var", "min", "max"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "y": {
+      "type": "object",
+      "properties": {
+        "min": {"$ref": "#/$defs/value"},
+        "max": {"$ref": "#/$defs/value"},
+        "label": {"$ref": "#/$defs/label"},
+        "unit": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "params": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "errorMessage": "expected a constant (5V) or a slider [value, min, max] / {value, min, max, step}",
+        "oneOf": [
+          {"type": ["number", "string"]},
+          {
+            "type": "array",
+            "items": {"$ref": "#/$defs/value"},
+            "minItems": 3,
+            "maxItems": 3
+          },
+          {
+            "type": "object",
+            "properties": {
+              "value": {"$ref": "#/$defs/value"},
+              "min": {"$ref": "#/$defs/value"},
+              "max": {"$ref": "#/$defs/value"},
+              "step": {"$ref": "#/$defs/value"},
+              "label": {"$ref": "#/$defs/label"}
+            },
+            "required": ["value", "min", "max"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "f": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "errorMessage": "expected an expression string or {expr, label}",
+        "oneOf": [
+          {"type": "string"},
+          {
+            "type": "object",
+            "properties": {
+              "expr": {"type": "string"},
+              "label": {"$ref": "#/$defs/label"}
+            },
+            "required": ["expr"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "points": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "errorMessage": "expected [x, y] or {x, y, label}",
+        "oneOf": [
+          {"type": "array", "items": {"$ref": "#/$defs/value"}, "minItems": 2, "maxItems": 2},
+          {
+            "type": "object",
+            "properties": {
+              "x": {"$ref": "#/$defs/value"},
+              "y": {"$ref": "#/$defs/value"},
+              "label": {"$ref": "#/$defs/label"}
+            },
+            "required": ["x", "y"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": ["x", "f"],
+  "additionalProperties": false
+}

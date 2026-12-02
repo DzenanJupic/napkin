@@ -1,0 +1,198 @@
+# ESP32-C3 SuperMini development board (ESP32-C3FN4, 4 MB in-package flash).
+# Every fact cites a source below; "ds" section and table numbers refer to
+# the Espressif datasheet version given in `sources`.
+name: ESP32-C3 SuperMini
+summary: ESP32-C3 (RISC-V, Wi-Fi + BLE 5) thumb-sized board, 16 pins, native USB-C
+sources:
+  ds:
+    title: Espressif ESP32-C3 Series Datasheet v2.5
+    url: https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf
+  sch:
+    title: ESP32-C3 SuperMini schematic (vendor)
+    url: https://www.sudo.is/docs/esphome/boards/esp32c3supermini/esp32-c3-supermini-schematic.png
+  wiki:
+    title: ESP32-C3 SuperMini getting started (vendor wiki, Nologo)
+    url: https://wiki.nologo.tech/product/esp32/esp32c3/esp32c3supermini/esp32C3SuperMini.html
+  arduino:
+    title: arduino-esp32 variants/esp32c3/pins_arduino.h
+    url: https://github.com/espressif/arduino-esp32/blob/master/variants/esp32c3/pins_arduino.h
+
+# Top view, components up, USB-C at the top edge. Rows list pins from the top.
+board:
+  size: [18.0, 22.52]  # mm, width x height [wiki]
+  connector: usb-c
+  label: [ESP32-C3, SuperMini]
+  rows:
+    left: [5V, GND, 3V3, GPIO4, GPIO3, GPIO2, GPIO1, GPIO0]
+    right: [GPIO5, GPIO6, GPIO7, GPIO8, GPIO9, GPIO10, GPIO20, GPIO21]
+
+# Applies to every pin of type io.
+io_limits:
+  - text: "Input high: VIH ≥ 0.75 × VDD; input max VDD + 0.3 V (3.6 V at 3.3 V): not 5 V tolerant"
+    src: ds Table 5-4
+  - text: "Output: source IOH 40 mA (VOH ≥ 2.64 V), sink IOL 28 mA (VOL = 0.495 V), at PAD_DRIVER = 3"
+    src: ds Table 5-4
+  - text: "Internal pull-up and pull-down: 45 kΩ each (weak)"
+    src: ds Table 5-4
+  - text: "All IO pins together: 1000 mA cumulative output, absolute maximum"
+    src: ds Table 5-1
+
+pins:
+  5V:
+    silk: 5V
+    type: power
+    summary: "board supply: USB VBUS, or 3.3–6 V in when USB is unplugged"
+    notes:
+      - text: "Tied directly to USB VBUS (before the Schottky diode to the LDO): never feed it while USB is connected"
+        src: sch
+      - text: "External supply 3.3–6 V here; GND to the negative terminal"
+        src: wiki
+  GND:
+    silk: G
+    type: gnd
+    summary: ground
+  3V3:
+    silk: "3.3"
+    type: power
+    summary: "3.3 V rail from the onboard ME6211 LDO"
+    notes:
+      - text: "Output of the ME6211 3.3 V LDO (fed from VBUS through a Schottky diode)"
+        src: sch
+      - text: "Chip supply range 3.0–3.6 V"
+        src: ds Table 5-2
+  GPIO0:
+    silk: "0"
+    type: io
+    summary: "ADC1_CH0; XTAL_32K_P"
+    fn: {ADC1_CH0: adc, XTAL_32K_P: clock, "A0": arduino}
+    notes:
+      - text: "Analog: ADC1 channel 0 (ADC1 is factory-calibrated)"
+        src: ds Table 2-6, §4.2.2.1
+      - text: "Can take an external 32 kHz crystal (XTAL_32K_P)"
+        src: ds Table 2-6
+  GPIO1:
+    silk: "1"
+    type: io
+    summary: "ADC1_CH1; XTAL_32K_N"
+    fn: {ADC1_CH1: adc, XTAL_32K_N: clock, "A1": arduino}
+    notes:
+      - text: "Analog: ADC1 channel 1"
+        src: ds Table 2-6
+      - text: "Can take an external 32 kHz crystal (XTAL_32K_N)"
+        src: ds Table 2-6
+  GPIO2:
+    silk: "2"
+    type: io
+    summary: "strapping pin (pull-up recommended); ADC1_CH2"
+    fn: {STRAP: strap, ADC1_CH2: adc, FSPIQ: spi, "A2": arduino}
+    notes:
+      - text: "Strapping pin, sampled at reset. It does not select the boot mode, but Espressif recommends pulling it up to avoid glitches (1 for both boot modes)"
+        src: ds Table 3-3
+      - text: "Floating by default; this board has no pull-up on it, so do not pull it low during reset"
+        src: ds Table 3-1, sch
+      - text: "Analog: ADC1 channel 2"
+        src: ds Table 2-6
+  GPIO3:
+    silk: "3"
+    type: io
+    summary: "ADC1_CH3; free GPIO"
+    fn: {ADC1_CH3: adc, "A3": arduino}
+    notes:
+      - text: "Analog: ADC1 channel 3; no other fixed function, a good general-purpose pin"
+        src: ds Table 2-6, Table 2-7
+  GPIO4:
+    silk: "4"
+    type: io
+    summary: "ADC1_CH4; JTAG MTMS; FSPIHD"
+    fn: {ADC1_CH4: adc, MTMS: jtag, FSPIHD: spi, "SCK": arduino}
+    notes:
+      - text: "Analog: ADC1 channel 4"
+        src: ds Table 2-6
+      - text: "JTAG MTMS when JTAG is routed to pins (USB Serial/JTAG on GPIO18/19 frees it)"
+        src: ds Table 2-4, §2.3.3
+      - text: "Arduino core default SPI SCK"
+        src: arduino
+  GPIO5:
+    silk: "5"
+    type: io
+    summary: "ADC2_CH0 (unusable with Wi-Fi on); JTAG MTDI; FSPIWP"
+    fn: {ADC2_CH0: adc, MTDI: jtag, FSPIWP: spi, "MISO": arduino}
+    notes:
+      - text: "Analog: ADC2 channel 0. ADC2 is not factory-calibrated and is not operable on some chip revisions (see Espressif errata)"
+        src: ds §4.2.2.1
+      - text: "JTAG MTDI when JTAG is routed to pins"
+        src: ds Table 2-4
+      - text: "Arduino core default SPI MISO"
+        src: arduino
+  GPIO6:
+    silk: "6"
+    type: io
+    summary: "JTAG MTCK; FSPICLK"
+    fn: {MTCK: jtag, FSPICLK: spi, "MOSI": arduino}
+    notes:
+      - text: "JTAG MTCK when JTAG is routed to pins"
+        src: ds Table 2-4
+      - text: "Arduino core default SPI MOSI"
+        src: arduino
+  GPIO7:
+    silk: "7"
+    type: io
+    summary: "JTAG MTDO; FSPID"
+    fn: {MTDO: jtag, FSPID: spi, "SS": arduino}
+    notes:
+      - text: "JTAG MTDO when JTAG is routed to pins"
+        src: ds Table 2-4
+      - text: "Arduino core default SPI SS"
+        src: arduino
+  GPIO8:
+    silk: "8"
+    type: io
+    summary: "strapping pin (must be high for download boot); blue LED, active low"
+    fn: {STRAP: strap, LED: board, "SDA": arduino}
+    notes:
+      - text: "Strapping pin, sampled at reset: must be 1 for download boot (with GPIO9 low); any value for SPI boot"
+        src: ds Table 3-3
+      - text: "If eFuse UART_PRINT_CONTROL is burnt, it also switches the UART0 ROM messages (ignored with the default eFuse)"
+        src: ds Table 3-4
+      - text: "Board: blue LED from 3V3 through 5.1 kΩ, so writing LOW turns it on; 10 kΩ pull-up to 3V3 keeps the pin high at reset"
+        src: sch
+      - text: "Arduino core default I²C SDA"
+        src: arduino
+  GPIO9:
+    silk: "9"
+    type: io
+    summary: "strapping pin: low at reset = download boot; BOOT button to GND"
+    fn: {STRAP: strap, BOOT: board, "SCL": arduino}
+    notes:
+      - text: "Strapping pin, sampled at reset: 1 = SPI boot (run firmware), 0 = joint download boot (flash over USB/UART). Weak pull-up by default"
+        src: ds Table 3-1, Table 3-3
+      - text: "Board: BOOT button K1 to GND with a 10 kΩ pull-up. Hold BOOT, press and release RESET, then release BOOT to enter download mode"
+        src: sch, wiki
+      - text: "Usable as a normal GPIO after boot, but anything pulling it low at reset stops the firmware from starting"
+        src: ds §3
+      - text: "Arduino core default I²C SCL"
+        src: arduino
+  GPIO10:
+    silk: "10"
+    type: io
+    summary: "free GPIO; FSPICS0"
+    fn: {FSPICS0: spi}
+    notes:
+      - text: "No strapping or debug function: a good general-purpose pin"
+        src: ds Table 2-7
+  GPIO20:
+    silk: "20"
+    type: io
+    summary: "UART0 RX (U0RXD): ROM bootloader serial"
+    fn: {U0RXD: uart, "RX": arduino}
+    notes:
+      - text: "IO MUX default function U0RXD: UART0 receive, used by the ROM bootloader and for logs"
+        src: ds Table 2-4, §2.3.3
+  GPIO21:
+    silk: "21"
+    type: io
+    summary: "UART0 TX (U0TXD): ROM bootloader serial"
+    fn: {U0TXD: uart, "TX": arduino}
+    notes:
+      - text: "IO MUX default function U0TXD: UART0 transmit; the ROM prints boot messages here at reset"
+        src: ds Table 2-4, §3.2
