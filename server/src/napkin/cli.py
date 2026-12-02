@@ -28,9 +28,10 @@ def main(argv: list[str] | None = None) -> int:
     p_serve.add_argument("--http", action="store_true",
                          help="remote server: MCP over streamable HTTP at /mcp, guarded by an "
                               "access key (NAPKIN_KEY, else created in the state directory)")
-    p_serve.add_argument("--public-url",
+    p_serve.add_argument("--public-url", default=os.environ.get("NAPKIN_PUBLIC_URL"),
                          help="with --http: the URL users reach this server at "
-                              "(e.g. https://napkin.example.com behind a reverse proxy)")
+                              "(e.g. https://napkin.example.com behind a reverse proxy; "
+                              "default: NAPKIN_PUBLIC_URL)")
     p_serve.add_argument("--open", action="store_true",
                          help="with --http on a loopback address: no access key")
 
