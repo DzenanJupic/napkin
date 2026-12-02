@@ -128,3 +128,48 @@ async def test_inline_view_in_an_mcp_apps_host(runtime, tmp_path):
     (message,) = [m["params"] for m in report["log"] if m.get("method") == "ui/message"]
     assert message["content"][0]["text"].startswith(
         "what's special about this one?\n(selected in napkin: esp/GPIO9: strapping pin")
+
+
+async def test_viewer_questions_arrive_as_channel_messages(tmp_path):
+    """Claude Code channel: a question typed in the viewer is pushed to the
+    client as notifications/claude/channel, with the selection attached."""
+    import websockets
+
+    env = {**os.environ, "NAPKIN_STATE": str(tmp_path / "state")}
+    proc = await asyncio.create_subprocess_exec(
+        sys.executable, "-m", "napkin", "serve", "--port", "0", "--token", "chan",
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+
+    async def send(message):
+        proc.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
+        await proc.stdin.drain()
+
+    async def receive():
+        return json.loads(await asyncio.wait_for(proc.stdout.readline(), 30))
+
+    try:
+        while not (m := re.search(rb"viewer: (\S+)", await proc.stderr.readline())):
+            pass
+        port = re.search(r":(\d+)/", m.group(1).decode()).group(1)
+        await send({"id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {},
+            "clientInfo": {"name": "test", "version": "1"}}})
+        init = await receive()
+        assert init["result"]["capabilities"]["experimental"] == {"claude/channel": {}}
+        assert "<channel source=\"napkin\">" in init["result"]["instructions"]
+        await send({"method": "notifications/initialized"})
+        await send({"id": 2, "method": "tools/call", "params": {
+            "name": "napkin_show", "arguments": {"spec": "kind: pinout\nid: esp\n"
+                                                         "part: esp32-c3-supermini"}}})
+        assert (await receive())["id"] == 2
+        async with websockets.connect(f"ws://127.0.0.1:{port}/ws?s=chan") as ws:
+            await ws.recv()  # the board
+            await ws.send(json.dumps({"t": "select", "ids": ["esp/GPIO9"]}))
+            await ws.send(json.dumps({"t": "ask", "text": "why can't I use this pin?"}))
+            note = await receive()
+    finally:
+        proc.terminate()
+        await proc.wait()
+    assert note["method"] == "notifications/claude/channel"
+    assert note["params"]["content"].startswith(
+        "why can't I use this pin?\n(selected in napkin: esp/GPIO9: strapping pin")

@@ -1,0 +1,40 @@
+---
+name: napkin
+description: When and how to show a figure with napkin while explaining electrical engineering (circuits, signals, transfer behaviour, formulas, board pinouts), and how to read what the user points at in it. Use when a figure would explain better than words, or when the user says "this", "that pin" or "here" about the napkin viewer.
+---
+
+# Explaining with napkin
+
+napkin draws figures beside the chat from small text specs. The user can
+click, select, drag and move sliders there; you get that back as text.
+
+## When to draw
+
+- A circuit is being discussed: draw it from a netlist rather than describing
+  the topology in words.
+- Behaviour over time or frequency (charging curves, filters, signals): a plot,
+  with sliders for the parameters the user is curious about.
+- A derivation the user should be able to point into: math with `\htmlId`
+  on the parts you will talk about.
+- "Which pin…" questions about a supported board: the pinout.
+
+Don't draw for a one-line fact, and don't draw the same figure twice: change
+it with `napkin_update` (highlight a pin, move a slider, add a curve).
+
+## How
+
+1. `napkin_catalog` once per kind you haven't used in this conversation,
+   then send the smallest spec that says it. Name ids after what you will
+   talk about (`R1`, `tau`, `GPIO9`): the user's clicks come back with them.
+2. After `napkin_show`, say what to look at, not what the figure shows. If it
+   returns a link, give it to the user once.
+3. A longer explanation is a document: Markdown prose with blocks, one
+   `napkin_show`. It replaces the board; `napkin_export` turns it into PDF or
+   HTML when the user wants to keep it.
+
+## Reading the user's pointer
+
+The plugin attaches the selection to the user's next message when it
+changed. When they refer to the figure and nothing is attached, call
+`napkin_state`. Questions typed in the viewer may arrive as
+`<channel source="napkin">` messages: answer them in the chat.

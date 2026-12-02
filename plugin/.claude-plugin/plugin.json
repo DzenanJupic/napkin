@@ -1,0 +1,45 @@
+{
+  "name": "napkin",
+  "version": "0.1.0",
+  "description": "Figures beside the chat for electrical engineering: formulas, plots with sliders, schematics from netlists, board pinouts. Click in a figure and Claude knows what you mean.",
+  "author": {
+    "name": "napkin contributors"
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "electrical-engineering",
+    "visualization",
+    "circuits",
+    "plots",
+    "mcp"
+  ],
+  "userConfig": {
+    "checkout": {
+      "type": "directory",
+      "title": "napkin checkout",
+      "description": "A napkin source checkout with the web viewer built (cd web && npm ci && npm run build). Leave empty when the napkin command is installed.",
+      "default": ""
+    }
+  },
+  "mcpServers": {
+    "napkin": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/napkin-mcp",
+      "args": [
+        "${user_config.checkout}"
+      ]
+    }
+  },
+  "channels": [
+    {
+      "server": "napkin",
+      "displayName": "napkin viewer"
+    }
+  ],
+  "network": {
+    "hosts": [
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  }
+}

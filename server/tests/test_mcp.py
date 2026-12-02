@@ -45,6 +45,19 @@ async def test_show_state_update_export(mcp, runtime, tmp_path):
         assert exported == f"saved: {out}" and "data-napkin-id='GPIO9'" in out.read_text()
 
 
+
+async def test_prompt_hook_attaches_only_changes(mcp, runtime):
+    import json
+
+    async with Client(mcp) as client:
+        await client.call_tool("napkin_show", {"spec": "kind: pinout\nid: esp\npart: esp32-c3-supermini"})
+        assert text(await client.call_tool("napkin_state", {"hook": True})) == ""
+        await runtime.session.handle(None, {"t": "select", "ids": ["esp/GPIO9"]})
+        out = json.loads(text(await client.call_tool("napkin_state", {"hook": True})))["hookSpecificOutput"]
+        assert out["hookEventName"] == "UserPromptSubmit"
+        assert "esp/GPIO9: strapping pin" in out["additionalContext"]
+        assert text(await client.call_tool("napkin_state", {"hook": True})) == ""
+
 async def test_catalog(mcp):
     async with Client(mcp) as client:
         listing = text(await client.call_tool("napkin_catalog", {}))

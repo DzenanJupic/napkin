@@ -1,0 +1,12 @@
+#!/bin/sh
+# Start napkin's MCP server (stdio) for Claude Code: from the configured
+# checkout, else the installed `napkin` command.
+checkout="$1"
+if [ -n "$checkout" ]; then
+  exec uv run --quiet --project "$checkout/server" napkin serve
+fi
+if command -v napkin >/dev/null 2>&1; then
+  exec napkin serve
+fi
+echo "napkin: set the plugin's napkin checkout (claude plugin configure napkin) or install napkin" >&2
+exit 1

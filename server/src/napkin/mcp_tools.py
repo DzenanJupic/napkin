@@ -12,6 +12,7 @@ from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, Re
 from mcp.server.mcpserver import Context, MCPServer
 
 from .auth import KeyAuth
+from .claude_code import CHANNEL_INSTRUCTIONS, prompt_context
 from .components import KINDS, doc, document_doc, document_summary, summary
 from .export import FORMATS, Exporter
 from .mcpapp import VIEW_URI, AppView, hide_app_tools, view_meta
@@ -22,8 +23,9 @@ napkin shows figures in a viewer beside the chat: formulas, plots with \
 sliders, schematics from netlists, board pinouts. Use it when a figure \
 explains better than words. Send the smallest spec; napkin_catalog lists the \
 kinds and gives each one's fields. The user can click, select and drag in the \
-figure: when they say "this", "that pin" or "here", call napkin_state first. \
-You only ever get text back.
+figure: when they say "this", "that pin" or "here", call napkin_state first, \
+unless the napkin selection is already attached to their message. You only \
+ever get text back.
 
 Kinds: """
 
@@ -35,12 +37,15 @@ def _result(text: str, meta: dict[str, Any] | None = None) -> types.CallToolResu
 
 
 def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
-              auth: KeyAuth | None = None, app: AppView | None = None) -> MCPServer:
+              auth: KeyAuth | None = None, app: AppView | None = None,
+              channel: bool = False) -> MCPServer:
     """`session` finds the board a request draws on. `local_files`: the server
     runs on the user's machine (stdio), so tools may read and write paths.
     `auth`: a remote server's access control. `app`: the inline view for
-    hosts with MCP Apps; napkin_show and napkin_update then render inline."""
+    hosts with MCP Apps; napkin_show and napkin_update then render inline.
+    `channel`: viewer questions are pushed as Claude Code channel messages."""
     kinds = "; ".join(f"{k}: {summary(k)}" for k in KINDS)
+    instructions = INSTRUCTIONS + kinds + (CHANNEL_INSTRUCTIONS if channel else "")
     settings: dict[str, Any] = {}
     if auth is not None:
         settings = {"auth_server_provider": auth, "auth": AuthSettings(
@@ -114,7 +119,7 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
                                csp=ResourceCsp(resource_domains=[app.origin]),
                                prefers_border=False)
 
-    mcp = MCPServer("napkin", instructions=INSTRUCTIONS + kinds,
+    mcp = MCPServer("napkin", instructions=instructions,
                     extensions=[apps] if apps else None,
                     middleware=[hide_app_tools] if apps else None, **settings)
     if apps is None:
@@ -122,11 +127,13 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
         mcp.tool(structured_output=False)(napkin_update)
 
     @mcp.tool(structured_output=False)
-    def napkin_state(ctx: Context, quiet: bool = False) -> str:
+    def napkin_state(ctx: Context, hook: bool = False) -> str:
         """What the user selected, clicked, dragged or asked in the viewer
         since the last call, plus the current selection, as short text.
-        `quiet`: return nothing unless something changed (for hooks)."""
-        return session(ctx).state(quiet)
+        `hook`: for the Claude Code prompt hook (nothing unless it changed)."""
+        if hook:
+            return prompt_context(session(ctx).state(quiet=True))
+        return session(ctx).state()
 
     @mcp.tool(structured_output=False)
     def napkin_catalog(ctx: Context, kind: str | None = None) -> str:

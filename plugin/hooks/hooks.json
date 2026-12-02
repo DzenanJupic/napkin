@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:napkin:napkin",
+            "tool": "napkin_state",
+            "input": { "hook": true },
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

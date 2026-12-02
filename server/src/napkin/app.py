@@ -21,6 +21,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from . import paths
 from .auth import KeyAuth, load_key
 from .boards import Boards, BoardStore, load_secret
+from .claude_code import run_stdio
 from .components import Env
 from .components.circuit import lcapy_schematic
 from .export import Exporter
@@ -158,8 +159,8 @@ async def _serve_local(server: uvicorn.Server, sock: socket.socket, runtime: Run
         if stdio:
             tg.start_soon(server.serve, [sock])
             mcp = build_mcp(lambda _: runtime.session, runtime.exporter, local_files=True,
-                            app=view)
-            await mcp.run_stdio_async()
+                            app=view, channel=True)
+            await run_stdio(mcp, runtime.session)
             server.should_exit = True
         else:
             await server.serve([sock])

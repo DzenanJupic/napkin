@@ -1,0 +1,14 @@
+{
+  "name": "napkin",
+  "description": "napkin: figures beside the chat for electrical engineering.",
+  "owner": {
+    "name": "napkin contributors"
+  },
+  "plugins": [
+    {
+      "name": "napkin",
+      "source": "./plugin",
+      "description": "Figures beside the chat for electrical engineering, with clicks that reach Claude."
+    }
+  ]
+}
