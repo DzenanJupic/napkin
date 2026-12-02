@@ -1,0 +1,288 @@
+/* <napkin-view>. Figures are drawn black on white (as in print), so blocks
+   sit on white cards even when the surrounding page is dark. */
+
+napkin-view {
+  --nk-accent: #d55e00;
+  --nk-ink: #1b1f23;
+  --nk-muted: #5f6b76;
+  --nk-card: #ffffff;
+  --nk-line: #e3e6ea;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--nk-ink);
+  font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+napkin-view .nk-item {
+  background: var(--nk-card);
+  border: 1px solid var(--nk-line);
+  border-radius: 12px;
+  padding: 12px 16px 16px;
+  min-width: 0;
+}
+
+napkin-view .nk-prose {
+  padding: 4px 18px;
+}
+
+napkin-view .nk-prose .nk-display {
+  overflow-x: auto;
+}
+
+napkin-view .nk-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  min-height: 1.2em;
+}
+
+napkin-view .nk-title {
+  font-weight: 600;
+}
+
+napkin-view .nk-id {
+  margin-left: auto;
+  color: var(--nk-muted);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+napkin-view .nk-figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: auto;
+}
+
+napkin-view .nk-svg {
+  touch-action: pan-y pinch-zoom; /* horizontal drags select, vertical drags scroll */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+napkin-view .nk-svg svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+napkin-view .nk-hit {
+  cursor: pointer;
+}
+
+napkin-view .nk-svg .nk-hit:hover {
+  opacity: 0.8;
+}
+
+napkin-view .nk-hitbox {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+napkin-view .nk-halo {
+  fill: color-mix(in srgb, var(--nk-accent) 18%, transparent);
+  stroke: var(--nk-accent);
+  stroke-width: 1;
+}
+
+napkin-view .nk-rubber {
+  position: absolute;
+  border: 1.5px dashed var(--nk-accent);
+  background: color-mix(in srgb, var(--nk-accent) 10%, transparent);
+  pointer-events: none;
+}
+
+napkin-view .nk-math {
+  display: block; /* flex centring would cut off the left of a wide formula */
+  font-size: 1.25em;
+}
+
+napkin-view .nk-math .katex-display {
+  margin: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+napkin-view .nk-math .nk-hit {
+  border-radius: 4px;
+  padding: 0 1px;
+}
+
+napkin-view .nk-math .nk-hit:hover {
+  background: color-mix(in srgb, var(--nk-accent) 10%, transparent);
+}
+
+napkin-view .nk-math .nk-selected {
+  background: color-mix(in srgb, var(--nk-accent) 25%, transparent);
+  outline: 1px solid var(--nk-accent);
+}
+
+napkin-view .nk-plot {
+  align-items: stretch;
+}
+
+napkin-view .nk-plot-frame {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr auto;
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* The JSXGraph rules we need (its CSS file is not in the package exports). */
+napkin-view .nk-board {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  background: #fff;
+}
+
+napkin-view .nk-board svg text {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+napkin-view .nk-board .JXGtext {
+  font-family: inherit;
+  background-color: transparent;
+}
+
+napkin-view .nk-ylabel {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  justify-self: start;
+}
+
+napkin-view .nk-xlabel {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+}
+
+napkin-view .nk-axis-label {
+  color: var(--nk-ink);
+  font-size: 0.95em;
+  padding: 0 4px;
+}
+
+napkin-view .nk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+napkin-view .nk-legend-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+napkin-view .nk-legend-entry.nk-selected,
+napkin-view .nk-param.nk-selected {
+  border-color: var(--nk-accent);
+}
+
+napkin-view .nk-swatch {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+napkin-view .nk-params {
+  display: grid;
+  gap: 6px;
+  max-width: 560px;
+  width: 100%;
+  margin: 10px auto 0;
+}
+
+napkin-view .nk-param {
+  display: grid;
+  grid-template-columns: 4.5em 1fr 5.5em;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+napkin-view .nk-param input[type='range'] {
+  width: 100%;
+  min-height: 32px; /* finger-sized */
+  accent-color: var(--nk-accent);
+}
+
+napkin-view .nk-param-label {
+  text-align: right;
+}
+
+napkin-view .nk-param-value {
+  font-variant-numeric: tabular-nums;
+}
+
+napkin-view .nk-info {
+  margin-top: 12px;
+  border-top: 1px solid var(--nk-line);
+  padding-top: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+napkin-view .nk-info[hidden] {
+  display: none;
+}
+
+napkin-view .nk-info-title {
+  font-weight: 600;
+}
+
+napkin-view .nk-info-summary {
+  color: var(--nk-ink);
+}
+
+napkin-view .nk-info-lines {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+  color: var(--nk-muted);
+  font-size: 0.93em;
+}
+
+napkin-view .nk-info-refs {
+  margin-top: 4px;
+  color: var(--nk-muted);
+  font-size: 0.85em;
+}
+
+napkin-view .nk-info-refs a {
+  color: inherit;
+}
+
+napkin-view .nk-error {
+  color: #b00020;
+  font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  padding: 8px;
+}
+
+napkin-view .nk-empty {
+  color: var(--nk-muted);
+  text-align: center;
+  padding: 48px 16px;
+}

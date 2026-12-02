@@ -1,0 +1,213 @@
+// plot: JSXGraph draws the curves; params with a range become sliders.
+// The server sends the layout (ranges, scales, labels); see PlotData.
+
+import JXG from 'jsxgraph';
+import { PlotModel } from '../plotmodel';
+import { renderTex } from '../tex';
+import type { BlockContext, BlockItem, BlockRenderer, PlotData } from '../types';
+import { formatSI } from '../units';
+
+const PARAM_INTERVAL = 120; // ms between slider reports while dragging
+
+let boards = 0;
+
+export class PlotBlock implements BlockRenderer {
+  readonly element: HTMLElement;
+  private board: JXG.Board | null = null;
+  private model: PlotModel | null = null;
+  private elements = new Map<string, JXG.GeometryElement>();
+  private selected = new Set<string>();
+  private lastSent = 0;
+  private pending: number | undefined;
+
+  constructor(private ctx: BlockContext) {
+    this.element = document.createElement('div');
+    this.element.className = 'nk-figure nk-plot';
+  }
+
+  render(item: BlockItem): string | null {
+    const data = item.data as unknown as PlotData;
+    this.teardown();
+    try {
+      this.model = new PlotModel(data);
+    } catch (e) {
+      return (e as Error).message;
+    }
+    this.element.innerHTML = '';
+    const frame = div('nk-plot-frame');
+    const ylabel = div('nk-axis-label nk-ylabel', data.y.label ? renderTex(data.y.label) : '');
+    const host = div('nk-board');
+    host.id = `nk-board-${++boards}`;
+    const xlabel = div('nk-axis-label nk-xlabel', renderTex(data.x.label));
+    frame.append(ylabel, host, xlabel);
+    this.element.append(frame);
+    if (data.f.length > 1) this.element.append(this.legend(data));
+    if (this.model.sliders.length) this.element.append(this.sliders(data));
+    // JSXGraph needs a laid-out element; wait for the frame to be attached.
+    requestAnimationFrame(() => this.draw(host, data));
+    return null;
+  }
+
+  private draw(host: HTMLElement, data: PlotData): void {
+    if (!host.isConnected || !this.model) return;
+    const model = this.model;
+    const { x, y } = data;
+    const [x0, x1] = [x.min / x.scale, x.max / x.scale];
+    const [y0, y1] = [y.min / y.scale, y.max / y.scale];
+    // Room left of and below the data for the axes' tick labels, in pixels.
+    const [padL, padR] = edgePads(x1 - x0, host.clientWidth || 600, 38, 0.02);
+    const [padB, padT] = edgePads(y1 - y0, host.clientHeight || 375, 24, 0.03);
+    // Axes stay at 0, or stick to the edge when 0 is out of view.
+    const axis = { position: 'sticky', anchor: 'left right', anchorDist: 0, ticks: { label: { fontSize: 12 } } };
+    const board = JXG.JSXGraph.initBoard(host.id, {
+      boundingbox: [x0 - padL, y1 + padT, x1 + padR, y0 - padB],
+      axis: true,
+      defaultAxes: { x: axis, y: axis },
+      keepAspectRatio: false,
+      showCopyright: false,
+      showNavigation: false,
+      pan: { enabled: true, needTwoFingers: true },
+      zoom: { wheel: true, needShift: true },
+    } as Partial<JXG.BoardAttributes>);
+    this.board = board;
+    for (const curve of data.f) {
+      const graph = board.create('functiongraph', [(xd: number) => model.y(curve.id, xd), x0, x1], {
+        strokeColor: curve.color,
+        strokeWidth: 2.5,
+        highlightStrokeColor: curve.color,
+        highlightStrokeWidth: 3.5,
+        name: '',
+      }) as JXG.Curve;
+      graph.on('down', (e: Event) => {
+        const [ux] = board.getUsrCoordsOfMouse(e);
+        this.ctx.select([curve.id], false);
+        this.ctx.probe(curve.id, ux * x.scale);
+      });
+      this.mark(curve.id, graph);
+    }
+    for (const point of data.points) {
+      const p = board.create('point', [() => model.point(point.id)[0], () => model.point(point.id)[1]], {
+        fixed: true,
+        size: 3,
+        strokeColor: '#111',
+        fillColor: '#111',
+        name: renderTex(point.label),
+        label: { display: 'html', offset: [-6, 12], anchorX: 'right' },
+        showInfobox: false,
+      }) as JXG.Point;
+      p.on('down', () => this.ctx.select([point.id], false));
+      this.mark(point.id, p);
+    }
+    this.setSelected(this.selected);
+  }
+
+  private mark(id: string, el: JXG.GeometryElement): void {
+    this.elements.set(id, el);
+    (el as unknown as { rendNode?: Element }).rendNode?.setAttribute('data-napkin-id', id);
+  }
+
+  private legend(data: PlotData): HTMLElement {
+    const legend = div('nk-legend');
+    for (const curve of data.f) {
+      const entry = document.createElement('button');
+      entry.type = 'button';
+      entry.className = 'nk-legend-entry';
+      entry.dataset.napkinId = curve.id;
+      entry.innerHTML = `<span class="nk-swatch" style="background:${curve.color}"></span>${renderTex(curve.label)}`;
+      entry.addEventListener('click', (e) => this.ctx.select([curve.id], e.shiftKey));
+      legend.append(entry);
+    }
+    return legend;
+  }
+
+  private sliders(data: PlotData): HTMLElement {
+    const box = div('nk-params');
+    for (const p of this.model!.sliders) {
+      const row = document.createElement('label');
+      row.className = 'nk-param';
+      row.dataset.napkinId = p.name;
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = String(p.min);
+      input.max = String(p.max);
+      input.step = p.step ? String(p.step) : String((p.max! - p.min!) / 500);
+      input.value = String(p.value);
+      const value = div('nk-param-value', formatSI(p.value!, p.unit ?? null));
+      row.append(div('nk-param-label', renderTex(p.label ?? p.name)), input, value);
+      input.addEventListener('input', () => {
+        const v = Number(input.value);
+        value.textContent = formatSI(v, p.unit ?? null);
+        this.model!.set(p.name, v);
+        this.redraw(data);
+        this.report(p.name, v, false);
+      });
+      input.addEventListener('change', () => this.report(p.name, Number(input.value), true));
+      box.append(row);
+    }
+    return box;
+  }
+
+  private report(name: string, value: number, final: boolean): void {
+    window.clearTimeout(this.pending);
+    const now = Date.now();
+    if (final || now - this.lastSent > PARAM_INTERVAL) {
+      this.lastSent = now;
+      this.ctx.param(name, value);
+    } else {
+      this.pending = window.setTimeout(() => this.report(name, value, true), PARAM_INTERVAL);
+    }
+  }
+
+  /** Redraw after a slider move; grow (never shrink) an automatic y range. */
+  private redraw(data: PlotData): void {
+    if (!this.board || !this.model) return;
+    if (data.y.auto) {
+      const extent = this.model.extent();
+      const [left, top, right, bottom] = this.board.getBoundingBox();
+      if (extent) {
+        const pad = (top - bottom) * 0.05;
+        const grow = extent[0] < bottom || extent[1] > top;
+        if (grow) this.board.setBoundingBox([left, Math.max(top, extent[1] + pad), right, Math.min(bottom, extent[0] - pad)]);
+      }
+    }
+    this.board.update();
+  }
+
+  setSelected(elements: Set<string>): void {
+    this.selected = new Set(elements);
+    for (const [id, el] of this.elements) {
+      const on = elements.has(id);
+      const attributes = el.elType === 'point' ? { size: on ? 5 : 3 } : { strokeWidth: on ? 4.5 : 2.5 };
+      el.setAttribute(attributes as Partial<JXG.GeometryElementAttributes>);
+    }
+    for (const el of this.element.querySelectorAll<HTMLElement>('.nk-legend-entry, .nk-param')) {
+      el.classList.toggle('nk-selected', elements.has(el.dataset.napkinId!));
+    }
+  }
+
+  private teardown(): void {
+    window.clearTimeout(this.pending);
+    if (this.board) JXG.JSXGraph.freeBoard(this.board);
+    this.board = null;
+    this.elements.clear();
+  }
+
+  destroy(): void {
+    this.teardown();
+    this.element.remove();
+  }
+}
+
+/** Padding in user units: `px` pixels before the data, `after` of the span
+ * after it, for a data span drawn into `size` pixels. */
+function edgePads(span: number, size: number, px: number, after: number): [number, number] {
+  const before = (px * (1 + after) * span) / Math.max(size - px, 1);
+  return [before, span * after];
+}
+
+function div(className: string, html = ''): HTMLDivElement {
+  const el = document.createElement('div');
+  el.className = className;
+  el.innerHTML = html;
+  return el;
+}

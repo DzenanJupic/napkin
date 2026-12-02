@@ -1,0 +1,128 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import '../src/index';
+import type { NapkinView } from '../src/view';
+import { PlotModel } from '../src/plotmodel';
+import type { PlotData } from '../src/types';
+
+const SVG = `<svg width='100pt' height='50pt' viewBox='0 0 100 50'>
+  <g data-napkin-id='R1'><path d='M0 0L10 0'/></g>
+  <g data-napkin-id='C1'><path d='M20 0L30 0'/></g></svg>`;
+
+function view(): NapkinView {
+  document.body.innerHTML = '<napkin-view></napkin-view>';
+  return document.querySelector('napkin-view') as NapkinView;
+}
+
+function events(el: Element, type: string): unknown[] {
+  const seen: unknown[] = [];
+  el.addEventListener(type, (e) => seen.push((e as CustomEvent).detail));
+  return seen;
+}
+
+function tap(target: Element, init: PointerEventInit = {}): void {
+  target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, ...init }));
+  target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, ...init }));
+}
+
+describe('<napkin-view>', () => {
+  let v: NapkinView;
+  beforeEach(() => {
+    v = view();
+  });
+
+  it('shows an empty state until items arrive', () => {
+    expect(v.querySelector('.nk-empty')).not.toBeNull();
+    v.load({ items: [{ id: 'c', kind: 'circuit', rev: 1, svg: SVG, info: {} }] });
+    expect(v.querySelector('.nk-empty')).toBeNull();
+  });
+
+  it('selects SVG elements by id and shows their info', () => {
+    const selected = events(v, 'napkin-select');
+    const rendered = events(v, 'napkin-rendered');
+    v.load({
+      items: [{
+        id: 'c', kind: 'circuit', rev: 3, svg: SVG,
+        info: { R1: { title: 'R1', summary: 'resistor, 1kΩ', refs: [{ label: 'ds', title: 'Datasheet', url: 'https://example.com' }] } },
+      }],
+    });
+    expect(rendered).toEqual([{ id: 'c', rev: 3, error: null }]);
+    tap(v.querySelector('[data-napkin-id="R1"] path')!);
+    expect(selected).toEqual([{ ids: ['c/R1'] }]);
+    const card = v.querySelector('.nk-info') as HTMLElement;
+    expect(card.hidden).toBe(false);
+    expect(card.textContent).toContain('resistor, 1kΩ');
+    expect(card.querySelector('a')!.getAttribute('href')).toBe('https://example.com');
+    tap(v.querySelector('[data-napkin-id="C1"] path')!, { shiftKey: true });
+    expect(selected.at(-1)).toEqual({ ids: ['c/R1', 'c/C1'] });
+    tap(v.querySelector('svg')!);
+    expect(selected.at(-1)).toEqual({ ids: [] });
+  });
+
+  it('turns KaTeX \\htmlId into clickable data-napkin-id', () => {
+    const selected = events(v, 'napkin-select');
+    v.load({ items: [{ id: 'm', kind: 'math', rev: 1, data: { tex: '\\htmlId{tau}{\\tau} = RC' }, info: {} }] });
+    const tau = v.querySelector('[data-napkin-id="tau"]') as HTMLElement;
+    expect(tau).not.toBeNull();
+    expect(v.querySelector('#tau')).toBeNull(); // ids must not leak into the page
+    tau.click();
+    expect(selected).toEqual([{ ids: ['m/tau'] }]);
+  });
+
+  it('reports KaTeX errors', () => {
+    const rendered = events(v, 'napkin-rendered');
+    v.load({ items: [{ id: 'm', kind: 'math', rev: 2, data: { tex: '\\notacommand' }, info: {} }] });
+    const [report] = rendered as { error: string }[];
+    expect(report.error).toContain('Undefined control sequence');
+    expect(v.querySelector('.nk-error')).not.toBeNull();
+  });
+
+  it('renders prose with math and keeps item order on upsert', () => {
+    v.load({ items: [{ id: 'p1', kind: 'prose', text: '# Title\n\nWith $\\tau$.' }] });
+    expect(v.querySelector('.nk-prose h1')!.textContent).toBe('Title');
+    expect(v.querySelector('.nk-prose .katex')).not.toBeNull();
+    v.upsert({ id: 'c', kind: 'circuit', rev: 1, svg: SVG, info: {} }, 0);
+    expect([...v.querySelectorAll('.nk-item')].map((s) => (s as HTMLElement).dataset.block)).toEqual(['c', 'p1']);
+    v.upsert({ id: 'c', kind: 'circuit', rev: 2, svg: SVG.replace('R1', 'R2'), info: {} }, 0);
+    expect(v.querySelector('[data-napkin-id="R2"]')).not.toBeNull();
+    v.removeItem('c');
+    expect(v.querySelectorAll('.nk-item')).toHaveLength(1);
+  });
+
+  it('applies a selection from another viewer without emitting', () => {
+    const selected = events(v, 'napkin-select');
+    v.load({ items: [{ id: 'c', kind: 'circuit', rev: 1, svg: SVG, info: {} }] });
+    v.setSelection(['c/C1']);
+    expect(v.querySelector('[data-napkin-id="C1"]')!.classList.contains('nk-selected')).toBe(true);
+    expect(selected).toEqual([]);
+  });
+});
+
+describe('PlotModel', () => {
+  const data: PlotData = {
+    x: { var: 't', min: 0, max: 0.005, scale: 1e-3, unit: 's', label: 't' },
+    y: { min: 0, max: 5, scale: 1, unit: 'V', label: 'u', auto: true },
+    params: [
+      { name: 'R', value: 1000, min: 100, max: 10000, unit: 'Ω' },
+      { name: 'C', expr: '1u' },
+      { name: 'tau', expr: 'R*C' },
+    ],
+    f: [{ id: 'u', expr: '5*(1 - exp(-t/tau))', label: 'u', color: '#000' }],
+    points: [{ id: 'p', x: 'tau', y: '5*(1 - exp(-1))', label: '\\tau' }],
+  };
+
+  it('evaluates constants after sliders, in display units', () => {
+    const model = new PlotModel(data);
+    expect(model.env.tau).toBeCloseTo(1e-3);
+    expect(model.y('u', 1)).toBeCloseTo(5 * (1 - Math.exp(-1))); // t = 1 ms
+    expect(model.point('p')[0]).toBeCloseTo(1); // tau = 1 ms
+    model.set('R', 2000);
+    expect(model.env.tau).toBeCloseTo(2e-3);
+    expect(model.point('p')[0]).toBeCloseTo(2);
+  });
+
+  it('finds the extent of the curves', () => {
+    const [lo, hi] = new PlotModel(data).extent()!;
+    expect(lo).toBeCloseTo(0);
+    expect(hi).toBeCloseTo(5 * (1 - Math.exp(-5)), 3);
+  });
+});

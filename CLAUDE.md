@@ -106,8 +106,14 @@ examples/            sample documents, e.g. a rebuilt lecture chapter
 ## Working here
 
 - **Toolchain:** Python ≥ 3.12 with uv, Node ≥ 22, TeX Live with circuitikz,
-  pgfplots and dvisvgm. Commands go below, one line each, as they come to
-  exist. None yet.
+  pgfplots, mylatexformat and dvisvgm. Commands, one line each:
+  - Build the viewer and renderer: `cd web && npm ci && npm run build`
+  - Web tests and types: `cd web && npm test && npm run typecheck`
+  - Server tests (end to end too, once the viewer is built): `cd server && uv run pytest`
+  - Lint: `cd server && uv run ruff check src tests`
+  - Regenerate golden SVGs: `cd server && NAPKIN_UPDATE_GOLDEN=1 uv run pytest tests/test_components.py`
+  - Run it (MCP on stdio + viewer): `cd server && uv run napkin serve [--host 0.0.0.0]`
+  - Render a document: `cd server && uv run napkin render doc.md -o doc.pdf`
 - **Roadmap:** work the current phase. Delete finished items, and shrink a
   finished phase to one line. The roadmap shows what's next, not what's done.
 - **Decisions:** every spike result and every non-obvious choice gets an entry

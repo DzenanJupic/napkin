@@ -13,6 +13,7 @@ dependencies = [
     "starlette>=0.40",
     "uvicorn>=0.30",
     "resvg-py>=0.5",
+    "websockets>=14",
 ]
 
 [project.scripts]

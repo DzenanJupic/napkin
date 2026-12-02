@@ -1,5 +1,5 @@
 kind: circuit
-id: rc
+id: lowpass
 title: RC low-pass
 netlist: |
   V1 1 0_1 5; down

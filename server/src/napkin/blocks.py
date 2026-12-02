@@ -192,7 +192,16 @@ def render_document(doc: Document) -> str:
 
 
 class _Dumper(yaml.SafeDumper):
-    pass
+    """YAML as people write it: block style at the top, short leaves inline."""
+
+    def represent(self, data: Any) -> None:
+        node = self.represent_data(data)
+        if isinstance(node, yaml.MappingNode):
+            node.flow_style = False
+        self.serialize(node)
+        self.represented_objects = {}
+        self.object_keeper = []
+        self.alias_key = None
 
 
 def _str_presenter(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:

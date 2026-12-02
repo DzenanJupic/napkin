@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f2a30" />
+    <title>napkin</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+  </head>
+  <body>
+    <header class="bar">
+      <span class="brand">napkin</span>
+      <span class="status" id="status" data-state="connecting">connecting…</span>
+    </header>
+    <main>
+      <napkin-view id="board" empty-text="Waiting for your agent to show something here."></napkin-view>
+    </main>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="selection" id="selection">Tap something to select it.</div>
+      <div class="ask-row">
+        <input id="question" name="question" placeholder="Ask about the selection…" enterkeyhint="send" />
+        <button type="submit">Send</button>
+      </div>
+      <div class="note" id="note" hidden></div>
+    </form>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

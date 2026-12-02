@@ -39,3 +39,119 @@ history.
   top.
 - **License MIT OR Apache-2.0. Private repo until there's something to show,
   then public.**
+
+## 2026-12-02: Spike: clickable TikZ
+
+- **Ids are `dvisvgm:raw` specials.** `napkin.sty` defines
+  `\napkinbegin{id}…\napkinend`, which wraps whatever is drawn in between in
+  `<g data-napkin-id="id">`. It works for circuitikz paths and their labels,
+  for pgfplots curves (hooked into `execute at begin/end plot visualization`,
+  since pgfplots draws at `\end{axis}`), and inside math, where KaTeX's
+  `\htmlId{id}{…}` is defined the same way. So one math string carries its
+  ids in both engines. *Rejected:* finding elements in the SVG by geometry
+  afterwards (fragile), and a resident TeX process (DVI is only complete
+  when TeX ends).
+- **Speed:** a format with the preamble preloaded (mylatexformat) is built
+  once per TeX version and `napkin.sty` hash (~1 s). Then a circuit compiles
+  in ~0.2 s (latex) + 0.07 s (dvisvgm). Three figures in one run take
+  0.34 s. Results are cached by content hash, so repeats cost nothing.
+  Target warm < 1 s: met.
+- **SVGs from dvisvgm use `--no-fonts` and get unique ids.** Inline SVGs share
+  one id namespace per page. Embedded fonts are subsetted per figure, so two
+  figures declaring the same font family would clash. Glyphs become paths,
+  and every `id`/`href` is prefixed with the figure's content hash.
+
+## 2026-12-02: Spike: netlist → schematic
+
+- **Keep Lcapy's netlist parser, layout solver and per-component circuitikz;
+  own the picture.** We call `Schematic._positions_calculate` and each
+  element's `draw()`, and write the `tikzpicture` ourselves: id groups,
+  highlight scopes, theme options, value labels, label placement. Lcapy's
+  `draw()` would run its own LaTeX and lose our ids.
+- **Value labels are ours:** `R₁ = 1 kΩ`, `C₁ = 100 nF` (Lcapy writes
+  `0.1 µF`). One combined label per part keeps the other side free for
+  voltage arrows. On the circuit's outline the label goes outside and the
+  voltage arrow inside, the textbook layout.
+- **Errors name the netlist line.** Lcapy ignores unknown layout hints (they
+  reach circuitikz as options), so we catch typos by close match
+  (`rihgt` → `right`). TeX errors map back to the netlist line that produced
+  the failing TikZ line.
+- **Cost:** this uses Lcapy's private API (`_positions_calculate`,
+  `_write_coordinates`, `_draw_nodes`, element `labels`), so golden SVG tests
+  guard it. Importing Lcapy takes ~0.7 s; it happens lazily and is warmed up
+  at server start.
+
+## 2026-12-02: Spike: round trip
+
+- **One process serves MCP on stdio and the viewer (HTTP + WebSocket,
+  Starlette/uvicorn) on port 8765, or the next free one.** The MCP SDK (2.x)
+  diverts fd 1 to stderr while it serves stdio, so stray prints cannot
+  corrupt the protocol. Logs go to stderr.
+- **The viewer URL carries a per-user token in its fragment**
+  (`http://host:8765/#token`). It is the capability to see and drive the
+  board, it survives restarts (stored in the user's state directory), and as
+  a fragment it never shows up in HTTP logs. `--host 0.0.0.0` opens it to
+  the LAN for tablets and phones.
+- Verified end to end with a real MCP client over stdio, a browser clicking
+  a pin, and `napkin_state` reporting it (`server/tests/test_e2e.py`). Also
+  with a real Claude Code session (headless, stream-json): "show me the
+  ESP32-C3 SuperMini pinout" became a 4-line spec (~30 tokens); after a tap
+  on GPIO9, "what's special about this one?" made the agent call
+  `napkin_state` and explain the strapping pin. It never saw an image.
+- **Without a viewer, `napkin_show` says the board waits and that the figure
+  needs no text description.** In that first session the agent otherwise
+  typed the whole pinout as text "from memory", the opposite of saving
+  tokens.
+
+## 2026-12-02: One expression syntax
+
+- **math.js syntax without implicit multiplication, plus SI-suffixed literals
+  and a fixed function library.** Implemented twice as a small Pratt parser
+  (`server/src/napkin/expr.py`, `web/renderer/src/expr.ts`), pinned by
+  shared cases in `conformance/expr.json`. Reference: `docs/expressions.md`.
+- **Literals:** case-sensitive SI prefixes (`m` milli, `M` mega, `u`/`µ`
+  micro) plus SPICE's `meg`, optionally followed by a unit (`5ms`, `100nF`,
+  `1.5kΩ`). The unit only labels axes; there is no dimensional analysis.
+- **No implicit multiplication:** `2pi` is an error that says to write
+  `2*pi`. Otherwise `5ms` and `5 m*s` would be ambiguous, and agents write
+  `*` anyway.
+- *Rejected:* full math.js in the browser (~170 kB gzipped, and Python would
+  still need its own parser); LaTeX through the CortexJS Compute Engine and
+  SymPy's `parse_latex` (heavy, needs ANTLR, and LaTeX is ambiguous to
+  evaluate: is `e^{x}` Euler's number?).
+
+## 2026-12-02: Block syntax
+
+- **The info string is the kind, the body is YAML with an `id:` field.**
+  Every block body is YAML; domain formats are fields (`netlist: |`,
+  `tex:`). One schema per kind validates the whole body.
+- *Rejected:* Pandoc attributes (```` ```{.circuit #rc} ````). Obsidian
+  plugins register code block processors by the info string's first word,
+  and GitHub would show `{.circuit` as the language. The plain form reads
+  well on GitHub, Obsidian and in a terminal.
+- **`id` is optional;** a missing id becomes `<kind><n>` and is returned, so
+  an agent can address the block later at no extra cost.
+- **Markdown with prose (or front matter) is a document and replaces the
+  board.** Bare blocks are added, or replace the block with the same id.
+
+## 2026-12-02: Phase 1 choices
+
+- **The server computes a plot's layout** (ranges, SI axis scaling, labels);
+  the browser only evaluates the expressions as sliders move. The static
+  figure is pgfplots with coordinates sampled in Python, so pgfplots' own
+  math never draws a curve.
+- **Sliders are HTML range inputs next to the plot, not JSXGraph sliders.**
+  They are larger touch targets on a tablet, keyboard accessible, and show
+  their SI value. JSXGraph still draws the plot.
+- **Math errors come from the viewer.** KaTeX renders math in the browser,
+  so `napkin_show` waits up to 1.5 s for the viewers' render reports. With no
+  viewer connected it compiles the formula with LaTeX instead.
+- **Pinouts are drawn in TikZ from part data**, not as hand-written SVG. One
+  pipeline produces SVG and PDF, with consistent fonts. Part data has its
+  own schema (`parts/schema.json`), and every note cites a source key.
+- **Specs are stored canonical** (slider `[v, min, max]` → `{value, min,
+  max}`), so a merge patch like `{params: {tau: {value: 2ms}}}` always
+  applies. A `null` patch removes the block (RFC 7386: `null` deletes).
+- **PNG export re-renders on the server:** TeX → SVG → resvg. This answers
+  the open question "PNG of interactive blocks": an interactive block
+  exports at its current values, with no headless browser on the server.

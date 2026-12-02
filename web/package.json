@@ -1,0 +1,17 @@
+{
+  "name": "napkin-web",
+  "private": true,
+  "type": "module",
+  "workspaces": ["renderer", "viewer"],
+  "scripts": {
+    "build": "npm run build -w renderer && npm run build -w viewer",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p renderer && tsc --noEmit -p viewer"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

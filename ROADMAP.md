@@ -1,53 +1,15 @@
 # Roadmap
 
-**Current phase: 0, Spikes.** Each spike ends with an entry in
-[docs/decisions.md](docs/decisions.md).
+**Current phase: 2, Documents and exports.**
 
-## Phase 0: Spikes (kill the risky unknowns first)
+## Phase 0: Spikes. Done: see the 2026-12-02 entries in [docs/decisions.md](docs/decisions.md).
 
-- [ ] **Clickable TikZ.** Turn a circuitikz schematic into an SVG where every
-      component is a `<g data-napkin-id="…">`, e.g. via `dvisvgm:raw` specials
-      emitted from a TikZ style. Measure cold and warm compile times (target:
-      warm < 1 s).
-- [ ] **Netlist → schematic.** Feed an Lcapy netlist with layout hints
-      (`R1 1 2 1k; right`) through circuitikz into *our* TikZ pipeline, so ids
-      and styles stay ours. Find out how much of Lcapy's drawing we keep.
-- [ ] **Round trip.** Claude Code ↔ MCP (stdio) ↔ server ↔ WebSocket ↔
-      browser. `napkin_show` puts a block on screen, and a click comes back
-      through `napkin_state`.
-- [ ] **One expression syntax** that both Python and the browser can evaluate
-      (plot formulas, slider params, units like `1ms` or `4.7k`). Candidates:
-      math.js syntax with a SymPy parser, or LaTeX via the CortexJS Compute
-      Engine with SymPy `parse_latex`.
-- [ ] **Block syntax.** Decide how a document block carries its kind and id
-      (info string + `id:` in YAML, or Pandoc attributes `{.circuit #rc}`).
-      Check that GitHub and Obsidian still show such files readably.
-
-## Phase 1: The loop, with four components
-
-Server, renderer, viewer PWA and the five MCP tools, working end to end with:
-
-- [ ] `math`: LaTeX via KaTeX. Labelled subterms (`\htmlId`) are clickable.
-- [ ] `plot`: functions of one variable. Params become JSXGraph sliders, and
-      slider values reach the agent. Static export at the current values.
-- [ ] `circuit`: Lcapy netlist → circuitikz → SVG. Click a part to see its
-      value and role, or select a region to get the set of parts inside it.
-- [ ] `pinout`: part data → board/package view. Click a pin to see its
-      functions, limits and strapping notes. First part: ESP32-C3 SuperMini,
-      verified against Espressif's datasheet.
-- [ ] Errors written for agents. `napkin_catalog`. The viewer works on a phone
-      or tablet over the LAN.
-
-**Done when**, in a real Claude Code session: "show me the ESP32-C3 pinout"
-appears on the tablet, tapping GPIO9 and asking "what's special about this
-one?" gets the strapping-pin answer, and the agent never sees an image. Each
-typical example costs the agent ≤ ~150 output tokens.
+## Phase 1: The loop, with four components. Done: `math`, `plot`, `circuit`, `pinout`, verified with a real Claude Code session.
 
 ## Phase 2: Documents and exports
 
-- [ ] Markdown documents: open, save and render a whole document.
-- [ ] `napkin_export`: SVG, PNG, self-contained interactive HTML, PDF.
-      Content-hash cache.
+- [ ] Markdown documents: open a document from a path without the agent
+      re-sending it. (Showing, saving and rendering whole documents works.)
 - [ ] Themes per document (symbol standard IEC/IEEE, palette, fonts), so
       figures can match a course's drawing conventions.
 - [ ] Acceptance test: rebuild one real lecture chapter as a napkin document.
@@ -100,5 +62,3 @@ typical example costs the agent ≤ ~150 output tokens.
 
 - Auth for the remote server: OAuth (what claude.ai connectors expect) or a
   bearer token for everything else.
-- PNG export of interactive blocks: headless Chromium, or a static re-render
-  on the server.

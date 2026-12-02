@@ -14,7 +14,8 @@ def example(kind, name):
 async def test_show_reports_ids_and_viewer_url(session):
     result = await session.show(PINOUT)
     assert result.splitlines() == [
-        "shown: esp", "no viewer connected: ask the user to open http://localhost:8765/#tok"]
+        "shown: esp", "no viewer connected yet; the board waits for one. Give the user this link: "
+        "http://localhost:8765/#tok (no need to also describe the figure in text)"]
 
 
 async def test_same_id_replaces_in_place(session):
@@ -38,7 +39,7 @@ async def test_document_replaces_board_and_sets_theme(session):
           yaml.safe_dump({k: v for k, v in yaml.safe_load(example("circuit", "rc-lowpass")).items()
                           if k != "kind"}) + "```\n"
     result = await session.show(doc)
-    assert result.startswith("shown: rc")
+    assert result.startswith("shown: lowpass")
     assert [type(i).__name__ for i in session.items] == ["ProseItem", "Block"]
     assert session.theme.symbols == "ieee"
     assert "# RC" in session.markdown() and "```circuit" in session.markdown()

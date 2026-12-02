@@ -12,7 +12,33 @@ chat.
 - Click a pin, select part of a circuit or drag a parameter, then ask about
   it. The agent knows exactly what you mean.
 
-**Status:** design phase. See [ROADMAP.md](ROADMAP.md).
+```pinout
+part: esp32-c3-supermini
+```
+
+That is the whole spec for an interactive, datasheet-checked board pinout.
+
+**Status:** early. Four components work end to end: `math`, `plot`,
+`circuit` and `pinout`. See [ROADMAP.md](ROADMAP.md).
+
+## Try it with Claude Code
+
+Needs Python ≥ 3.12 with [uv](https://docs.astral.sh/uv/), Node ≥ 22, and
+TeX Live with circuitikz, pgfplots, mylatexformat and dvisvgm.
+
+```bash
+cd web && npm ci && npm run build
+```
+
+Then open Claude Code in this repository; `.mcp.json` registers the napkin
+server. Ask for a figure ("show me the ESP32-C3 SuperMini pinout") and open
+the link the agent gives you. To use a tablet or phone on the same network,
+start the server with `--host 0.0.0.0` (edit `.mcp.json`); the link then
+carries your machine's LAN address. The token in the link is what lets a
+device see and drive your board, so share it only with your own devices.
+
+Any other MCP client works the same way: run `uv run napkin serve` in
+`server/` as a stdio server.
 
 ## License
 

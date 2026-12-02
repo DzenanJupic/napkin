@@ -286,7 +286,8 @@ class Session:
     def _viewer_hint(self) -> list[str]:
         if self.viewers or not self.url:
             return []
-        return [f"no viewer connected: ask the user to open {self.url}"]
+        return [f"no viewer connected yet; the board waits for one. Give the user this link: "
+                f"{self.url} (no need to also describe the figure in text)"]
 
     def state(self) -> str:
         lines = []

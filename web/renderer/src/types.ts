@@ -1,0 +1,75 @@
+// What the server sends (docs/protocol.md).
+
+export interface Theme {
+  symbols: 'iec' | 'ieee';
+  palette: string[];
+  accent: string;
+}
+
+export interface Info {
+  title: string;
+  summary?: string;
+  lines?: string[];
+  refs?: { label: string; title: string; url: string }[];
+}
+
+export interface BlockItem {
+  id: string;
+  kind: 'math' | 'plot' | 'circuit' | 'pinout' | string;
+  rev: number;
+  title?: string;
+  svg?: string;
+  data?: Record<string, unknown>;
+  info: Record<string, Info>;
+}
+
+export interface ProseItem {
+  id: string;
+  kind: 'prose';
+  text: string;
+}
+
+export type Item = BlockItem | ProseItem;
+
+export interface Board {
+  items: Item[];
+  theme?: Theme;
+  selection?: string[];
+}
+
+export interface PlotParam {
+  name: string;
+  // Sliders carry numbers; constants carry an expression over earlier params.
+  value?: number;
+  min?: number;
+  max?: number;
+  step?: number | null;
+  unit?: string | null;
+  label?: string;
+  expr?: string;
+}
+
+export interface PlotData {
+  title?: string | null;
+  x: { var: string; min: number; max: number; scale: number; unit: string | null; label: string };
+  y: { min: number; max: number; scale: number; unit: string | null; label: string; auto: boolean };
+  params: PlotParam[];
+  f: { id: string; expr: string; label: string; color: string }[];
+  points: { id: string; x: string; y: string; label: string }[];
+}
+
+/** What a block renderer may tell the view. Element ids are local to the block. */
+export interface BlockContext {
+  theme: Theme;
+  select(elements: string[], additive: boolean): void;
+  param(name: string, value: number): void;
+  probe(element: string, x: number): void;
+}
+
+export interface BlockRenderer {
+  readonly element: HTMLElement;
+  /** Render (or re-render) the item. Returns an error message, if any. */
+  render(item: BlockItem): string | null;
+  setSelected(elements: Set<string>): void;
+  destroy(): void;
+}
