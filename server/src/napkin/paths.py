@@ -57,5 +57,8 @@ def cache_dir() -> Path:
 
 
 def state_dir() -> Path:
+    """Tokens, keys and saved boards: what must survive a restart."""
+    if env := os.environ.get("NAPKIN_STATE"):
+        return Path(env)
     base = os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state"
     return Path(base) / "napkin"

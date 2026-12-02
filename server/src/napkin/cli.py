@@ -1,4 +1,4 @@
-"""`napkin`: serve (MCP over stdio + viewer), render a document, check a document."""
+"""`napkin`: serve (MCP over stdio or HTTP, plus the viewer), render or check a document."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import asyncio
 import sys
 from pathlib import Path
 
-from .app import DEFAULT_PORT, configure_logging, make_runtime, serve
+from .app import DEFAULT_PORT, configure_logging, make_runtime, serve, serve_remote
 from .export import FORMATS
 
 
@@ -23,6 +23,14 @@ def main(argv: list[str] | None = None) -> int:
     p_serve.add_argument("--no-stdio", action="store_true",
                          help="serve the viewer only, without MCP on stdio")
     p_serve.add_argument("--token", help="session token (default: stored per user)")
+    p_serve.add_argument("--http", action="store_true",
+                         help="remote server: MCP over streamable HTTP at /mcp, guarded by an "
+                              "access key (NAPKIN_KEY, else created in the state directory)")
+    p_serve.add_argument("--public-url",
+                         help="with --http: the URL users reach this server at "
+                              "(e.g. https://napkin.example.com behind a reverse proxy)")
+    p_serve.add_argument("--open", action="store_true",
+                         help="with --http on a loopback address: no access key")
 
     p_render = sub.add_parser("render", help="render a napkin document to a file")
     p_render.add_argument("input", type=Path)
@@ -34,8 +42,11 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     if args.command in (None, "serve"):
-        defaults = p_serve.parse_args([]) if args.command is None else args
-        asyncio.run(serve(defaults.host, defaults.port, not defaults.no_stdio, defaults.token))
+        opts = p_serve.parse_args([]) if args.command is None else args
+        if opts.http:
+            asyncio.run(serve_remote(opts.host, opts.port, opts.public_url, opts.open))
+        else:
+            asyncio.run(serve(opts.host, opts.port, not opts.no_stdio, opts.token))
         return 0
     configure_logging()
     if args.command == "render":

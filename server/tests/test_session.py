@@ -110,3 +110,37 @@ async def test_garbage_from_viewers_is_ignored(session, viewer_cls):
                     {"t": "probe", "block": "nope"}, {"t": "unknown"}, {"t": "select", "ids": 5}]:
         await session.handle(viewer, message)
     assert session.state() == "selection: none\nno new events"
+
+
+async def test_quiet_state_reports_only_changes(session):
+    await session.show("kind: pinout\nid: esp\npart: esp32-c3-supermini")
+    assert session.state(quiet=True) == ""
+    await session.handle(None, {"t": "select", "ids": ["esp/GPIO9"]})
+    first = session.state(quiet=True)
+    assert "esp/GPIO9: strapping pin" in first and "selected esp/GPIO9" in first
+    assert session.state(quiet=True) == ""  # same selection, nothing new
+    assert "esp/GPIO9" in session.state()  # the plain call always answers
+
+
+async def test_questions_carry_the_selection(session):
+    asked = []
+
+    async def on_ask(text):
+        asked.append(text)
+
+    session.on_ask = on_ask
+    await session.show("kind: pinout\nid: esp\npart: esp32-c3-supermini")
+    await session.handle(None, {"t": "ask", "text": "why?"})
+    await session.handle(None, {"t": "select", "ids": ["esp/GPIO8"]})
+    await session.handle(None, {"t": "ask", "text": "and this one?"})
+    assert asked[0] == "why?"
+    assert asked[1].startswith("and this one?\n(selected in napkin: esp/GPIO8: strapping pin")
+
+
+async def test_changes_are_reported_for_saving(session):
+    saved = []
+    session.on_change = lambda s: saved.append(len(s.items))
+    await session.show("kind: math\nid: m\ntex: x")
+    await session.update("m", {"tex": "y"})
+    await session.update("m", None)
+    assert saved == [1, 1, 0]

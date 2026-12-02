@@ -34,7 +34,10 @@ class Exporter:
         self.files_dir = files_dir
         self.renderer_dir = renderer_dir
 
-    async def export(self, session: Session, target: str, fmt: str, path: str | None) -> str:
+    async def export(self, session: Session, target: str, fmt: str, path: str | None,
+                     local: bool = True) -> str:
+        """Write `target` (a block id or `board`) as `fmt` to `path`, or to the
+        files directory, served by URL. `local`: the caller may know server paths."""
         try:
             if target == "board":
                 blocks = session.blocks
@@ -59,7 +62,8 @@ class Exporter:
         if path or not session.url:
             return f"saved: {out}"
         base = session.url.split("#")[0].rstrip("/")
-        return f"saved: {out}\nurl: {base}/files/{session.token}/{out.name}"
+        url = f"url: {base}/files/{session.token}/{out.name}"
+        return f"saved: {out}\n{url}" if local else url
 
     async def render(self, session: Session, blocks: list[Block], fmt: str,
                      whole_board: bool = False) -> bytes:

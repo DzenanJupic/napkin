@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -86,6 +87,8 @@ class Session:
     viewers: set[Viewer] = field(default_factory=set)
     selection: list[str] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
+    on_change: Callable[[Session], None] | None = None  # the board changed (to save it)
+    on_ask: Callable[[str], Awaitable[None]] | None = None  # a question typed in a viewer
 
     def __post_init__(self) -> None:
         self.components: dict[str, Component] = {k: c(self.env) for k, c in COMPONENTS.items()}
@@ -93,6 +96,7 @@ class Session:
         self._acks: dict[tuple[str, int], asyncio.Future[str | None]] = {}
         self._rev = 0
         self._prose_n = 0
+        self._reported: list[str] = []  # the selection as napkin_state last reported it
 
     # -- board ---------------------------------------------------------------------
 
@@ -156,7 +160,9 @@ class Session:
 
     # -- agent operations ------------------------------------------------------------
 
-    async def show(self, text: str, clear: bool = False) -> str:
+    async def show(self, text: str, clear: bool = False, inline: bool = False) -> str:
+        """Add blocks, or replace the board with a document. `inline`: the
+        caller's chat shows the blocks itself (MCP Apps), so no viewer is needed."""
         try:
             doc = parse_input(text, KINDS)
         except SpecError as e:
@@ -207,11 +213,14 @@ class Session:
                     await self.broadcast({"t": "upsert", "item": block.payload(),
                                           "index": self.items.index(block)})
         errors += await self._await_acks(acks)
+        if built or replace_all:
+            self._changed()
         lines = []
         if built:
             lines.append("shown: " + ", ".join(built))
         lines += errors
-        lines += self._viewer_hint()
+        if not inline:
+            lines += self._viewer_hint()
         return "\n".join(lines) or "nothing to show"
 
     async def update(self, block_id: str, patch: dict[str, Any] | None) -> str:
@@ -225,6 +234,7 @@ class Session:
                 self.items.remove(block)
                 self.selection = [s for s in self.selection if not s.startswith(f"{block_id}/")]
                 await self.broadcast({"t": "remove", "id": block_id})
+                self._changed()
                 return f"removed: {block_id}"
             if not isinstance(patch, dict):
                 return "error: patch must be a JSON object (RFC 7386 merge patch)"
@@ -242,7 +252,15 @@ class Session:
             await self.broadcast({"t": "upsert", "item": result.payload(),
                                   "index": self.items.index(result)})
         errors = await self._await_acks(acks)
+        self._changed()
         return "\n".join([f"updated: {block_id}", *errors])
+
+    def _changed(self) -> None:
+        if self.on_change:
+            try:
+                self.on_change(self)
+            except Exception:  # saving is best effort; the live board is what counts
+                log.exception("could not save board %s", self.token)
 
     def _upsert(self, block: Block) -> None:
         for i, item in enumerate(self.items):
@@ -289,7 +307,12 @@ class Session:
         return [f"no viewer connected yet; the board waits for one. Give the user this link: "
                 f"{self.url} (no need to also describe the figure in text)"]
 
-    def state(self) -> str:
+    def state(self, quiet: bool = False) -> str:
+        """`quiet`: return "" unless the selection changed or events arrived
+        since the last call (for hooks that attach this to every prompt)."""
+        if quiet and not self.events and self.selection == self._reported:
+            return ""
+        self._reported = list(self.selection)
         lines = []
         if self.selection:
             lines.append("selection:")
@@ -362,6 +385,8 @@ class Session:
             text = str(message.get("text", "")).strip()[:2000]
             if text:
                 self._event(f'asked: "{text}"')
+                if self.on_ask:
+                    await self.on_ask(self.ask_text(text))
         elif kind == "rendered":
             key = (str(message.get("id")), int(message.get("rev", -1)))
             error = message.get("error")
@@ -372,6 +397,14 @@ class Session:
                 self._event(f"viewer could not render {key[0]}: {error}")
         else:
             log.debug("ignoring viewer message %r", kind)
+
+    def ask_text(self, question: str) -> str:
+        """A question from a viewer as the agent should read it: with what the
+        user had selected, since "this" in the question means the selection."""
+        if not self.selection:
+            return question
+        selected = "; ".join(self.describe(i) for i in self.selection)
+        return f"{question}\n(selected in napkin: {selected})"
 
     async def _probe(self, message: dict[str, Any]) -> None:
         block = self.block(str(message.get("block")))
@@ -406,20 +439,23 @@ class Session:
             self._event(f"moved {block.id}/{name}: {first} → {after}", key, first)
             await self.broadcast({"t": "upsert", "item": updated.payload(),
                                   "index": self.items.index(updated)}, exclude=viewer)
+        self._changed()
 
 
 class Hub:
-    """All sessions of one server process, by token."""
+    """All sessions (boards) of one server process, by token."""
 
-    def __init__(self, env: Env):
+    def __init__(self, env: Env, on_change: Callable[[Session], None] | None = None):
         self.env = env
         self.sessions: dict[str, Session] = {}
+        self.on_change = on_change
 
     def get(self, token: str) -> Session | None:
         return self.sessions.get(token)
 
     def create(self, token: str, url: str | None = None) -> Session:
-        session = self.sessions.get(token) or Session(token, self.env, url)
+        session = self.sessions.get(token) or Session(token, self.env, url,
+                                                      on_change=self.on_change)
         session.url = url or session.url
         self.sessions[token] = session
         return session

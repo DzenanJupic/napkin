@@ -1,18 +1,26 @@
-"""Runtime: one process serves MCP (stdio) and the viewer (HTTP + WebSocket)."""
+"""Runtime. Local: one process serves MCP on stdio and the viewer (HTTP +
+WebSocket) for one board. Remote: MCP over streamable HTTP with an access key,
+many named boards, and the viewer, all on one port."""
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import secrets
 import socket
 import sys
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 import anyio
 import uvicorn
+from mcp.server.mcpserver import Context
+from mcp.server.transport_security import TransportSecuritySettings
 
 from . import paths
+from .auth import KeyAuth, load_key
+from .boards import Boards, BoardStore, load_secret
 from .components import Env
 from .components.circuit import lcapy_schematic
 from .export import Exporter
@@ -20,11 +28,12 @@ from .mcp_tools import build_mcp
 from .parts import PartLibrary
 from .session import Hub, Session
 from .tex import TexEngine
-from .web import create_app
+from .web import combine, create_app, login_routes
 
 log = logging.getLogger("napkin")
 
 DEFAULT_PORT = 8765
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 
 @dataclass
@@ -135,8 +144,70 @@ async def serve(host: str, port: int, stdio: bool, token: str | None = None) -> 
         tg.start_soon(_warm_up, runtime.session.env)
         if stdio:
             tg.start_soon(server.serve, [sock])
-            mcp = build_mcp(lambda: runtime.session, runtime.exporter, local_files=True)
+            mcp = build_mcp(lambda _: runtime.session, runtime.exporter, local_files=True)
             await mcp.run_stdio_async()
             server.should_exit = True
         else:
             await server.serve([sock])
+
+
+def board_name(ctx: Context) -> str | None:
+    """`?board=<name>` on the MCP URL the client connected to."""
+    request = ctx.request_context.request
+    return request.query_params.get("board") if request is not None else None
+
+
+def transport_security(host: str, public_url: str) -> TransportSecuritySettings:
+    """Accept the Host headers this server is reached by (a reverse proxy sends
+    the public one); refuse others, against DNS rebinding."""
+    public = urlsplit(public_url)
+    hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*", public.netloc, f"{public.hostname}:*"]
+    if host not in LOOPBACK:
+        hosts.append("*")  # reachable on every interface: the access key guards it
+    origins = ["http://127.0.0.1:*", "http://localhost:*", f"{public.scheme}://{public.netloc}"]
+    return TransportSecuritySettings(enable_dns_rebinding_protection="*" not in hosts,
+                                     allowed_hosts=hosts, allowed_origins=origins)
+
+
+async def serve_remote(host: str, port: int, public_url: str | None, open_access: bool) -> None:
+    configure_logging()
+    if open_access and host not in LOOPBACK:
+        raise SystemExit("napkin: --open is only allowed on a loopback address")
+    sock = bind(host, port)
+    port = sock.getsockname()[1]
+    public = (public_url or f"http://localhost:{port}").rstrip("/")
+    state = paths.state_dir()
+    env = make_env()
+    hub = Hub(env)
+    boards = Boards(hub, load_secret(state / "secret"), public, BoardStore(state / "boards"))
+    exporter = Exporter(paths.cache_dir() / "files", paths.renderer_dir())
+    auth = None
+    if not open_access:
+        key, created = load_key(state / "key")
+        auth = KeyAuth(key, public, state / "oauth.json")
+        if created:
+            log.info("access key (shown once; stored in %s): %s", state / "key", key)
+        else:
+            log.info("access key: from %s", "NAPKIN_KEY" if os.environ.get("NAPKIN_KEY")
+                     else state / "key")
+    mcp = build_mcp(lambda ctx: boards.get(board_name(ctx)), exporter, auth=auth)
+    mcp_app = mcp.streamable_http_app(host=host,
+                                      transport_security=transport_security(host, public))
+    viewer_app = create_app(hub, paths.viewer_dir(), exporter.files_dir,
+                            routes=login_routes(auth) if auth else None)
+    server = uvicorn.Server(uvicorn.Config(
+        combine(mcp_app, viewer_app), log_config=None, access_log=False, lifespan="on",
+        ws_max_size=1 << 20, proxy_headers=True, forwarded_allow_ips="127.0.0.1"))
+    log.info("MCP: %s/mcp (add ?board=<name> for another board)", public)
+    log.info("viewer of board main: %s", boards.url(boards.token("main")))
+
+    async def restore() -> None:
+        n = await boards.restore()
+        if n:
+            log.info("restored %d saved board(s)", n)
+
+    async with anyio.create_task_group() as tg:
+        tg.start_soon(_warm_up, env)
+        tg.start_soon(restore)
+        await server.serve([sock])
+        tg.cancel_scope.cancel()

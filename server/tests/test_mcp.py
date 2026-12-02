@@ -8,7 +8,7 @@ from napkin.mcp_tools import build_mcp
 
 @pytest.fixture
 def mcp(runtime):
-    return build_mcp(lambda: runtime.session, runtime.exporter, local_files=True)
+    return build_mcp(lambda _: runtime.session, runtime.exporter, local_files=True)
 
 
 def text(result):
@@ -78,7 +78,7 @@ async def test_show_opens_a_document_by_path(mcp, runtime, tmp_path):
 
 
 async def test_remote_servers_do_not_read_files(runtime, tmp_path):
-    remote = build_mcp(lambda: runtime.session, runtime.exporter)
+    remote = build_mcp(lambda _: runtime.session, runtime.exporter)
     async with Client(remote) as client:
         result = text(await client.call_tool("napkin_show", {"path": str(tmp_path)}))
     assert "cannot read files" in result

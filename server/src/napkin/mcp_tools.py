@@ -6,8 +6,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
+from mcp.server.mcpserver import Context, MCPServer
 
+from .auth import KeyAuth
 from .components import KINDS, doc, document_doc, document_summary, summary
 from .export import FORMATS, Exporter
 from .session import Session
@@ -22,16 +24,25 @@ You only ever get text back.
 
 Kinds: """
 
+Resolve = Callable[[Context], Session]
 
-def build_mcp(session: Callable[[], Session], exporter: Exporter,
-              local_files: bool = False) -> MCPServer:
-    """`local_files`: the server runs on the user's machine (stdio), so
-    `napkin_show` may open documents by path."""
+
+def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
+              auth: KeyAuth | None = None) -> MCPServer:
+    """`session` finds the board a request draws on. `local_files`: the server
+    runs on the user's machine (stdio), so tools may read and write paths.
+    `auth`: a remote server's access control."""
     kinds = "; ".join(f"{k}: {summary(k)}" for k in KINDS)
-    mcp = MCPServer("napkin", instructions=INSTRUCTIONS + kinds)
+    settings: dict[str, Any] = {}
+    if auth is not None:
+        settings = {"auth_server_provider": auth, "auth": AuthSettings(
+            issuer_url=auth.issuer, resource_server_url=f"{auth.issuer}/mcp",
+            client_registration_options=ClientRegistrationOptions(enabled=True),
+            revocation_options=RevocationOptions(enabled=True), validate_token_resource=False)}
+    mcp = MCPServer("napkin", instructions=INSTRUCTIONS + kinds, **settings)
 
     @mcp.tool(structured_output=False)
-    async def napkin_show(spec: str | None = None, path: str | None = None,
+    async def napkin_show(ctx: Context, spec: str | None = None, path: str | None = None,
                           clear: bool = False) -> str:
         """Show blocks in the user's napkin viewer.
 
@@ -51,23 +62,24 @@ def build_mcp(session: Callable[[], Session], exporter: Exporter,
                 spec = Path(path).expanduser().read_text()
             except OSError as e:
                 return f"error: cannot read {path}: {e.strerror}"
-        return await session().show(spec, clear)
+        return await session(ctx).show(spec, clear)
 
     @mcp.tool(structured_output=False)
-    async def napkin_update(id: str, patch: dict[str, Any] | None) -> str:
+    async def napkin_update(ctx: Context, id: str, patch: dict[str, Any] | None) -> str:
         """Change one block with a JSON merge patch (RFC 7386) on its spec,
         e.g. {"highlight": ["GPIO9"]} or {"params": {"tau": {"value": "2ms"}}}.
         A null field deletes it; a null patch removes the block."""
-        return await session().update(id, patch)
+        return await session(ctx).update(id, patch)
 
     @mcp.tool(structured_output=False)
-    def napkin_state() -> str:
+    def napkin_state(ctx: Context, quiet: bool = False) -> str:
         """What the user selected, clicked, dragged or asked in the viewer
-        since the last call, plus the current selection, as short text."""
-        return session().state()
+        since the last call, plus the current selection, as short text.
+        `quiet`: return nothing unless something changed (for hooks)."""
+        return session(ctx).state(quiet)
 
     @mcp.tool(structured_output=False)
-    def napkin_catalog(kind: str | None = None) -> str:
+    def napkin_catalog(ctx: Context, kind: str | None = None) -> str:
         """Without `kind`: one line per block kind. With `kind`: its fields
         and an example. `document`: the document format and themes."""
         if kind is None:
@@ -79,17 +91,19 @@ def build_mcp(session: Callable[[], Session], exporter: Exporter,
             return f"error: unknown kind `{kind}` (kinds: {', '.join(KINDS)}, or document)"
         text = doc(kind)
         if kind == "pinout":
-            text += "\nParts: " + ", ".join(session().env.parts.names()) + "\n"
+            text += "\nParts: " + ", ".join(session(ctx).env.parts.names()) + "\n"
         return text
 
     @mcp.tool(structured_output=False)
-    async def napkin_export(target: str = "board", format: str = "svg",
+    async def napkin_export(ctx: Context, target: str = "board", format: str = "svg",
                             path: str | None = None) -> str:
         """Export a block (by id) or the whole `board` as svg, png, pdf, html
         (self-contained, interactive) or md (the document source). Writes to
         `path` if given, else returns a URL. Returns the path or URL."""
         if format not in FORMATS:
             return f"error: unknown format `{format}` (formats: {', '.join(FORMATS)})"
-        return await exporter.export(session(), target, format, path)
+        if path is not None and not local_files:
+            return "error: this napkin server cannot write files; leave out `path` to get a URL"
+        return await exporter.export(session(ctx), target, format, path, local=local_files)
 
     return mcp
