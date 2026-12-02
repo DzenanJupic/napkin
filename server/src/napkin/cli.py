@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import sys
 from pathlib import Path
 
 from .app import DEFAULT_PORT, configure_logging, make_runtime, serve, serve_remote
 from .export import FORMATS
+from .pairing import LOCAL_ONLY, pick, qr_text, running
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -40,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     p_check = sub.add_parser("check", help="validate a napkin document")
     p_check.add_argument("input", type=Path)
 
+    sub.add_parser("pair", help="show the viewer link of the running local server as a QR code")
+
     args = parser.parse_args(argv)
     if args.command in (None, "serve"):
         opts = p_serve.parse_args([]) if args.command is None else args
@@ -48,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             asyncio.run(serve(opts.host, opts.port, not opts.no_stdio, opts.token))
         return 0
+    if args.command == "pair":
+        return _pair()
     configure_logging()
     if args.command == "render":
         fmt = args.format or (args.output.suffix.lstrip(".") if args.output else "pdf")
@@ -83,6 +89,19 @@ async def _check(path: Path) -> int:
     if not errors:
         print("ok")
     return 1 if errors else 0
+
+
+def _pair() -> int:
+    entry = pick(running(), os.getcwd())
+    if entry is None:
+        print("no napkin server is running here; it starts with your agent "
+              "(or: napkin serve --no-stdio)", file=sys.stderr)
+        return 1
+    print(qr_text(entry["url"]))
+    print(entry["url"])
+    if "://localhost:" in entry["url"]:
+        print(f"note: {LOCAL_ONLY}")
+    return 0
 
 
 if __name__ == "__main__":

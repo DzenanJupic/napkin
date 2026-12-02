@@ -26,6 +26,7 @@ from .components.circuit import lcapy_schematic
 from .export import Exporter
 from .mcp_tools import build_mcp
 from .mcpapp import AppView
+from .pairing import pair_routes, register
 from .parts import PartLibrary
 from .session import Hub, Session
 from .tex import TexEngine
@@ -139,10 +140,19 @@ async def serve(host: str, port: int, stdio: bool, token: str | None = None) -> 
     runtime = make_runtime(url, token)
     view = AppView(paths.renderer_dir(), url.split("#")[0])
     app = create_app(runtime.hub, paths.viewer_dir(), runtime.exporter.files_dir,
-                     routes=view.routes())
+                     routes=[*view.routes(), *pair_routes(runtime.hub, host not in LOOPBACK)])
     server = uvicorn.Server(uvicorn.Config(
         app, log_config=None, access_log=False, lifespan="off", ws_max_size=1 << 20))
     log.info("viewer: %s", url)
+    registration = register(url)
+    try:
+        await _serve_local(server, sock, runtime, view, stdio)
+    finally:
+        registration.unlink(missing_ok=True)
+
+
+async def _serve_local(server: uvicorn.Server, sock: socket.socket, runtime: Runtime,
+                       view: AppView, stdio: bool) -> None:
     async with anyio.create_task_group() as tg:
         tg.start_soon(_warm_up, runtime.session.env)
         if stdio:
@@ -199,7 +209,8 @@ async def serve_remote(host: str, port: int, public_url: str | None, open_access
     mcp_app = mcp.streamable_http_app(host=host,
                                       transport_security=transport_security(host, public))
     viewer_app = create_app(hub, paths.viewer_dir(), exporter.files_dir,
-                            routes=[*view.routes(), *(login_routes(auth) if auth else [])])
+                            routes=[*view.routes(), *pair_routes(hub, reachable=True),
+                                    *(login_routes(auth) if auth else [])])
     server = uvicorn.Server(uvicorn.Config(
         combine(mcp_app, viewer_app), log_config=None, access_log=False, lifespan="on",
         ws_max_size=1 << 20, proxy_headers=True, forwarded_allow_ips="127.0.0.1"))

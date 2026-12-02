@@ -117,3 +117,81 @@ main {
   background: var(--bar);
   color: #fff;
 }
+
+.pair-open {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.pair {
+  max-width: min(92vw, 380px);
+  border: none;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.pair::backdrop {
+  background: rgba(15, 20, 25, 0.45);
+}
+
+.pair h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.pair p {
+  margin: 0 0 12px;
+  color: #5f6b76;
+  font-size: 14px;
+}
+
+.pair-qr svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto 12px;
+  image-rendering: pixelated;
+}
+
+.pair-link {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.pair-link input {
+  flex: 1;
+  min-width: 0;
+  font: 13px ui-monospace, monospace;
+  padding: 8px;
+  border: 1px solid #cfd5db;
+  border-radius: 8px;
+}
+
+.pair button {
+  font: inherit;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--bar);
+  color: #fff;
+  cursor: pointer;
+}
+
+.pair-note {
+  background: #fff4e5;
+  color: #7a4100 !important;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.pair form {
+  text-align: right;
+}

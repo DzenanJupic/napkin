@@ -90,6 +90,27 @@ if (!session) {
   });
 }
 
+// Pairing: the link as a QR code, for a phone or tablet beside the computer.
+const pairOpen = document.getElementById('pair-open') as HTMLButtonElement;
+const pair = document.getElementById('pair') as HTMLDialogElement;
+const pairUrl = document.getElementById('pair-url') as HTMLInputElement;
+const pairNote = document.getElementById('pair-note')!;
+if (session && matchMedia('(hover: hover)').matches) pairOpen.hidden = false; // desktops pair, phones get paired
+pairOpen.addEventListener('click', async () => {
+  const response = await fetch(`api/pair?s=${encodeURIComponent(session ?? '')}`).catch(() => null);
+  if (!response?.ok) return;
+  const info: { url: string; qr: string; note: string | null } = await response.json();
+  document.getElementById('pair-qr')!.innerHTML = info.qr;
+  pairUrl.value = info.url;
+  pairNote.hidden = !info.note;
+  pairNote.textContent = info.note ?? '';
+  pair.showModal();
+});
+document.getElementById('pair-copy')!.addEventListener('click', () => {
+  pairUrl.select();
+  navigator.clipboard?.writeText(pairUrl.value).catch(() => undefined); // else it stays selected
+});
+
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(() => undefined);
 }

@@ -12,7 +12,16 @@
     <header class="bar">
       <span class="brand">napkin</span>
       <span class="status" id="status" data-state="connecting">connecting…</span>
+      <button class="pair-open" id="pair-open" type="button" hidden>Pair device</button>
     </header>
+    <dialog class="pair" id="pair">
+      <h2>Open this board on another device</h2>
+      <p>Scan the code with a phone or tablet, or open the link there.</p>
+      <div class="pair-qr" id="pair-qr"></div>
+      <div class="pair-link"><input id="pair-url" readonly /><button type="button" id="pair-copy">Copy</button></div>
+      <p class="pair-note" id="pair-note" hidden></p>
+      <form method="dialog"><button>Done</button></form>
+    </dialog>
     <main>
       <napkin-view id="board" empty-text="Waiting for your agent to show something here."></napkin-view>
     </main>
