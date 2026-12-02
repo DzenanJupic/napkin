@@ -1,0 +1,404 @@
+# WeAct-style BlackPill with STM32F411CEU6, USB-C up. PA13/PA14 are on the 4-pin debug header.
+name: BlackPill STM32F411CEU6
+summary: STM32F411 (Cortex-M4F, 100 MHz), 512 KB flash, 128 KB RAM, 40 pins + debug header
+sources:
+  ds:
+    title: ST STM32F411xC/xE datasheet DS10314 Rev 8
+    url: https://www.st.com/resource/en/datasheet/stm32f411ce.pdf
+  pin:
+    title: WeAct STM32F4x1 pinout diagram
+    url: https://github.com/WeActStudio/WeActStudio.MiniSTM32F4x1
+board:
+  size:
+  - 20.8
+  - 52.8
+  connector: usb-c
+  label:
+  - STM32F411
+  - BlackPill
+  rows:
+    left:
+    - PB12
+    - PB13
+    - PB14
+    - PB15
+    - PA8
+    - PA9
+    - PA10
+    - PA11
+    - PA12
+    - PA15
+    - PB3
+    - PB4
+    - PB5
+    - PB6
+    - PB7
+    - PB8
+    - PB9
+    - 5V
+    - GND
+    - 3V3
+    right:
+    - 5V
+    - GND
+    - 3V3
+    - PB10
+    - PB2
+    - PB1
+    - PB0
+    - PA7
+    - PA6
+    - PA5
+    - PA4
+    - PA3
+    - PA2
+    - PA1
+    - PA0
+    - NRST
+    - PC15
+    - PC14
+    - PC13
+    - VBAT
+io_limits:
+- text: Logic is 3.3 V. 5 V tolerant as a digital input unless the pin says otherwise; not in analog mode
+  src: ds Table 8
+pins:
+  5V:
+    type: power
+    silk: 5V
+    summary: 5 V from USB, or 5 V in
+  GND:
+    type: gnd
+    silk: G
+    summary: ground
+  3V3:
+    type: power
+    silk: 3V3
+    summary: 3.3 V rail
+  VBAT:
+    type: power
+    silk: VB
+    summary: backup battery for the clock
+    notes:
+    - text: Supplies the real-time clock when main power is off
+      src: ds §3
+  NRST:
+    type: other
+    silk: R
+    summary: 'reset: pull low to reset'
+    fn:
+      RESET: board
+  PC13:
+    type: io
+    silk: C13
+    summary: blue LED (low = on); weak pin
+    fn:
+      LED: board
+    notes:
+    - text: At most 3 mA, up to 2 MHz, and must not source current (e.g. feed an LED)
+      src: ds Table 8 notes
+    - text: Blue onboard LED
+      src: pin
+  PC14:
+    type: io
+    silk: C14
+    summary: 32 kHz crystal; weak pin
+    fn:
+      OSC32_IN: clock
+    notes:
+    - text: At most 3 mA, up to 2 MHz, and must not source current (e.g. feed an LED)
+      src: ds Table 8 notes
+    - text: Wired to the 32 kHz crystal on this board
+      src: pin
+  PC15:
+    type: io
+    silk: C15
+    summary: 32 kHz crystal; weak pin
+    fn:
+      OSC32_OUT: clock
+    notes:
+    - text: At most 3 mA, up to 2 MHz, and must not source current (e.g. feed an LED)
+      src: ds Table 8 notes
+    - text: Wired to the 32 kHz crystal on this board
+      src: pin
+  PA0:
+    type: io
+    silk: A0
+    summary: KEY button; 3.3 V only
+    fn:
+      KEY: board
+      ADC1_0: adc
+      TIM2_CH1: pwm
+      TIM5_CH1: pwm
+      USART2_CTS: uart
+    notes:
+    - text: 'Not 5 V tolerant: 3.3 V only'
+      src: ds Table 8
+    - text: KEY push button
+      src: pin
+  PA1:
+    type: io
+    silk: A1
+    summary: analog in, PWM, UART, SPI
+    fn:
+      ADC1_1: adc
+      TIM2_CH2: pwm
+      TIM5_CH2: pwm
+      USART2_RTS: uart
+      SPI4_MOSI: spi
+  PA2:
+    type: io
+    silk: A2
+    summary: analog in, PWM, UART
+    fn:
+      ADC1_2: adc
+      TIM2_CH3: pwm
+      TIM5_CH3: pwm
+      TIM9_CH1: pwm
+      USART2_TX: uart
+  PA3:
+    type: io
+    silk: A3
+    summary: analog in, PWM, UART
+    fn:
+      ADC1_3: adc
+      TIM2_CH4: pwm
+      TIM5_CH4: pwm
+      TIM9_CH2: pwm
+      USART2_RX: uart
+  PA4:
+    type: io
+    silk: A4
+    summary: SPI, analog
+    fn:
+      ADC1_4: adc
+      SPI1_NSS: spi
+      SPI3_NSS: spi
+  PA5:
+    type: io
+    silk: A5
+    summary: analog in, PWM, SPI
+    fn:
+      ADC1_5: adc
+      TIM2_CH1: pwm
+      SPI1_SCK: spi
+  PA6:
+    type: io
+    silk: A6
+    summary: analog in, PWM, SPI
+    fn:
+      ADC1_6: adc
+      TIM3_CH1: pwm
+      SPI1_MISO: spi
+  PA7:
+    type: io
+    silk: A7
+    summary: analog in, PWM, SPI
+    fn:
+      ADC1_7: adc
+      TIM1_CH1N: pwm
+      TIM3_CH2: pwm
+      SPI1_MOSI: spi
+  PB0:
+    type: io
+    silk: B0
+    summary: analog in, PWM, SPI
+    fn:
+      ADC1_8: adc
+      TIM1_CH2N: pwm
+      TIM3_CH3: pwm
+      SPI5_SCK: spi
+  PB1:
+    type: io
+    silk: B1
+    summary: analog in, PWM, SPI
+    fn:
+      ADC1_9: adc
+      TIM1_CH3N: pwm
+      TIM3_CH4: pwm
+      SPI5_NSS: spi
+  PB2:
+    type: io
+    silk: B2
+    summary: BOOT1 strapping pin
+    fn:
+      BOOT1: strap
+  PB10:
+    type: io
+    silk: B10
+    summary: PWM, I²C, SPI
+    fn:
+      TIM2_CH3: pwm
+      I2C2_SCL: i2c
+      SPI2_SCK: spi
+  PB12:
+    type: io
+    silk: B12
+    summary: SPI
+    fn:
+      SPI2_NSS: spi
+      SPI4_NSS: spi
+      SPI3_SCK: spi
+  PB13:
+    type: io
+    silk: B13
+    summary: PWM, SPI
+    fn:
+      TIM1_CH1N: pwm
+      SPI2_SCK: spi
+      SPI4_SCK: spi
+  PB14:
+    type: io
+    silk: B14
+    summary: PWM, SPI
+    fn:
+      TIM1_CH2N: pwm
+      SPI2_MISO: spi
+  PB15:
+    type: io
+    silk: B15
+    summary: PWM, SPI
+    fn:
+      TIM1_CH3N: pwm
+      SPI2_MOSI: spi
+  PA8:
+    type: io
+    silk: A8
+    summary: PWM, I²C
+    fn:
+      USB_FS_SOF: usb
+      TIM1_CH1: pwm
+      I2C3_SCL: i2c
+  PA9:
+    type: io
+    silk: A9
+    summary: PWM, UART
+    fn:
+      USB_FS_VBUS: usb
+      OTG_FS_VBUS: usb
+      TIM1_CH2: pwm
+      USART1_TX: uart
+  PA10:
+    type: io
+    silk: A10
+    summary: PWM, UART, SPI
+    fn:
+      USB_FS_ID: usb
+      TIM1_CH3: pwm
+      USART1_RX: uart
+      SPI5_MOSI: spi
+  PA11:
+    type: io
+    silk: A11
+    summary: USB D−
+    fn:
+      USB_FS_DM: usb
+      TIM1_CH4: pwm
+      USART1_CTS: uart
+      USART6_TX: uart
+      SPI4_MISO: spi
+    notes:
+    - text: 'Wired to the USB-C port: leave free if you use USB'
+      src: pin
+  PA12:
+    type: io
+    silk: A12
+    summary: USB D+
+    fn:
+      USB_FS_DP: usb
+      USART1_RTS: uart
+      USART6_RX: uart
+      SPI5_MISO: spi
+    notes:
+    - text: 'Wired to the USB-C port: leave free if you use USB'
+      src: pin
+  PA13:
+    type: io
+    silk: A13
+    summary: debug data
+    fn:
+      SWDIO: jtag
+  PA14:
+    type: io
+    silk: A14
+    summary: debug clock
+    fn:
+      SWCLK: jtag
+  PA15:
+    type: io
+    silk: A15
+    summary: PWM, UART, SPI
+    fn:
+      JTDI: jtag
+      TIM2_CH1: pwm
+      USART1_TX: uart
+      SPI1_NSS: spi
+      SPI3_NSS: spi
+  PB3:
+    type: io
+    silk: B3
+    summary: PWM, I²C, UART, SPI
+    fn:
+      SWO: jtag
+      TIM2_CH2: pwm
+      I2C2_SDA: i2c
+      USART1_RX: uart
+      SPI1_SCK: spi
+      SPI3_SCK: spi
+  PB4:
+    type: io
+    silk: B4
+    summary: PWM, I²C, SPI
+    fn:
+      JTRST: jtag
+      TIM3_CH1: pwm
+      I2C3_SDA: i2c
+      SPI1_MISO: spi
+      SPI3_MISO: spi
+  PB5:
+    type: io
+    silk: B5
+    summary: timer, SPI; 3.3 V only
+    fn:
+      TIM3_CH2: pwm
+      SPI1_MOSI: spi
+      SPI3_MOSI: spi
+    notes:
+    - text: 'Not 5 V tolerant: 3.3 V only'
+      src: ds Table 8
+  PB6:
+    type: io
+    silk: B6
+    summary: PWM, I²C, UART
+    fn:
+      TIM4_CH1: pwm
+      I2C1_SCL: i2c
+      USART1_TX: uart
+  PB7:
+    type: io
+    silk: B7
+    summary: PWM, I²C, UART
+    fn:
+      TIM4_CH2: pwm
+      I2C1_SDA: i2c
+      USART1_RX: uart
+  PB8:
+    type: io
+    silk: B8
+    summary: PWM, I²C, SPI
+    fn:
+      TIM4_CH3: pwm
+      TIM10_CH1: pwm
+      I2C1_SCL: i2c
+      I2C3_SDA: i2c
+      SPI5_MOSI: spi
+  PB9:
+    type: io
+    silk: B9
+    summary: PWM, I²C, SPI
+    fn:
+      TIM4_CH4: pwm
+      TIM11_CH1: pwm
+      I2C1_SDA: i2c
+      I2C2_SDA: i2c
+      SPI2_NSS: spi

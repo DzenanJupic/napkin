@@ -18,13 +18,14 @@ sources:
     url: https://github.com/espressif/arduino-esp32/blob/master/variants/esp32c3/pins_arduino.h
 
 # Top view, components up, USB-C at the top edge. Rows list pins from the top.
+# The vendor's pinout picture [wiki] shows the back, so its columns are swapped.
 board:
   size: [18.0, 22.52]  # mm, width x height [wiki]
   connector: usb-c
   label: [ESP32-C3, SuperMini]
   rows:
-    left: [5V, GND, 3V3, GPIO4, GPIO3, GPIO2, GPIO1, GPIO0]
-    right: [GPIO5, GPIO6, GPIO7, GPIO8, GPIO9, GPIO10, GPIO20, GPIO21]
+    left: [GPIO5, GPIO6, GPIO7, GPIO8, GPIO9, GPIO10, GPIO20, GPIO21]
+    right: [5V, GND, 3V3, GPIO4, GPIO3, GPIO2, GPIO1, GPIO0]
 
 # Applies to every pin of type io.
 io_limits:

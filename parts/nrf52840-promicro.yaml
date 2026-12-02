@@ -1,0 +1,258 @@
+# ProMicro/SuperMini nRF52840 (nice!nano layout), USB-C up. P1.01/P1.02/P1.07 are inner holes,
+# and the SWD pads (DIO, CLK) are on the back; neither is in the side rows.
+name: nRF52840 ProMicro (SuperMini nRF52840)
+summary: nRF52840 (Cortex-M4F, 64 MHz, BLE 5 + 802.15.4), 1 MB flash, 256 KB RAM, 26 pins + 3 inner
+sources:
+  ds:
+    title: Nordic nRF52840 Product Specification v1.1
+    url: https://content.arduino.cc/assets/Nano_BLE_MCU-nRF52840_PS_v1.1.pdf
+  pin:
+    title: androegg ProMicro nRF52840 pinout
+    url: https://www.androegg.de/shop/nrf52840-promicro-nicenano-kompatibel-usb-c-modul/
+board:
+  size:
+  - 18.0
+  - 33.4
+  connector: usb-c
+  label:
+  - nRF52840
+  - ProMicro
+  rows:
+    left:
+    - BAT-
+    - P0.06
+    - P0.08
+    - GND
+    - GND
+    - P0.17
+    - P0.20
+    - P0.22
+    - P0.24
+    - P1.00
+    - P0.11
+    - P1.04
+    - P1.06
+    right:
+    - BAT
+    - RAW
+    - GND
+    - RST
+    - 3V3
+    - P0.31
+    - P0.29
+    - P0.02
+    - P1.15
+    - P1.13
+    - P1.11
+    - P0.10
+    - P0.09
+io_limits:
+- text: 'Maximum input is VDD + 0.3 V: not 5 V tolerant'
+  src: ds §9
+- text: PWM, I²C, SPI and UART can be assigned to almost any pin in software
+  src: ds §6
+pins:
+  GND:
+    type: gnd
+    silk: GND
+    summary: ground
+  BAT-:
+    type: gnd
+    silk: B-
+    summary: battery minus (ground)
+  RAW:
+    type: power
+    silk: RAW
+    summary: battery plus, same as BAT
+    notes:
+    - text: Same connection as B+
+      src: pin
+  BAT:
+    type: power
+    silk: B+
+    summary: battery plus (charges over USB)
+    notes:
+    - text: Lithium battery +; charging is 100 mA, or 300 mA with the BOOST pads bridged. Only for batteries
+        above 500 mAh
+      src: pin
+  RST:
+    type: other
+    silk: RST
+    summary: 'reset: pull low to reset'
+    fn:
+      RESET: board
+  3V3:
+    type: power
+    silk: VCC
+    summary: 3.3 V out, switchable from firmware
+    notes:
+    - text: P0.13 low switches this pin off to save power
+      src: pin
+  P0.06:
+    type: io
+    silk: '006'
+    summary: fast digital pin
+    fn:
+      D1: arduino
+  P0.08:
+    type: io
+    silk: 008
+    summary: fast digital pin
+    fn:
+      D0: arduino
+  P0.17:
+    type: io
+    silk: '017'
+    summary: fast digital pin
+    fn:
+      D2: arduino
+  P0.20:
+    type: io
+    silk: '020'
+    summary: fast digital pin
+    fn:
+      D3: arduino
+  P0.22:
+    type: io
+    silk: '022'
+    summary: fast digital pin
+    fn:
+      D4: arduino
+  P0.24:
+    type: io
+    silk: '024'
+    summary: fast digital pin
+    fn:
+      D5: arduino
+  P1.00:
+    type: io
+    silk: '100'
+    summary: fast digital pin
+    fn:
+      D6: arduino
+  P0.11:
+    type: io
+    silk: '011'
+    summary: fast digital pin
+    fn:
+      D7: arduino
+  P1.04:
+    type: io
+    silk: '104'
+    summary: slow digital pin
+    fn:
+      D8: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P1.06:
+    type: io
+    silk: '106'
+    summary: slow digital pin
+    fn:
+      D9: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P0.31:
+    type: io
+    silk: '031'
+    summary: analog in, slow digital
+    fn:
+      AIN7: adc
+      D21: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P0.29:
+    type: io
+    silk: 029
+    summary: analog in, slow digital
+    fn:
+      AIN5: adc
+      D20: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P0.02:
+    type: io
+    silk: '002'
+    summary: analog in, slow digital
+    fn:
+      AIN0: adc
+      D19: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P1.15:
+    type: io
+    silk: '115'
+    summary: slow digital pin
+    fn:
+      D18: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P1.13:
+    type: io
+    silk: '113'
+    summary: slow digital pin
+    fn:
+      D15: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P1.11:
+    type: io
+    silk: '111'
+    summary: slow digital pin
+    fn:
+      D14: arduino
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P0.10:
+    type: io
+    silk: '010'
+    summary: NFC antenna, slow digital
+    fn:
+      NFC2: nfc
+      D16: arduino
+    notes:
+    - text: NFC antenna pin by default; set it to GPIO mode in firmware to use it as a normal pin
+      src: ds §6.14.3, ds §4.5.1.6
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P0.09:
+    type: io
+    silk: 009
+    summary: NFC antenna, slow digital
+    fn:
+      NFC1: nfc
+      D10: arduino
+    notes:
+    - text: NFC antenna pin by default; set it to GPIO mode in firmware to use it as a normal pin
+      src: ds §6.14.3, ds §4.5.1.6
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P1.01:
+    type: io
+    silk: '101'
+    summary: slow digital pin
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P1.02:
+    type: io
+    silk: '102'
+    summary: slow digital pin
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1
+  P1.07:
+    type: io
+    silk: '107'
+    summary: slow digital pin
+    notes:
+    - text: 'Low-frequency I/O only, at standard drive: keep fast signals off it'
+      src: ds §7.1

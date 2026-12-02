@@ -9,7 +9,8 @@ from ..theme import Theme, tex_color
 from .base import Component, Info, Rendered, tex_escape
 
 DEFAULT_GROUPS = ("adc", "uart", "usb", "strap", "board")
-ALL_GROUPS = ("adc", "uart", "spi", "i2c", "jtag", "usb", "clock", "strap", "board", "arduino")
+ALL_GROUPS = ("adc", "touch", "pwm", "uart", "spi", "i2c", "jtag", "usb", "nfc", "clock", "strap", "board",
+              "arduino")
 
 # fill, text colour. Pin-type colours name the pin; group colours tag functions.
 COLORS = {
@@ -18,7 +19,8 @@ COLORS = {
     "adc": ("F9A825", "black"), "uart": ("455A64", "white"), "spi": ("6A1B9A", "white"),
     "i2c": ("00838F", "white"), "jtag": ("8D6E63", "white"), "usb": ("1565C0", "white"),
     "clock": ("9E9D24", "white"), "strap": ("D84315", "white"), "board": ("FFF176", "black"),
-    "arduino": ("B3E5FC", "black"),
+    "arduino": ("B3E5FC", "black"), "pwm": ("AD1457", "white"), "touch": ("C0CA33", "black"),
+    "nfc": ("00897B", "white"),
 }
 
 MM = 0.3  # cm per board millimetre

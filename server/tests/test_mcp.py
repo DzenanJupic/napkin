@@ -63,7 +63,7 @@ async def test_catalog(mcp):
         listing = text(await client.call_tool("napkin_catalog", {}))
         assert listing.splitlines()[0].startswith("math: ")
         pinout = text(await client.call_tool("napkin_catalog", {"kind": "pinout"}))
-        assert "Parts: esp32-c3-supermini" in pinout
+        assert "Parts: " in pinout and "esp32-c3-supermini" in pinout
         bad = text(await client.call_tool("napkin_catalog", {"kind": "nope"}))
         assert bad.startswith("error: unknown kind")
 

@@ -1,0 +1,422 @@
+# VCC-GND YD-ESP32-S3 board with ESP32-S3-WROOM-1-N16R8. Drawn with the USB ports up.
+name: ESP32-S3 N16R8 (VCC-GND YD-ESP32-S3)
+summary: ESP32-S3-WROOM-1 (dual core, Wi-Fi + BLE 5), 16 MB flash, 8 MB PSRAM, 44 pins, two USB-C
+sources:
+  ds:
+    title: Espressif ESP32-S3 Series Datasheet v2.2
+    url: https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf
+  mod:
+    title: Espressif ESP32-S3-WROOM-1 datasheet
+    url: https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
+  vendor:
+    title: VCC-GND YD-ESP32-S3 README (pin table)
+    url: https://github.com/vcc-gnd/YD-ESP32-S3
+  sch:
+    title: YD-ESP32-S3 schematic V1.4
+    url: https://mischianti.org/wp-content/uploads/2023/08/YD-ESP32-S3-SCH-V1.4.pdf
+board:
+  size:
+  - 27.9
+  - 62.0
+  connector: usb-c
+  label:
+  - ESP32-S3
+  - N16R8
+  - 2 × USB-C
+  rows:
+    left:
+    - GND
+    - GND
+    - GPIO19
+    - GPIO20
+    - GPIO21
+    - GPIO47
+    - GPIO48
+    - GPIO45
+    - GPIO0
+    - GPIO35
+    - GPIO36
+    - GPIO37
+    - GPIO38
+    - GPIO39
+    - GPIO40
+    - GPIO41
+    - GPIO42
+    - GPIO2
+    - GPIO1
+    - GPIO44
+    - GPIO43
+    - GND
+    right:
+    - GND
+    - 5V
+    - GPIO14
+    - GPIO13
+    - GPIO12
+    - GPIO11
+    - GPIO10
+    - GPIO9
+    - GPIO46
+    - GPIO3
+    - GPIO8
+    - GPIO18
+    - GPIO17
+    - GPIO16
+    - GPIO15
+    - GPIO7
+    - GPIO6
+    - GPIO5
+    - GPIO4
+    - RST
+    - 3V3
+    - 3V3
+io_limits:
+- text: 'Logic is 3.3 V: not 5 V tolerant'
+  src: ds §5.4
+- text: PWM, I²C, SPI, UART and I²S can be routed to this pin through the GPIO matrix
+  src: ds §2.3
+pins:
+  GND:
+    type: gnd
+    silk: GND
+    summary: ground
+  3V3:
+    type: power
+    silk: 3V3
+    summary: 3.3 V rail from the onboard regulator
+    notes:
+    - text: Output of the onboard 3.3 V regulator; can also power the board
+      src: vendor, sch
+  5V:
+    type: power
+    silk: 5Vin
+    summary: 5 V input; gives no 5 V out unless the IN-OUT pad is bridged
+    notes:
+    - text: Goes through a diode (D3) into the 5 V rail, so it only takes power in. Bridging the IN-OUT
+        pad shorts the diode and makes it an output too
+      src: sch
+  RST:
+    type: other
+    silk: RST
+    summary: 'reset (chip enable): pull low to reset'
+    fn:
+      EN: board
+    notes:
+    - text: RST button to GND, 10 kΩ pull-up
+      src: sch
+  GPIO0:
+    type: io
+    silk: '0'
+    summary: 'boot pin: low at reset = download mode; BOOT button'
+    fn:
+      STRAP: strap
+      BOOT: board
+    notes:
+    - text: 'Strapping pin: low at reset (with GPIO46 low) enters download mode. Weak pull-up by default'
+      src: ds Table 3-1, ds §3.1
+    - text: BOOT button to GND; usable as an ordinary button after boot
+      src: vendor
+  GPIO1:
+    type: io
+    silk: '1'
+    summary: analog in, touch
+    fn:
+      TOUCH1: touch
+      ADC1_CH0: adc
+  GPIO2:
+    type: io
+    silk: '2'
+    summary: analog in, touch
+    fn:
+      TOUCH2: touch
+      ADC1_CH1: adc
+  GPIO3:
+    type: io
+    silk: '3'
+    summary: strapping pin (JTAG source); ADC1_CH2
+    fn:
+      STRAP: strap
+      TOUCH3: touch
+      ADC1_CH2: adc
+    notes:
+    - text: Strapping pin that can select the JTAG source; floating by default, so do not drive it at
+        reset
+      src: ds Table 3-1
+  GPIO4:
+    type: io
+    silk: '4'
+    summary: analog in, touch
+    fn:
+      TOUCH4: touch
+      ADC1_CH3: adc
+  GPIO5:
+    type: io
+    silk: '5'
+    summary: analog in, touch
+    fn:
+      TOUCH5: touch
+      ADC1_CH4: adc
+  GPIO6:
+    type: io
+    silk: '6'
+    summary: analog in, touch
+    fn:
+      TOUCH6: touch
+      ADC1_CH5: adc
+  GPIO7:
+    type: io
+    silk: '7'
+    summary: analog in, touch
+    fn:
+      TOUCH7: touch
+      ADC1_CH6: adc
+  GPIO8:
+    type: io
+    silk: '8'
+    summary: analog in, touch
+    fn:
+      TOUCH8: touch
+      ADC1_CH7: adc
+  GPIO9:
+    type: io
+    silk: '9'
+    summary: analog in, touch
+    fn:
+      TOUCH9: touch
+      ADC1_CH8: adc
+      FSPIHD: spi
+  GPIO10:
+    type: io
+    silk: '10'
+    summary: analog in, touch
+    fn:
+      TOUCH10: touch
+      ADC1_CH9: adc
+      FSPICS0: spi
+      FSPIIO4: spi
+  GPIO11:
+    type: io
+    silk: '11'
+    summary: analog in (not with Wi-Fi), touch
+    fn:
+      TOUCH11: touch
+      ADC2_CH0: adc
+      FSPID: spi
+      FSPIIO5: spi
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO12:
+    type: io
+    silk: '12'
+    summary: analog in (not with Wi-Fi), touch
+    fn:
+      TOUCH12: touch
+      ADC2_CH1: adc
+      FSPICLK: spi
+      FSPIIO6: spi
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO13:
+    type: io
+    silk: '13'
+    summary: analog in (not with Wi-Fi), touch
+    fn:
+      TOUCH13: touch
+      ADC2_CH2: adc
+      FSPIQ: spi
+      FSPIIO7: spi
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO14:
+    type: io
+    silk: '14'
+    summary: analog in (not with Wi-Fi), touch
+    fn:
+      TOUCH14: touch
+      ADC2_CH3: adc
+      FSPIWP: spi
+      FSPIDQS: spi
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO15:
+    type: io
+    silk: '15'
+    summary: analog in (not with Wi-Fi)
+    fn:
+      U0RTS: uart
+      ADC2_CH4: adc
+      XTAL_32K_P: clock
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO16:
+    type: io
+    silk: '16'
+    summary: analog in (not with Wi-Fi)
+    fn:
+      U0CTS: uart
+      ADC2_CH5: adc
+      XTAL_32K_N: clock
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO17:
+    type: io
+    silk: '17'
+    summary: analog in (not with Wi-Fi)
+    fn:
+      U1TXD: uart
+      ADC2_CH6: adc
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO18:
+    type: io
+    silk: '18'
+    summary: analog in (not with Wi-Fi)
+    fn:
+      U1RXD: uart
+      ADC2_CH7: adc
+    notes:
+    - text: 'Analog on ADC2, which is shared with Wi-Fi: prefer an ADC1 pin'
+      src: ds §4.2.2.1
+  GPIO19:
+    type: io
+    silk: '19'
+    summary: USB D− of the native USB-C port
+    fn:
+      U1RTS: uart
+      ADC2_CH8: adc
+      USB_D-: usb
+    notes:
+    - text: 'Wired to the native USB-C port, and the USB function is on by default: leave free if you
+        use that port'
+      src: ds §2.2, sch
+  GPIO20:
+    type: io
+    silk: '20'
+    summary: USB D+ of the native USB-C port
+    fn:
+      U1CTS: uart
+      ADC2_CH9: adc
+      USB_D+: usb
+    notes:
+    - text: 'Wired to the native USB-C port, and the USB function is on by default: leave free if you
+        use that port'
+      src: ds §2.2, sch
+  GPIO21:
+    type: io
+    silk: '21'
+    summary: free digital pin
+  GPIO35:
+    type: nc
+    silk: '35'
+    summary: 'do not use: wired to the 8 MB PSRAM inside the module'
+    fn:
+      PSRAM: board
+    notes:
+    - text: Connects the chip to its octal PSRAM on R8 modules; not available outside
+      src: mod, vendor
+  GPIO36:
+    type: nc
+    silk: '36'
+    summary: 'do not use: wired to the 8 MB PSRAM inside the module'
+    fn:
+      PSRAM: board
+    notes:
+    - text: Connects the chip to its octal PSRAM on R8 modules; not available outside
+      src: mod, vendor
+  GPIO37:
+    type: nc
+    silk: '37'
+    summary: 'do not use: wired to the 8 MB PSRAM inside the module'
+    fn:
+      PSRAM: board
+    notes:
+    - text: Connects the chip to its octal PSRAM on R8 modules; not available outside
+      src: mod, vendor
+  GPIO38:
+    type: io
+    silk: '38'
+    summary: free digital pin
+    fn:
+      FSPIWP: spi
+  GPIO39:
+    type: io
+    silk: '39'
+    summary: JTAG if enabled
+    fn:
+      MTCK: jtag
+  GPIO40:
+    type: io
+    silk: '40'
+    summary: JTAG if enabled
+    fn:
+      MTDO: jtag
+  GPIO41:
+    type: io
+    silk: '41'
+    summary: JTAG if enabled
+    fn:
+      MTDI: jtag
+  GPIO42:
+    type: io
+    silk: '42'
+    summary: JTAG if enabled
+    fn:
+      MTMS: jtag
+  GPIO43:
+    type: io
+    silk: TX
+    summary: 'UART0 TX: serial USB-C port and boot messages'
+    fn:
+      U0TXD: uart
+    notes:
+    - text: Shared with the CH343 USB-serial chip and the TX LED
+      src: sch, vendor
+  GPIO44:
+    type: io
+    silk: RX
+    summary: 'UART0 RX: serial USB-C port'
+    fn:
+      U0RXD: uart
+    notes:
+    - text: Shared with the CH343 USB-serial chip and the RX LED
+      src: sch, vendor
+  GPIO45:
+    type: io
+    silk: '45'
+    summary: 'strapping pin (memory voltage): do not pull high at reset'
+    fn:
+      STRAP: strap
+    notes:
+    - text: Strapping pin that sets the flash/PSRAM supply voltage; weak pull-down by default. Pulling
+        it high at reset can stop the board from booting
+      src: ds Table 3-1
+  GPIO46:
+    type: io
+    silk: '46'
+    summary: strapping pin (boot mode, boot messages)
+    fn:
+      STRAP: strap
+    notes:
+    - text: Strapping pin for boot mode and ROM messages; weak pull-down by default
+      src: ds Table 3-1
+  GPIO47:
+    type: io
+    silk: '47'
+    summary: free digital pin
+  GPIO48:
+    type: io
+    silk: '48'
+    summary: onboard RGB LED (WS2812) if the RGB pad is bridged
+    fn:
+      RGB: board
+    notes:
+    - text: Drives the WS2812 RGB LED through the RGB solder pad (0 Ω position); bridge it if the LED
+        does not react
+      src: sch

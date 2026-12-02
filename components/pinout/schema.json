@@ -14,7 +14,7 @@
       "items": {"type": "string"}
     },
     "labels": {
-      "errorMessage": "expected `all` or a list of groups: adc uart spi i2c jtag usb clock strap board arduino",
+      "errorMessage": "expected `all` or a list of groups: adc touch pwm uart spi i2c jtag usb nfc clock strap board arduino",
       "oneOf": [
         {"const": "all"},
         {"type": "array", "items": {"type": "string"}}
