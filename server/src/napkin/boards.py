@@ -93,7 +93,7 @@ class Boards:
         n = 0
         for token, text in self.store.saved():
             session = self.hub.create(token, self.url(token))
-            result = await session.show(text, clear=True, inline=True)
+            result = (await session.show(text, clear=True, inline=True)).text
             if "error" in result:
                 log.warning("board %s restored with errors: %s", token, result)
             n += 1

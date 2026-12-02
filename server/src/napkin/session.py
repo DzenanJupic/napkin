@@ -77,6 +77,16 @@ class Event:
 
 
 @dataclass
+class Shown:
+    """What `Session.show` did: the agent's text, the blocks shown, and
+    whether the whole board was replaced (a document)."""
+
+    text: str
+    ids: list[str]
+    replaced: bool
+
+
+@dataclass
 class Session:
     token: str
     env: Env
@@ -124,6 +134,15 @@ class Session:
                 "items": [item.payload() for item in self.items],
                 "selection": self.selection}
 
+    def view(self, ids: list[str] | None = None) -> dict[str, Any]:
+        """A board snapshot for an inline view: all items, or the blocks `ids`."""
+        board = self.snapshot()
+        if ids is not None:
+            wanted = set(ids)
+            board["items"] = [i for i in board["items"] if i["id"] in wanted]
+        board["url"] = self.url
+        return board
+
     def _next_rev(self) -> int:
         self._rev += 1
         return self._rev
@@ -160,20 +179,20 @@ class Session:
 
     # -- agent operations ------------------------------------------------------------
 
-    async def show(self, text: str, clear: bool = False, inline: bool = False) -> str:
+    async def show(self, text: str, clear: bool = False, inline: bool = False) -> Shown:
         """Add blocks, or replace the board with a document. `inline`: the
         caller's chat shows the blocks itself (MCP Apps), so no viewer is needed."""
         try:
             doc = parse_input(text, KINDS)
         except SpecError as e:
-            return f"error: {e}"
+            return Shown(f"error: {e}", [], False)
         is_document = bool(doc.meta) or any(isinstance(i, Prose) for i in doc.items)
         theme = self.theme
         if is_document:
             try:
                 theme = Theme.from_meta(doc.meta)
             except SpecError as e:
-                return f"error: {e}"
+                return Shown(f"error: {e}", [], False)
         async with self._lock:
             replace_all = clear or is_document
             taken = set() if replace_all else {b.id for b in self.blocks}
@@ -221,7 +240,7 @@ class Session:
         lines += errors
         if not inline:
             lines += self._viewer_hint()
-        return "\n".join(lines) or "nothing to show"
+        return Shown("\n".join(lines) or "nothing to show", list(built), replace_all)
 
     async def update(self, block_id: str, patch: dict[str, Any] | None) -> str:
         """Merge-patch a block's spec (RFC 7386); a null patch removes the block."""

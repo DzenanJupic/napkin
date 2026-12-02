@@ -12,7 +12,7 @@ EXAMPLES = sorted((Path(__file__).parents[2] / "examples").glob("*.md"))
 
 @pytest.mark.parametrize("doc", EXAMPLES, ids=lambda p: p.stem)
 async def test_document(doc, runtime, tmp_path):
-    result = await runtime.session.show(doc.read_text())
+    result = (await runtime.session.show(doc.read_text())).text
     assert not [line for line in result.splitlines() if line.startswith("error")], result
     pdf = tmp_path / f"{doc.stem}.pdf"
     assert (await runtime.exporter.export(runtime.session, "board", "pdf", str(pdf))).startswith(

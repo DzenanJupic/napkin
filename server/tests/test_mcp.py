@@ -82,3 +82,76 @@ async def test_remote_servers_do_not_read_files(runtime, tmp_path):
     async with Client(remote) as client:
         result = text(await client.call_tool("napkin_show", {"path": str(tmp_path)}))
     assert "cannot read files" in result
+
+
+# -- MCP Apps: the inline view in claude.ai and Claude Desktop ----------------------
+
+APPS = "io.modelcontextprotocol/ui"
+
+
+@pytest.fixture
+def app_mcp(runtime):
+    from napkin import paths
+    from napkin.mcpapp import AppView
+
+    view = AppView(paths.renderer_dir(), "http://localhost:8765")
+    if not view.available():
+        pytest.skip("needs the built renderer")
+    return build_mcp(lambda _: runtime.session, runtime.exporter, app=view)
+
+
+def apps_client(mcp):
+    from mcp.client.extension import advertise
+
+    return Client(mcp, extensions=[advertise(APPS, {"mimeTypes": ["text/html;profile=mcp-app"]})])
+
+
+async def test_clients_without_apps_see_five_plain_tools(app_mcp):
+    async with Client(app_mcp) as client:
+        tools = await client.list_tools()
+        shown = await client.call_tool("napkin_show", {"spec": "kind: math\nid: m\ntex: x"})
+    assert len(tools.tools) == 5
+    assert "napkin/view" not in (shown.meta or {}) and "link:" in text(shown)
+
+
+async def test_apps_clients_get_the_view(app_mcp, runtime):
+    async with apps_client(app_mcp) as client:
+        tools = {t.name: t for t in (await client.list_tools()).tools}
+        assert tools["napkin_show"].meta["ui"]["resourceUri"] == "ui://napkin/view.html"
+        assert tools["napkin_view_event"].meta["ui"]["visibility"] == ["app"]
+        shown = await client.call_tool(
+            "napkin_show", {"spec": "kind: pinout\nid: esp\npart: esp32-c3-supermini"})
+        board = shown.meta["napkin/view"]["board"]
+        assert text(shown) == "shown: esp"  # no viewer link: the chat shows it
+        assert [i["id"] for i in board["items"]] == ["esp"] and board["url"].endswith("#tok")
+        assert "data-napkin-id='GPIO9'" in board["items"][0]["svg"]
+        await client.call_tool("napkin_view_event",
+                               {"event": {"t": "select", "ids": ["esp/GPIO9"]}})
+        assert runtime.session.selection == ["esp/GPIO9"]
+        updated = await client.call_tool("napkin_update",
+                                         {"id": "esp", "patch": {"highlight": ["GPIO9"]}})
+        assert [i["id"] for i in updated.meta["napkin/view"]["board"]["items"]] == ["esp"]
+        page = await client.read_resource("ui://napkin/view.html")
+    (content,) = page.contents
+    assert content.mime_type == "text/html;profile=mcp-app"
+    assert content.meta["ui"]["csp"]["resourceDomains"] == ["http://localhost:8765"]
+    assert "Napkin.startMcpApp" in content.text and "data:font/woff2" not in content.text
+
+
+def test_app_fonts_are_served(runtime, tmp_path):
+    import re
+
+    from starlette.testclient import TestClient
+
+    from napkin import paths
+    from napkin.mcpapp import AppView
+    from napkin.web import create_app
+
+    view = AppView(paths.renderer_dir(), "http://localhost:8765")
+    if not view.available():
+        pytest.skip("needs the built renderer")
+    font = re.search(r"/fonts/([0-9a-f]+\.woff2)", view.html()).group(1)
+    with TestClient(create_app(runtime.hub, tmp_path, routes=view.routes())) as c:
+        response = c.get(f"/fonts/{font}")
+        assert response.status_code == 200 and response.content[:4] == b"wOF2"
+        assert c.get("/fonts/nope.woff2").status_code == 404

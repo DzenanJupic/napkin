@@ -25,6 +25,7 @@ from .components import Env
 from .components.circuit import lcapy_schematic
 from .export import Exporter
 from .mcp_tools import build_mcp
+from .mcpapp import AppView
 from .parts import PartLibrary
 from .session import Hub, Session
 from .tex import TexEngine
@@ -136,7 +137,9 @@ async def serve(host: str, port: int, stdio: bool, token: str | None = None) -> 
     token = token or stable_token()
     url = viewer_url(host, port, token)
     runtime = make_runtime(url, token)
-    app = create_app(runtime.hub, paths.viewer_dir(), runtime.exporter.files_dir)
+    view = AppView(paths.renderer_dir(), url.split("#")[0])
+    app = create_app(runtime.hub, paths.viewer_dir(), runtime.exporter.files_dir,
+                     routes=view.routes())
     server = uvicorn.Server(uvicorn.Config(
         app, log_config=None, access_log=False, lifespan="off", ws_max_size=1 << 20))
     log.info("viewer: %s", url)
@@ -144,7 +147,8 @@ async def serve(host: str, port: int, stdio: bool, token: str | None = None) -> 
         tg.start_soon(_warm_up, runtime.session.env)
         if stdio:
             tg.start_soon(server.serve, [sock])
-            mcp = build_mcp(lambda _: runtime.session, runtime.exporter, local_files=True)
+            mcp = build_mcp(lambda _: runtime.session, runtime.exporter, local_files=True,
+                            app=view)
             await mcp.run_stdio_async()
             server.should_exit = True
         else:
@@ -190,11 +194,12 @@ async def serve_remote(host: str, port: int, public_url: str | None, open_access
         else:
             log.info("access key: from %s", "NAPKIN_KEY" if os.environ.get("NAPKIN_KEY")
                      else state / "key")
-    mcp = build_mcp(lambda ctx: boards.get(board_name(ctx)), exporter, auth=auth)
+    view = AppView(paths.renderer_dir(), public)
+    mcp = build_mcp(lambda ctx: boards.get(board_name(ctx)), exporter, auth=auth, app=view)
     mcp_app = mcp.streamable_http_app(host=host,
                                       transport_security=transport_security(host, public))
     viewer_app = create_app(hub, paths.viewer_dir(), exporter.files_dir,
-                            routes=login_routes(auth) if auth else None)
+                            routes=[*view.routes(), *(login_routes(auth) if auth else [])])
     server = uvicorn.Server(uvicorn.Config(
         combine(mcp_app, viewer_app), log_config=None, access_log=False, lifespan="on",
         ws_max_size=1 << 20, proxy_headers=True, forwarded_allow_ips="127.0.0.1"))

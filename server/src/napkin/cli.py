@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
 
 async def _load(path: Path):
     runtime = make_runtime(url="", token="cli")
-    result = await runtime.session.show(path.read_text(), clear=True)
+    result = (await runtime.session.show(path.read_text(), clear=True)).text
     errors = [line for line in result.splitlines() if line.startswith("error")]
     return runtime, errors
 

@@ -12,7 +12,7 @@ def example(kind, name):
 
 
 async def test_show_reports_ids_and_viewer_url(session):
-    result = await session.show(PINOUT)
+    result = (await session.show(PINOUT)).text
     assert result.splitlines() == [
         "shown: esp", "no viewer connected yet; the board waits for one. Give the user this link: "
         "http://localhost:8765/#tok (no need to also describe the figure in text)"]
@@ -27,8 +27,10 @@ async def test_same_id_replaces_in_place(session):
 
 
 async def test_auto_ids_and_partial_failure(session):
-    result = await session.show("- {kind: math, tex: a}\n- {kind: math, tex: b}\n"
-                                "- {kind: plot, x: [t, 0, 1], f: {y: sinn(t)}}")
+    shown = await session.show("- {kind: math, tex: a}\n- {kind: math, tex: b}\n"
+                               "- {kind: plot, x: [t, 0, 1], f: {y: sinn(t)}}")
+    result = shown.text
+    assert shown.ids == ["math1", "math2"] and not shown.replaced
     assert "shown: math1, math2" in result
     assert "error plot1: f.y: column 1: unknown function `sinn`; did you mean `sin`?" in result
 
@@ -38,7 +40,7 @@ async def test_document_replaces_board_and_sets_theme(session):
     doc = "---\ntheme: {symbols: ieee}\n---\n# RC\n\nText.\n\n```circuit\n" + \
           yaml.safe_dump({k: v for k, v in yaml.safe_load(example("circuit", "rc-lowpass")).items()
                           if k != "kind"}) + "```\n"
-    result = await session.show(doc)
+    result = (await session.show(doc)).text
     assert result.startswith("shown: lowpass")
     assert [type(i).__name__ for i in session.items] == ["ProseItem", "Block"]
     assert session.theme.symbols == "ieee"
@@ -46,7 +48,7 @@ async def test_document_replaces_board_and_sets_theme(session):
 
 
 async def test_math_errors_without_viewer_compile_statically(session):
-    result = await session.show("kind: math\nid: m\ntex: \\fracc{1}{2}")
+    result = (await session.show("kind: math\nid: m\ntex: \\fracc{1}{2}")).text
     assert "error m: TeX: Undefined control sequence `\\fracc`" in result
     assert session.block("m") is None
 
@@ -54,7 +56,7 @@ async def test_math_errors_without_viewer_compile_statically(session):
 async def test_math_errors_come_from_the_viewer(session, viewer_cls):
     viewer = viewer_cls(session, errors={"m": "KaTeX parse error: Undefined control sequence: \\foo"})
     await session.attach(viewer)
-    result = await session.show("kind: math\nid: m\ntex: \\foo")
+    result = (await session.show("kind: math\nid: m\ntex: \\foo")).text
     assert result.splitlines() == ["shown: m",
                                    "error m: KaTeX parse error: Undefined control sequence: \\foo"]
 

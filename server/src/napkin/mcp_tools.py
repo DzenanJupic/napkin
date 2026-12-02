@@ -6,12 +6,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import mcp_types as types
+from mcp.server.apps import Apps, ResourceCsp, client_supports_apps
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.mcpserver import Context, MCPServer
 
 from .auth import KeyAuth
 from .components import KINDS, doc, document_doc, document_summary, summary
 from .export import FORMATS, Exporter
+from .mcpapp import VIEW_URI, AppView, hide_app_tools, view_meta
 from .session import Session
 
 INSTRUCTIONS = """\
@@ -27,11 +30,16 @@ Kinds: """
 Resolve = Callable[[Context], Session]
 
 
+def _result(text: str, meta: dict[str, Any] | None = None) -> types.CallToolResult:
+    return types.CallToolResult(content=[types.TextContent(type="text", text=text)], meta=meta)
+
+
 def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
-              auth: KeyAuth | None = None) -> MCPServer:
+              auth: KeyAuth | None = None, app: AppView | None = None) -> MCPServer:
     """`session` finds the board a request draws on. `local_files`: the server
     runs on the user's machine (stdio), so tools may read and write paths.
-    `auth`: a remote server's access control."""
+    `auth`: a remote server's access control. `app`: the inline view for
+    hosts with MCP Apps; napkin_show and napkin_update then render inline."""
     kinds = "; ".join(f"{k}: {summary(k)}" for k in KINDS)
     settings: dict[str, Any] = {}
     if auth is not None:
@@ -39,11 +47,19 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
             issuer_url=auth.issuer, resource_server_url=f"{auth.issuer}/mcp",
             client_registration_options=ClientRegistrationOptions(enabled=True),
             revocation_options=RevocationOptions(enabled=True), validate_token_resource=False)}
-    mcp = MCPServer("napkin", instructions=INSTRUCTIONS + kinds, **settings)
+    apps = Apps() if app is not None and app.available() else None
 
-    @mcp.tool(structured_output=False)
+    def inline(ctx: Context) -> bool:
+        return apps is not None and client_supports_apps(ctx)
+
+    def with_view(text: str, ctx: Context, board: Session,
+                  ids: list[str] | None) -> types.CallToolResult:
+        """The agent's text, plus for an inline view the blocks `ids` (None: all)."""
+        show = inline(ctx) and (ids is None or bool(ids))
+        return _result(text, view_meta(board.view(ids)) if show else None)
+
     async def napkin_show(ctx: Context, spec: str | None = None, path: str | None = None,
-                          clear: bool = False) -> str:
+                          clear: bool = False) -> types.CallToolResult:
         """Show blocks in the user's napkin viewer.
 
         `spec` is YAML: one block (`kind: pinout` + its fields, optional `id`)
@@ -54,22 +70,56 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
         document from disk (absolute path). Returns the ids shown and errors.
         """
         if (spec is None) == (path is None):
-            return "error: give either `spec` or `path`"
+            return _result("error: give either `spec` or `path`")
         if path is not None:
             if not local_files:
-                return "error: this napkin server cannot read files; send the document as `spec`"
+                return _result("error: this napkin server cannot read files; "
+                               "send the document as `spec`")
             try:
                 spec = Path(path).expanduser().read_text()
             except OSError as e:
-                return f"error: cannot read {path}: {e.strerror}"
-        return await session(ctx).show(spec, clear)
+                return _result(f"error: cannot read {path}: {e.strerror}")
+        board = session(ctx)
+        shown = await board.show(spec, clear, inline=inline(ctx))
+        return with_view(shown.text, ctx, board, None if shown.replaced else shown.ids)
 
-    @mcp.tool(structured_output=False)
-    async def napkin_update(ctx: Context, id: str, patch: dict[str, Any] | None) -> str:
+    async def napkin_update(ctx: Context, id: str,
+                            patch: dict[str, Any] | None) -> types.CallToolResult:
         """Change one block with a JSON merge patch (RFC 7386) on its spec,
         e.g. {"highlight": ["GPIO9"]} or {"params": {"tau": {"value": "2ms"}}}.
         A null field deletes it; a null patch removes the block."""
-        return await session(ctx).update(id, patch)
+        board = session(ctx)
+        text = await board.update(id, patch)
+        return with_view(text, ctx, board, [id] if text.startswith("updated") else [])
+
+    if apps is not None:
+        for fn in (napkin_show, napkin_update):
+            apps.tool(resource_uri=VIEW_URI, structured_output=False)(fn)
+
+        @apps.tool(resource_uri=VIEW_URI, visibility=["app"], structured_output=False)
+        def napkin_view(ctx: Context, ids: list[str] | None = None) -> types.CallToolResult:
+            """The inline view fetches blocks to show (all if no ids)."""
+            return types.CallToolResult(content=[types.TextContent(type="text", text="ok")],
+                                        structured_content={"board": session(ctx).view(ids)})
+
+        @apps.tool(resource_uri=VIEW_URI, visibility=["app"], structured_output=False)
+        async def napkin_view_event(ctx: Context, event: dict[str, Any]) -> str:
+            """The inline view reports a selection, slider move or probe."""
+            if event.get("t") not in ("select", "param", "probe"):
+                return "error: unknown event"
+            await session(ctx).handle(None, event)
+            return "ok"
+
+        apps.add_html_resource(VIEW_URI, app.html(), name="napkin view",
+                               csp=ResourceCsp(resource_domains=[app.origin]),
+                               prefers_border=False)
+
+    mcp = MCPServer("napkin", instructions=INSTRUCTIONS + kinds,
+                    extensions=[apps] if apps else None,
+                    middleware=[hide_app_tools] if apps else None, **settings)
+    if apps is None:
+        mcp.tool(structured_output=False)(napkin_show)
+        mcp.tool(structured_output=False)(napkin_update)
 
     @mcp.tool(structured_output=False)
     def napkin_state(ctx: Context, quiet: bool = False) -> str:

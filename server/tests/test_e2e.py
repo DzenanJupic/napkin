@@ -85,3 +85,46 @@ async def test_slider_and_viewer_side_math_errors(server):
         finally:
             driver.wait(timeout=60)
     assert "error m: KaTeX parse error: Undefined control sequence: \\notacommand" in bad
+
+
+async def test_inline_view_in_an_mcp_apps_host(runtime, tmp_path):
+    """claude.ai and Claude Desktop render napkin_show inline: a fake host
+    loads the ui:// page, and the click and question come back as the host
+    protocol says (model context, chat message, app-only tool)."""
+    from mcp.client.extension import advertise
+
+    from napkin.mcp_tools import build_mcp
+    from napkin.mcpapp import AppView
+
+    view = AppView(paths.renderer_dir(), "http://napkin.test")
+    mcp = build_mcp(lambda _: runtime.session, runtime.exporter, app=view)
+    apps = advertise("io.modelcontextprotocol/ui", {"mimeTypes": ["text/html;profile=mcp-app"]})
+    async with Client(mcp, extensions=[apps]) as client:
+        shown = await client.call_tool(
+            "napkin_show", {"spec": "kind: pinout\nid: esp\npart: esp32-c3-supermini"})
+        page = (await client.read_resource("ui://napkin/view.html")).contents[0].text
+    (tmp_path / "view.html").write_text(page)
+    (tmp_path / "result.json").write_text(json.dumps(shown.model_dump(by_alias=True,
+                                                                      mode="json")))
+    (tmp_path / "fonts").mkdir()
+    for name, data in view._built[1].items():
+        (tmp_path / "fonts" / name).write_bytes(data)
+    steps = [{"click": '[data-napkin-id="GPIO9"]'}, {"ask": "what's special about this one?"},
+             {"screenshot": str(tmp_path / "inline.png")}]
+    out = subprocess.run(["node", str(DRIVER.with_name("mcpapp.mjs")), str(tmp_path),
+                          json.dumps(steps)], check=True, capture_output=True, text=True,
+                         timeout=120)
+    report = json.loads(out.stdout)
+    assert report["errors"] == []
+    methods = [m.get("method") for m in report["log"]]
+    assert methods[:2] == ["ui/initialize", "ui/notifications/initialized"]
+    assert "ui/notifications/size-changed" in methods
+    calls = [m["params"] for m in report["log"] if m.get("method") == "tools/call"]
+    assert {"name": "napkin_view_event",
+            "arguments": {"event": {"t": "select", "ids": ["esp/GPIO9"]}}} in calls
+    (context,) = [m["params"] for m in report["log"]
+                  if m.get("method") == "ui/update-model-context"]
+    assert "esp/GPIO9: strapping pin" in context["content"][0]["text"]
+    (message,) = [m["params"] for m in report["log"] if m.get("method") == "ui/message"]
+    assert message["content"][0]["text"].startswith(
+        "what's special about this one?\n(selected in napkin: esp/GPIO9: strapping pin")
