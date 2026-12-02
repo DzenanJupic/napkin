@@ -36,5 +36,5 @@ it with `napkin_update` (highlight a pin, move a slider, add a curve).
 
 The plugin attaches the selection to the user's next message when it
 changed. When they refer to the figure and nothing is attached, call
-`napkin_state`. Questions typed in the viewer may arrive as
-`<channel source="napkin">` messages: answer them in the chat.
+`napkin_state`. Questions typed in the viewer may arrive as `<channel>`
+messages from napkin: answer them in the chat.

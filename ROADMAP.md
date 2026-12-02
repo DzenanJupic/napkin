@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase: 3, Every host.**
+**Current phase: 4, Coverage.**
 
 ## Phase 0: Spikes. Done: see the 2026-12-02 entries in [docs/decisions.md](docs/decisions.md).
 
@@ -8,16 +8,7 @@
 
 ## Phase 2: Documents and exports. Done: documents, themes, exports; acceptance in [examples/trigonometrie.md](examples/trigonometrie.md).
 
-## Phase 3: Every host
-
-- [ ] Streamable HTTP with auth. Docker image (Python + slim TeX Live) for
-      self-hosting.
-- [ ] claude.ai connector: MCP App inline view, mirrored to the side window.
-- [ ] Headless Claude Code on a server as a client (e.g. a bridge that
-      answers a mobile app).
-- [ ] Pair a viewer with a session via QR code or link.
-- [ ] Claude Code plugin: MCP config + `UserPromptSubmit` selection hook +
-      skill + channel for questions typed in the viewer.
+## Phase 3: Every host. Done: remote server with OAuth, MCP App, plugin, pairing, bridge, Docker; see [docs/hosts.md](docs/hosts.md).
 
 ## Phase 4: Coverage — every figure in an EE script
 
@@ -57,6 +48,3 @@
 - Plot ticks at slider-dependent positions (`ticks: [tau]`) are placed once;
   make them follow the sliders, or document that they don't.
 - Theme fonts (sans-serif figures), once a course needs them.
-
-- Auth for the remote server: OAuth (what claude.ai connectors expect) or a
-  bearer token for everything else.

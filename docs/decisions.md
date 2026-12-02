@@ -197,3 +197,62 @@ history.
 - **In the browser, explicit tick labels are HTML texts that follow the
   sticky axis.** JSXGraph draws tick labels as SVG text, which cannot hold
   KaTeX.
+
+## 2026-12-02: Phase 3: every host
+
+- **One access key, presented two ways.** The remote server speaks OAuth
+  2.1 (dynamic client registration, PKCE), because that is what claude.ai
+  connectors expect. Its login page only asks for the access key, so there
+  are no user accounts. Clients that can send headers (Claude Code, a
+  bridge) use the key directly as a bearer token. Tokens are stored hashed,
+  and refresh tokens rotate. *Rejected:* a bearer token only, since
+  claude.ai can't send one; accounts or an external identity provider,
+  which a self-hosted tool for one person doesn't need. The provider
+  interface leaves room for that later.
+- **Boards are named on the MCP URL** (`?board=lab`). A viewer token is
+  HMAC(server secret, name), so a paired tablet stays paired with no stored
+  mapping. Boards are saved as napkin documents (the format of everything
+  else) and restored at start. *Rejected:* one board per MCP session;
+  claude.ai opens new sessions often, and the tablet would lose its board.
+- **A remote server never touches paths.** Exports return a URL, and
+  `path` is refused with a message saying what to do instead.
+- **MCP App:** one `ui://napkin/view.html` resource, which is the
+  standalone renderer plus a small host bridge (`web/renderer/src/mcpapp.ts`).
+  Tool results carry the board snapshot in `_meta["napkin/view"]`, which
+  the app sees and the model doesn't (principle 2). KaTeX fonts are
+  served by URL and allowed through the resource's CSP, instead of being
+  inlined as data URLs (about 350 kB less per resource read, and cacheable).
+  The app-only tools `napkin_view` and `napkin_view_event` are hidden
+  from clients without Apps, so the agent's surface stays at five tools.
+  A selection becomes `ui/update-model-context`; a question becomes
+  `ui/message`.
+- **The selection hook is an `mcp_tool` hook** that calls
+  `napkin_state(hook=true)`. It needs no script and no second process,
+  because it reaches the stdio server that is already running. Claude Code
+  2.1.334 records an MCP tool hook's plain text but doesn't pass it to the
+  model, so hook mode returns `additionalContext` JSON. Verified with
+  headless Claude Code: it answered about the tapped pin without calling
+  `napkin_state`.
+- **Channel:** advertised as `experimental: {"claude/channel": {}}`. The
+  Python SDK has no public way to add an experimental capability, so
+  `run_stdio` calls `MCPServer._lowlevel_server`, a single line to revisit
+  when the SDK grows one. This is tested at the protocol level only:
+  development channels don't load with `claude -p`.
+- **The plugin runs napkin from a checkout** (the `checkout` option) until
+  napkin is on PyPI. *Rejected:* bundling the server into the plugin; TeX
+  and the viewer build don't belong in a plugin cache.
+- **Pairing:** QR codes come from segno, which is pure Python and writes
+  both SVG and terminal output. The viewer offers *Pair device* only on
+  devices with a pointer: the desktop pairs the tablet, not the reverse.
+  Local servers register in `<state>/run/<pid>.json`, so `napkin pair`
+  finds the server started for the current directory. *Rejected:* mDNS
+  discovery, which has more moving parts and is unreliable on campus Wi-Fi.
+- **A bridge needs no napkin code:** headless Claude Code is an ordinary
+  HTTP MCP client. The one addition is `GET /api/board`, so the app can
+  embed a board's viewer without asking the agent. *Rejected:* pushing
+  viewer questions to the bridge, since the app has its own chat input.
+- **Docker:** Python slim, Debian's TeX Live packages (not the full
+  scheme) and pandoc. uv.lock pins the Python dependencies. The image is
+  590 MB compressed; the biggest part is the venv (Lcapy pulls in SymPy,
+  SciPy and matplotlib). *Rejected:* TeX Live from the CTAN installer,
+  which means slower builds and versions that drift from the tested ones.

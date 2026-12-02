@@ -1,7 +1,7 @@
 """Claude Code adapters around the plain MCP server.
 
 - Channel (research preview): a question typed in the viewer arrives in the
-  Claude Code session as a `<channel source="napkin">` message, so the agent
+  Claude Code session as a `<channel>` message from napkin, so the agent
   answers right away instead of the next time it calls napkin_state. Clients
   that don't load napkin as a channel ignore the notification; the question
   still reaches napkin_state.
@@ -24,7 +24,7 @@ from .session import Session
 CAPABILITY = "claude/channel"
 NOTIFICATION = "notifications/claude/channel"
 CHANNEL_INSTRUCTIONS = ("\n\nQuestions the user types in the napkin viewer may arrive as "
-                        "<channel source=\"napkin\"> messages, with the selection attached; "
+                        "<channel> messages from napkin, with the selection attached; "
                         "answer them in the chat.")
 
 

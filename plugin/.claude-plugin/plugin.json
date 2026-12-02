@@ -20,13 +20,20 @@
       "title": "napkin checkout",
       "description": "A napkin source checkout with the web viewer built (cd web && npm ci && npm run build). Leave empty when the napkin command is installed.",
       "default": ""
+    },
+    "devices": {
+      "type": "boolean",
+      "title": "Phones and tablets",
+      "description": "Let phones and tablets on your network open the viewer (it then listens on all interfaces; the token in the link guards the board). Pair them with the viewer's Pair device button.",
+      "default": false
     }
   },
   "mcpServers": {
     "napkin": {
       "command": "${CLAUDE_PLUGIN_ROOT}/bin/napkin-mcp",
       "args": [
-        "${user_config.checkout}"
+        "${user_config.checkout}",
+        "${user_config.devices}"
       ]
     }
   },

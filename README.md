@@ -23,7 +23,9 @@ work end to end, with raw `tikz` as the escape hatch. Whole documents
 (Markdown with blocks and a theme for a course's drawing conventions) show
 live and export to SVG, PNG, self-contained HTML and PDF.
 [examples/trigonometrie.md](examples/trigonometrie.md) rebuilds a lecture
-chapter's figures. See [ROADMAP.md](ROADMAP.md).
+chapter's figures. It runs locally beside Claude Code (as a plugin) or any
+MCP client, and as a self-hosted server for claude.ai, where figures render
+inline in the chat. See [ROADMAP.md](ROADMAP.md).
 
 ## Try it with Claude Code
 
@@ -34,16 +36,33 @@ TeX Live with circuitikz, pgfplots, mylatexformat and dvisvgm.
 cd web && npm ci && npm run build
 ```
 
-Then open Claude Code in this repository; `.mcp.json` registers the napkin
-server. Ask for a figure ("show me the ESP32-C3 SuperMini pinout") and open
-the link the agent gives you. To use a tablet or phone on the same network,
-start the server with `--host 0.0.0.0` (edit `.mcp.json`); the link then
-carries your machine's LAN address. The token in the link is what lets a
-device see and drive your board, so share it only with your own devices.
+Then install the plugin. Set its `checkout` option to this clone when
+asked:
+
+```
+/plugin marketplace add DzenanJupic/napkin
+/plugin install napkin@napkin
+```
+
+Alternatively, open Claude Code in this repository, where `.mcp.json`
+registers the napkin server. Ask for a figure ("show me the ESP32-C3
+SuperMini pinout") and open the link the agent gives you. To use a tablet or
+phone on the same network, turn on the plugin's *Phones and tablets* option
+(or start the server with `--host 0.0.0.0`), then pair it with the viewer's
+*Pair device* button, which shows a QR code. The token in the link is what
+lets a device see and drive your board, so share it only with your own
+devices.
 
 Any other MCP client works the same way: run `uv run napkin serve` in
 `server/` as a stdio server. Without an agent, `uv run napkin render
 ../examples/trigonometrie.md -o chapter.pdf` renders a document.
+
+## Self-host it for claude.ai and the Claude apps
+
+`docker build -t napkin .` builds the remote server (MCP over HTTP with
+OAuth, the viewer, TeX). Add it as a custom connector in claude.ai.
+[docs/hosts.md](docs/hosts.md) covers the setup, other clients, and a
+bridge for headless Claude Code.
 
 ## License
 

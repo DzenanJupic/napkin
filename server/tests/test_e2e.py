@@ -156,7 +156,7 @@ async def test_viewer_questions_arrive_as_channel_messages(tmp_path):
             "clientInfo": {"name": "test", "version": "1"}}})
         init = await receive()
         assert init["result"]["capabilities"]["experimental"] == {"claude/channel": {}}
-        assert "<channel source=\"napkin\">" in init["result"]["instructions"]
+        assert "<channel> messages from napkin" in init["result"]["instructions"]
         await send({"method": "notifications/initialized"})
         await send({"id": 2, "method": "tools/call", "params": {
             "name": "napkin_show", "arguments": {"spec": "kind: pinout\nid: esp\n"
