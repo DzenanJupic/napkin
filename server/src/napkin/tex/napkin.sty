@@ -16,7 +16,7 @@
 \RequirePackage{circuitikz}
 \RequirePackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usetikzlibrary{calc,positioning}
+\usetikzlibrary{calc,positioning,arrows.meta,angles,quotes,decorations.pathreplacing,decorations.markings,patterns}
 
 % Semantic ids. Ids are validated by the server to [A-Za-z0-9_.:-].
 \ifnapkin@svg
@@ -32,6 +32,11 @@
 \providecommand\htmlClass[2]{#2}
 \providecommand\htmlStyle[2]{#2}
 \providecommand\htmlData[2]{#2}
+
+% In TikZ, a scope carries an id: \begin{scope}[napkin id=P] ... \end{scope}.
+\tikzset{napkin id/.style={
+  execute at begin scope={\napkinbegin{#1}},
+  execute at end scope={\napkinend}}}
 
 % pgfplots draws plots at \end{axis}, so ids hook into the visualization.
 \pgfplotsset{napkin id/.style={

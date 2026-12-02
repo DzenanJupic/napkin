@@ -198,7 +198,7 @@ class Circuit(Component):
         kwargs.update(label_ids=show_names, label_values=False, draw_nodes="connections",
                       label_nodes="primary" if spec.get("nodes") else False)
         if show_values:
-            _add_value_labels(schematic, show_names)
+            _add_value_labels(schematic, show_names, theme.decimal)
         _place_labels(schematic)
         style = ("european currents, european voltages, european resistors, european inductors"
                  if theme.symbols == "iec" else "american currents, american voltages")
@@ -209,6 +209,8 @@ class Circuit(Component):
              f"{sch.cpt_size:.2f}cm, {style}, voltage dir=RP]", 0),
             (sch._write_coordinates().rstrip("\n"), 0),
         ]
+        if theme.voltages == "straight":
+            out.insert(2, ("\\ctikzset{voltage=straight}", 0))
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             for name, elt in sch.elements.items():
@@ -247,7 +249,7 @@ def _value_text(part: Part) -> str:
         return part.value
 
 
-def _add_value_labels(schematic: Schematic, show_names: bool) -> None:
+def _add_value_labels(schematic: Schematic, show_names: bool, decimal: str) -> None:
     """Label numeric values as `R_1 = 1 kΩ` (or `1 kΩ` without names), unless
     the line brings its own label. One label per part keeps the other side free
     for voltage arrows. Lcapy reads labels at parse time, so this sets its
@@ -266,7 +268,7 @@ def _add_value_labels(schematic: Schematic, show_names: bool) -> None:
             q = parse_quantity(part.value)
         except SuffixError:
             continue  # symbolic value: Lcapy's id label already names it
-        text = format_si_tex(q.value, UNITS[part.type])
+        text = format_si_tex(q.value, UNITS[part.type], decimal=decimal)
         if show_names:
             text = f"{LabelMaker().make(elt)[0].strip('$')} = {text}"
         labels.label = Label("l", f"{{${text}$}}")  # braces: `=` inside a key value

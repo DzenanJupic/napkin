@@ -2,7 +2,7 @@
   "mcpServers": {
     "napkin": {
       "command": "uv",
-      "args": ["run", "--directory", "server", "napkin", "serve"]
+      "args": ["run", "--project", "server", "napkin", "serve"]
     }
   }
 }

@@ -5,14 +5,15 @@ from __future__ import annotations
 
 from functools import cache
 
-from ..paths import components_dir
+from ..paths import components_dir, docs_dir
 from .base import Component, Env, Info, Rendered
 from .circuit import Circuit
 from .math import Math
 from .pinout import Pinout
 from .plot import Plot
+from .tikz import Tikz
 
-COMPONENTS: dict[str, type[Component]] = {c.kind: c for c in (Math, Plot, Circuit, Pinout)}
+COMPONENTS: dict[str, type[Component]] = {c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz)}
 KINDS = tuple(COMPONENTS)
 
 
@@ -23,8 +24,20 @@ def doc(kind: str) -> str:
 @cache
 def summary(kind: str) -> str:
     """The doc's heading: `# plot: functions of ...` -> `functions of ...`."""
-    first = doc(kind).splitlines()[0]
-    return first.lstrip("# ").split(":", 1)[-1].strip()
+    return _heading(doc(kind))
 
 
-__all__ = ["COMPONENTS", "KINDS", "Component", "Env", "Info", "Rendered", "doc", "summary"]
+def document_doc() -> str:
+    return (docs_dir() / "documents.md").read_text()
+
+
+def document_summary() -> str:
+    return _heading(document_doc())
+
+
+def _heading(text: str) -> str:
+    return text.splitlines()[0].lstrip("# ").split(":", 1)[-1].strip()
+
+
+__all__ = ["COMPONENTS", "KINDS", "Component", "Env", "Info", "Rendered", "doc", "document_doc",
+           "document_summary", "summary"]

@@ -328,6 +328,14 @@ class Expr:
     names: frozenset[str] = field(default=frozenset())
 
     @property
+    def is_literal(self) -> bool:
+        """A plain (possibly negated) number like `3ms` or `-1`."""
+        node = self.root
+        while isinstance(node, Unary) and node.op in "+-":
+            node = node.arg
+        return isinstance(node, Num)
+
+    @property
     def unit(self) -> str | None:
         """Unit of a bare literal (`5ms` -> `s`), used to label axes."""
         node = self.root
@@ -438,3 +446,84 @@ def _eval(node: Node, env: Mapping[str, Value]) -> Value:
         case Call(name=name, args=args):
             return FUNCTIONS[name][2](*(_eval(arg, env) for arg in args))
     raise AssertionError(node)
+
+
+# --- TeX -----------------------------------------------------------------------
+
+GREEK = {
+    "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa",
+    "lambda", "mu", "nu", "xi", "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi",
+    "omega", "Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "Phi", "Psi", "Omega",
+}
+
+_TEX_FUNCTIONS = {"sin", "cos", "tan", "sinh", "cosh", "tanh", "exp", "log", "ln", "arcsin",
+                  "arccos", "arctan"}
+
+
+def name_tex(name: str) -> str:
+    """TeX for a name: `tau` -> `\\tau`, `omega0` -> `\\omega_{0}`, `e` -> upright e."""
+    if name == "e":
+        return "\\mathrm{e}"
+    head = name.rstrip("0123456789")
+    tail = name[len(head):]
+    if head in GREEK:
+        head = "\\" + head
+    return f"{head}_{{{tail}}}" if tail and head else head or name
+
+
+def to_tex(expr: Expr | Node, decimal: str = "point") -> str:
+    """Typeset an expression: `3*pi/2` -> `\\frac{3\\pi}{2}`, `-sqrt(2)` -> `-\\sqrt{2}`."""
+    node = expr.root if isinstance(expr, Expr) else expr
+    return _tex(node, decimal)
+
+
+def _tex(node: Node, decimal: str) -> str:
+    match node:
+        case Num(value=value):
+            text = f"{value:.6g}"
+            return text.replace(".", "{,}") if decimal == "comma" else text
+        case Name(name=name):
+            return name_tex(name)
+        case Unary(op="-", arg=arg):
+            inner = _tex(arg, decimal)
+            return f"-({inner})" if isinstance(arg, Binary) and arg.op in "+-" else f"-{inner}"
+        case Unary(op=op, arg=arg):
+            return ("\\lnot " if op == "not" else "") + _tex(arg, decimal)
+        case Binary(op="/", left=Unary(op="-", arg=arg), right=right):  # -pi/2: minus in front
+            return f"-\\frac{{{_tex(arg, decimal)}}}{{{_tex(right, decimal)}}}"
+        case Binary(op="/", left=left, right=right):
+            return f"\\frac{{{_tex(left, decimal)}}}{{{_tex(right, decimal)}}}"
+        case Binary(op="*", left=left, right=right):
+            # Products of symbols are written side by side (2\\pi f t); a dot
+            # only before a number, where juxtaposition would merge digits.
+            a, b = _tex_factor(left, decimal), _tex_factor(right, decimal)
+            return f"{a} \\cdot {b}" if b[:1].isdigit() else f"{a} {b}"
+        case Binary(op="^", left=left, right=right):
+            base = _tex(left, decimal)
+            if isinstance(left, Binary | Unary):
+                base = f"\\left({base}\\right)"
+            return f"{{{base}}}^{{{_tex(right, decimal)}}}"
+        case Binary(op=op, left=left, right=right):
+            symbol = {"<=": "\\le", ">=": "\\ge", "!=": "\\ne", "==": "=",
+                      "and": "\\land", "or": "\\lor"}.get(op, op)
+            return f"{_tex(left, decimal)} {symbol} {_tex(right, decimal)}"
+        case Call(name="sqrt", args=(arg,)):
+            return f"\\sqrt{{{_tex(arg, decimal)}}}"
+        case Call(name="abs", args=(arg,)):
+            return f"\\left|{_tex(arg, decimal)}\\right|"
+        case Call(name="exp", args=(arg,)):
+            return f"\\mathrm{{e}}^{{{_tex(arg, decimal)}}}"
+        case Call(name=name, args=args):
+            inner = ", ".join(_tex(a, decimal) for a in args)
+            head = f"\\{name}" if name in _TEX_FUNCTIONS else f"\\operatorname{{{name}}}"
+            return f"{head}\\left({inner}\\right)"
+        case Ternary():
+            return "\\ldots"
+    raise AssertionError(node)
+
+
+def _tex_factor(node: Node, decimal: str) -> str:
+    text = _tex(node, decimal)
+    if (isinstance(node, Binary) and node.op in ("+", "-")) or isinstance(node, Unary):
+        return f"\\left({text}\\right)"
+    return text

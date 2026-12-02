@@ -166,8 +166,10 @@ def document_latex(session: Session) -> str:
 
     parts = []
     title = session.meta.get("title")
-    if title:
-        parts.append(f"\\section*{{{markdown_to_latex(str(title))}}}")
+    first = next((i for i in session.items if isinstance(i, ProseItem)), None)
+    starts_with_title = first is not None and first.text.lstrip().startswith(f"# {title}")
+    if title and not starts_with_title:
+        parts.append(f"\\section*{{{markdown_to_latex(str(title)).strip()}}}")
     for item in session.items:
         if isinstance(item, ProseItem):
             parts.append(markdown_to_latex(item.text))

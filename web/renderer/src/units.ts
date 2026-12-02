@@ -57,8 +57,8 @@ export function formatG(value: number, digits = 3): string {
   return String(Number(value.toPrecision(digits)));
 }
 
-/** `0.0015, "s"` -> `1.5ms`. */
-export function formatSI(value: number, unit: string | null = null, digits = 3): string {
+/** `0.0015, "s"` -> `1.5ms` (`1,5ms` with a decimal comma). */
+export function formatSI(value: number, unit: string | null = null, digits = 3, decimal: 'point' | 'comma' = 'point'): string {
   if (!Number.isFinite(value)) return String(value);
   const [scale, prefix] = choosePrefix(Math.abs(value));
   let text = formatG(value / scale, digits);
@@ -67,5 +67,6 @@ export function formatSI(value: number, unit: string | null = null, digits = 3):
     text = formatG(value, digits);
     shown = '';
   }
+  if (decimal === 'comma') text = text.replace('.', ',');
   return `${text}${shown}${unit ?? ''}`;
 }

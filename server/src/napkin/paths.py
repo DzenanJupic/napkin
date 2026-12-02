@@ -28,6 +28,10 @@ def components_dir() -> Path:
     return _root() / "components"
 
 
+def docs_dir() -> Path:
+    return _root() / "docs"
+
+
 def parts_dir() -> Path:
     return _root() / "parts"
 

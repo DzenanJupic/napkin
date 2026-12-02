@@ -99,15 +99,17 @@ describe('<napkin-view>', () => {
 
 describe('PlotModel', () => {
   const data: PlotData = {
-    x: { var: 't', min: 0, max: 0.005, scale: 1e-3, unit: 's', label: 't' },
-    y: { min: 0, max: 5, scale: 1, unit: 'V', label: 'u', auto: true },
+    x: { var: 't', min: 0, max: 0.005, scale: 1e-3, unit: 's', label: 't', ticks: null },
+    y: { min: 0, max: 5, scale: 1, unit: 'V', label: 'u', auto: true, ticks: null },
     params: [
       { name: 'R', value: 1000, min: 100, max: 10000, unit: 'Ω' },
       { name: 'C', expr: '1u' },
       { name: 'tau', expr: 'R*C' },
     ],
-    f: [{ id: 'u', expr: '5*(1 - exp(-t/tau))', label: 'u', color: '#000' }],
+    f: [{ id: 'u', expr: '5*(1 - exp(-t/tau))', label: 'u', color: '#000', style: 'solid', domain: ['0', '4ms'], at: 'tau' }],
     points: [{ id: 'p', x: 'tau', y: '5*(1 - exp(-1))', label: '\\tau' }],
+    lines: [{ id: 'T', kind: 'segment', coords: ['0', '1', 'tau', '1'], style: 'dim', label: '\\tau' }],
+    legend: false,
   };
 
   it('evaluates constants after sliders, in display units', () => {
@@ -120,9 +122,18 @@ describe('PlotModel', () => {
     expect(model.point('p')[0]).toBeCloseTo(2);
   });
 
-  it('finds the extent of the curves', () => {
+  it('finds the extent of the curves within their domain', () => {
     const [lo, hi] = new PlotModel(data).extent()!;
     expect(lo).toBeCloseTo(0);
-    expect(hi).toBeCloseTo(5 * (1 - Math.exp(-5)), 3);
+    expect(hi).toBeCloseTo(5 * (1 - Math.exp(-4)), 3); // the domain ends at 4 ms
+  });
+
+  it('places labels and lines, following the sliders', () => {
+    const model = new PlotModel(data);
+    expect(model.y('u', 4.5)).toBeNaN();
+    expect(model.domain('u')).toEqual([0, 4]);
+    expect(model.labelAt('u')![0]).toBeCloseTo(1);
+    model.set('R', 3000);
+    expect(model.line('T')).toEqual([0, 1, expect.closeTo(3), 1]);
   });
 });

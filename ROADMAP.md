@@ -1,18 +1,12 @@
 # Roadmap
 
-**Current phase: 2, Documents and exports.**
+**Current phase: 3, Every host.**
 
 ## Phase 0: Spikes. Done: see the 2026-12-02 entries in [docs/decisions.md](docs/decisions.md).
 
 ## Phase 1: The loop, with four components. Done: `math`, `plot`, `circuit`, `pinout`, verified with a real Claude Code session.
 
-## Phase 2: Documents and exports
-
-- [ ] Markdown documents: open a document from a path without the agent
-      re-sending it. (Showing, saving and rendering whole documents works.)
-- [ ] Themes per document (symbol standard IEC/IEEE, palette, fonts), so
-      figures can match a course's drawing conventions.
-- [ ] Acceptance test: rebuild one real lecture chapter as a napkin document.
+## Phase 2: Documents and exports. Done: documents, themes, exports; acceptance in [examples/trigonometrie.md](examples/trigonometrie.md).
 
 ## Phase 3: Every host
 
@@ -31,7 +25,7 @@
 |---|---|---|
 | Schematics, transistor circuits, equivalent circuits | `circuit` | Lcapy → circuitikz |
 | Logic gates, registers | `logic` | circuitikz / TikZ IEC |
-| Phasor diagrams | `phasor` | JSXGraph (draggable) / TikZ |
+| Phasor diagrams, unit circle (now via `tikz`) | `phasor` | JSXGraph (draggable) / TikZ |
 | Time signals, characteristics, densities | `plot` | JSXGraph / pgfplots |
 | Bode, Nyquist / locus, pole-zero, root locus | `bode` `nyquist` `pz` | python-control or Lcapy → plot |
 | Spectra with Diracs, discrete sequences | `plot` (stem series) | JSXGraph / pgfplots |
@@ -59,6 +53,10 @@
       on both) and make the repo public.
 
 ## Open decisions (not covered by a spike yet)
+
+- Plot ticks at slider-dependent positions (`ticks: [tau]`) are placed once;
+  make them follow the sliders, or document that they don't.
+- Theme fonts (sans-serif figures), once a course needs them.
 
 - Auth for the remote server: OAuth (what claude.ai connectors expect) or a
   bearer token for everything else.

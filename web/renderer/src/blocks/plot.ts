@@ -4,10 +4,18 @@
 import JXG from 'jsxgraph';
 import { PlotModel } from '../plotmodel';
 import { renderTex } from '../tex';
-import type { BlockContext, BlockItem, BlockRenderer, PlotData } from '../types';
+import type { BlockContext, BlockItem, BlockRenderer, PlotData, PlotLine, PlotTick } from '../types';
 import { formatSI } from '../units';
 
 const PARAM_INTERVAL = 120; // ms between slider reports while dragging
+
+const CURVE_STYLES = {
+  solid: { strokeWidth: 2.5, dash: 0 },
+  dashed: { strokeWidth: 2.5, dash: 2 },
+  dotted: { strokeWidth: 2.5, dash: 1 },
+  thin: { strokeWidth: 1.2, dash: 0 },
+  bold: { strokeWidth: 4, dash: 0 },
+} as const;
 
 let boards = 0;
 
@@ -41,7 +49,7 @@ export class PlotBlock implements BlockRenderer {
     const xlabel = div('nk-axis-label nk-xlabel', renderTex(data.x.label));
     frame.append(ylabel, host, xlabel);
     this.element.append(frame);
-    if (data.f.length > 1) this.element.append(this.legend(data));
+    if (data.legend) this.element.append(this.legend(data));
     if (this.model.sliders.length) this.element.append(this.sliders(data));
     // JSXGraph needs a laid-out element; wait for the frame to be attached.
     requestAnimationFrame(() => this.draw(host, data));
@@ -58,11 +66,25 @@ export class PlotBlock implements BlockRenderer {
     const [padL, padR] = edgePads(x1 - x0, host.clientWidth || 600, 38, 0.02);
     const [padB, padT] = edgePads(y1 - y0, host.clientHeight || 375, 24, 0.03);
     // Axes stay at 0, or stick to the edge when 0 is out of view.
-    const axis = { position: 'sticky', anchor: 'left right', anchorDist: 0, ticks: { label: { fontSize: 12 } } };
+    const comma = this.ctx.theme.decimal === 'comma';
+    const grid = (data.axes ?? 'box') === 'box'; // `middle`: short ticks, no grid lines
+    const axisFor = (ticks: PlotTick[] | null) => ({
+      position: 'sticky',
+      anchor: 'left right',
+      anchorDist: 0,
+      lastArrow: !grid,
+      ticks: {
+        label: { fontSize: 12 },
+        ...(grid ? {} : { majorHeight: 10, minorHeight: 4, insertTicks: true }),
+        // Explicit ticks replace the automatic ones (drawn below).
+        ...(ticks ? { drawLabels: false, majorHeight: 0, minorTicks: 0 } : {}),
+        ...(comma ? { generateLabelText: commaLabels } : {}),
+      },
+    });
     const board = JXG.JSXGraph.initBoard(host.id, {
       boundingbox: [x0 - padL, y1 + padT, x1 + padR, y0 - padB],
       axis: true,
-      defaultAxes: { x: axis, y: axis },
+      defaultAxes: { x: axisFor(x.ticks), y: axisFor(y.ticks) },
       keepAspectRatio: false,
       showCopyright: false,
       showNavigation: false,
@@ -70,12 +92,20 @@ export class PlotBlock implements BlockRenderer {
       zoom: { wheel: true, needShift: true },
     } as Partial<JXG.BoardAttributes>);
     this.board = board;
+    this.ticks(board, 'x', x.ticks);
+    this.ticks(board, 'y', y.ticks);
+    for (const line of data.lines ?? []) this.line(board, line);
     for (const curve of data.f) {
-      const graph = board.create('functiongraph', [(xd: number) => model.y(curve.id, xd), x0, x1], {
+      const style = CURVE_STYLES[curve.style ?? 'solid'];
+      const graph = board.create('functiongraph', [
+        (xd: number) => model.y(curve.id, xd),
+        () => model.domain(curve.id)[0],
+        () => model.domain(curve.id)[1],
+      ], {
         strokeColor: curve.color,
-        strokeWidth: 2.5,
+        ...style,
         highlightStrokeColor: curve.color,
-        highlightStrokeWidth: 3.5,
+        highlightStrokeWidth: style.strokeWidth + 1,
         name: '',
       }) as JXG.Curve;
       graph.on('down', (e: Event) => {
@@ -84,6 +114,12 @@ export class PlotBlock implements BlockRenderer {
         this.ctx.probe(curve.id, ux * x.scale);
       });
       this.mark(curve.id, graph);
+      if (curve.at) {
+        board.create('text', [() => model.labelAt(curve.id)![0], () => model.labelAt(curve.id)![1], renderTex(curve.label)], {
+          display: 'html', anchorX: 'left', anchorY: 'bottom', fixed: true, highlight: false,
+          cssStyle: `color:${curve.color}`,
+        });
+      }
     }
     for (const point of data.points) {
       const p = board.create('point', [() => model.point(point.id)[0], () => model.point(point.id)[1]], {
@@ -91,7 +127,8 @@ export class PlotBlock implements BlockRenderer {
         size: 3,
         strokeColor: '#111',
         fillColor: '#111',
-        name: renderTex(point.label),
+        name: point.label ? renderTex(point.label) : '',
+        withLabel: Boolean(point.label),
         label: { display: 'html', offset: [-6, 12], anchorX: 'right' },
         showInfobox: false,
       }) as JXG.Point;
@@ -99,6 +136,61 @@ export class PlotBlock implements BlockRenderer {
       this.mark(point.id, p);
     }
     this.setSelected(this.selected);
+  }
+
+  /** Ticks at given positions with TeX labels (pi/2, tau, sqrt 2). Tick
+   * labels are SVG text in JSXGraph, which cannot hold KaTeX, so the labels
+   * are HTML texts that follow the (sticky) axis. */
+  private ticks(board: JXG.Board, axis: 'x' | 'y', ticks: PlotTick[] | null): void {
+    if (!ticks) return;
+    const axisElement = board.defaultAxes[axis] as unknown as JXG.Line;
+    board.create('ticks', [axisElement, ticks.map(([at]) => at)], { drawLabels: false, drawZero: true, majorHeight: 8 });
+    // Where the axis currently is: at 0, or at the edge it sticks to.
+    const across = () => {
+      const [left, top, right, bottom] = board.getBoundingBox();
+      return axis === 'x' ? Math.min(Math.max(0, bottom), top) : Math.min(Math.max(0, left), right);
+    };
+    for (const [at, label] of ticks) {
+      const position: [() => number, () => number] = axis === 'x' ? [() => at, across] : [across, () => at];
+      board.create('text', [...position, renderTex(label)], {
+        display: 'html', fixed: true, highlight: false,
+        anchorX: axis === 'x' ? 'middle' : 'right', anchorY: axis === 'x' ? 'top' : 'middle',
+        offset: axis === 'x' ? [0, -8] : [-8, 0], cssClass: 'nk-tick', highlightCssClass: 'nk-tick',
+      });
+    }
+  }
+
+  /** A helper line (dashed, grey), dimension arrow or plain line. */
+  private line(board: JXG.Board, line: PlotLine): void {
+    const model = this.model!;
+    const c = (i: number) => () => model.line(line.id)[i];
+    const attrs = {
+      strokeColor: line.style === 'helper' ? this.ctx.theme.helper : '#111',
+      strokeWidth: 1.2,
+      dash: line.style === 'helper' ? 2 : 0,
+      fixed: true,
+      highlight: false,
+      firstArrow: line.style === 'dim',
+      lastArrow: line.style === 'dim',
+    };
+    let el: JXG.GeometryElement;
+    if (line.kind === 'segment') {
+      el = board.create('segment', [[c(0), c(1)], [c(2), c(3)]], attrs);
+    } else if (line.kind === 'x') {
+      el = board.create('line', [[c(0), 0], [c(0), 1]], attrs);
+    } else {
+      el = board.create('line', [[0, c(0)], [1, c(0)]], attrs);
+    }
+    el.on('down', () => this.ctx.select([line.id], false));
+    this.mark(line.id, el);
+    if (line.label && line.kind === 'segment') {
+      const [x1, y1, x2, y2] = [c(0), c(1), c(2), c(3)];
+      const vertical = Math.abs(x2() - x1()) < Math.abs(y2() - y1()) * 1e-9 + 1e-12;
+      board.create('text', [() => (x1() + x2()) / 2, () => (y1() + y2()) / 2, renderTex(line.label)], {
+        display: 'html', fixed: true, highlight: false, cssStyle: 'padding: 2px 4px',
+        anchorX: vertical ? 'left' : 'middle', anchorY: vertical ? 'middle' : 'bottom',
+      });
+    }
   }
 
   private mark(id: string, el: JXG.GeometryElement): void {
@@ -132,11 +224,12 @@ export class PlotBlock implements BlockRenderer {
       input.max = String(p.max);
       input.step = p.step ? String(p.step) : String((p.max! - p.min!) / 500);
       input.value = String(p.value);
-      const value = div('nk-param-value', formatSI(p.value!, p.unit ?? null));
+      const decimal = this.ctx.theme.decimal;
+      const value = div('nk-param-value', formatSI(p.value!, p.unit ?? null, 3, decimal));
       row.append(div('nk-param-label', renderTex(p.label ?? p.name)), input, value);
       input.addEventListener('input', () => {
         const v = Number(input.value);
-        value.textContent = formatSI(v, p.unit ?? null);
+        value.textContent = formatSI(v, p.unit ?? null, 3, decimal);
         this.model!.set(p.name, v);
         this.redraw(data);
         this.report(p.name, v, false);
@@ -177,7 +270,9 @@ export class PlotBlock implements BlockRenderer {
     this.selected = new Set(elements);
     for (const [id, el] of this.elements) {
       const on = elements.has(id);
-      const attributes = el.elType === 'point' ? { size: on ? 5 : 3 } : { strokeWidth: on ? 4.5 : 2.5 };
+      const curve = this.model?.data.f.find((c) => c.id === id);
+      const base = curve ? CURVE_STYLES[curve.style ?? 'solid'].strokeWidth : 1.2;
+      const attributes = el.elType === 'point' ? { size: on ? 5 : 3 } : { strokeWidth: on ? base + 2 : base };
       el.setAttribute(attributes as Partial<JXG.GeometryElementAttributes>);
     }
     for (const el of this.element.querySelectorAll<HTMLElement>('.nk-legend-entry, .nk-param')) {
@@ -196,6 +291,14 @@ export class PlotBlock implements BlockRenderer {
     this.teardown();
     this.element.remove();
   }
+}
+
+type LabelText = (this: unknown, tick: unknown, zero: unknown, value: unknown) => string;
+
+/** JSXGraph's own tick labels with a decimal comma. */
+function commaLabels(this: unknown, tick: unknown, zero: unknown, value: unknown): string {
+  const original = (JXG.Ticks.prototype as unknown as { generateLabelText: LabelText }).generateLabelText;
+  return String(original.call(this, tick, zero, value)).replace('.', ',');
 }
 
 /** Padding in user units: `px` pixels before the data, `after` of the span

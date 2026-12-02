@@ -1,0 +1,23 @@
+kind: tikz
+id: circle
+title: Unit circle
+tikz: |
+  \draw[->] (-3,0) -- (3.2,0);
+  \draw[->] (0,-2.9) -- (0,3.1);
+  \draw[napkinhelper] (0,0) circle (2.4);
+  \draw[napkinaccent, very thick] (2.4,0) arc[start angle=0, end angle=60, radius=2.4];
+  \node[napkinaccent] at (32:2.68) {$x$};
+  \draw (0,0) -- node[pos=0.6, above left=-1pt] {$1$} (60:2.4);
+  \begin{scope}[napkin id=cos]
+    \draw[very thick] (0,0) -- node[below] {$\cos x$} (60:2.4 |- 0,0);
+  \end{scope}
+  \begin{scope}[napkin id=sin]
+    \draw[very thick] (60:2.4 |- 0,0) -- node[pos=0.4, right] {$\sin x$} (60:2.4);
+  \end{scope}
+  \begin{scope}[napkin id=P]
+    \fill (60:2.4) circle (1.6pt) node[above right] {$P_x$};
+  \end{scope}
+labels:
+  P: point at angle x on the unit circle, (cos x, sin x)
+  cos: cos x, the horizontal leg
+  sin: sin x, the vertical leg

@@ -34,6 +34,7 @@ EXPECTED_IDS = {
     "math/rc-time-constant": {"tau", "R", "C"},
     "plot/rc-charging": {"uC", "uR", "tau"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
+    "tikz/unit-circle": {"P", "cos", "sin"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in
                                                         (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21))},
 }

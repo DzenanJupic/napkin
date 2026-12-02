@@ -60,6 +60,7 @@ _PREAMBLES = {
         "\\usepackage[hidelinks]{hyperref}\n"
         "\\providecommand{\\tightlist}{\\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n"
         "\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{0.6em}\n"
+        "\\setcounter{secnumdepth}{0}\n"
     ),
 }
 
@@ -72,6 +73,10 @@ def _tex_env(*extra: Path) -> dict[str, str]:
     env = dict(os.environ)
     paths = [str(STY_DIR), *map(str, extra)]
     env["TEXINPUTS"] = os.pathsep.join(paths) + os.pathsep  # trailing sep keeps defaults
+    # Raw TikZ blocks are TeX from an agent: read and write only inside the job
+    # directory (kpathsea "paranoid"); shell escape stays off (TeX Live default).
+    env["openin_any"] = "p"
+    env["openout_any"] = "p"
     return env
 
 

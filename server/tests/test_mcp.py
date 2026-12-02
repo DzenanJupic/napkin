@@ -8,7 +8,7 @@ from napkin.mcp_tools import build_mcp
 
 @pytest.fixture
 def mcp(runtime):
-    return build_mcp(lambda: runtime.session, runtime.exporter)
+    return build_mcp(lambda: runtime.session, runtime.exporter, local_files=True)
 
 
 def text(result):
@@ -60,4 +60,25 @@ async def test_typical_specs_are_small():
     from napkin.paths import components_dir
 
     for path in components_dir().glob("*/examples/*.yaml"):
+        if path.parts[-3] == "tikz":  # the escape hatch is documented as costing more
+            continue
         assert len(path.read_text()) / 4 < 150 * 1.2, path  # ~4 characters per token
+
+
+async def test_show_opens_a_document_by_path(mcp, runtime, tmp_path):
+    doc = tmp_path / "doc.md"
+    doc.write_text("# Title\n\nText.\n\n```math\nid: m\ntex: x^2\n```\n")
+    async with Client(mcp) as client:
+        assert text(await client.call_tool("napkin_show", {"path": str(doc)})).startswith("shown: m")
+        missing = text(await client.call_tool("napkin_show", {"path": str(tmp_path / "nope.md")}))
+        assert missing.startswith("error: cannot read")
+        both = text(await client.call_tool("napkin_show", {"spec": "x", "path": str(doc)}))
+        assert both == "error: give either `spec` or `path`"
+    assert [type(i).__name__ for i in runtime.session.items] == ["ProseItem", "Block"]
+
+
+async def test_remote_servers_do_not_read_files(runtime, tmp_path):
+    remote = build_mcp(lambda: runtime.session, runtime.exporter)
+    async with Client(remote) as client:
+        result = text(await client.call_tool("napkin_show", {"path": str(tmp_path)}))
+    assert "cannot read files" in result

@@ -155,3 +155,45 @@ history.
 - **PNG export re-renders on the server:** TeX → SVG → resvg. This answers
   the open question "PNG of interactive blocks": an interactive block
   exports at its current values, with no headless browser on the server.
+
+## 2026-12-02: Phase 2: documents, themes, acceptance
+
+- **Themes are drawing conventions, set per document in the front matter**
+  (`theme: din`, or a mapping that overrides a preset): symbol standard,
+  straight or curved voltage arrows, decimal comma, axis labels `t / ms`
+  (ISO 80000) or `t in ms` (DIN 461), plot axes framed or through the
+  origin, palette, accent and helper colours (`docs/documents.md`). Presets
+  are generic: `default`, and `din` for German textbook conventions. A
+  course's own palette lives in its documents, not in napkin. *Rejected:*
+  per-course presets in napkin (the repo is public and courses are many);
+  themes per block, except a plot's `axes`, because the reference workbook
+  frames signal plots inside chapters that otherwise draw axes through the
+  origin. *Deferred:* fonts. The reference workbook uses the default
+  figure fonts.
+- **The acceptance test grew `plot` instead of falling back to TikZ.** A
+  lecture chapter's figures (trigonometry, from a real workbook) needed ticks
+  at meaningful values with typeset labels (`pi/2` → π/2, typeset from the
+  expression, so nothing is written twice), labels at the curve, dashed or
+  thin curves, a curve's colour and domain, helper lines and dimension
+  arrows that follow the sliders, and gaps at poles. These say what the
+  figure means, so they belong in the spec. The workbook's drawing rules
+  ask for exactly these ("ticks only at meaningful values", "labels at the
+  curve, legends only when labels would clutter").
+- **`tikz` is the escape hatch** (principle 6): raw TikZ, ids from
+  `\begin{scope}[napkin id=P]`. The unit circle needs it until a geometry or
+  phasor component exists (Phase 4). Because this is TeX from an agent, all
+  TeX runs use kpathsea's paranoid mode (`openin_any=p`, `openout_any=p`):
+  it reads and writes only inside its work directory, and shell escape
+  stays off.
+- **`napkin_show(path=…)` opens a document from disk**, so a 300-line chapter
+  costs no output tokens. Only the local stdio server reads files; a remote
+  server answers that it cannot.
+- **Acceptance:** `examples/trigonometrie.md` rebuilds all eight figure types
+  of the chapter (unit circle, value table, sin/cos, tan with asymptotes,
+  identities, the oscillation with amplitude, period and delay, AM with its
+  envelope). It renders live, as self-contained HTML, and as a PDF that
+  matches the workbook's figures. The prose is a condensed rewrite, not a
+  copy, because napkin is going public.
+- **In the browser, explicit tick labels are HTML texts that follow the
+  sticky axis.** JSXGraph draws tick labels as SVG text, which cannot hold
+  KaTeX.

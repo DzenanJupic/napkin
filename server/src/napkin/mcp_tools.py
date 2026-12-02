@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
-from .components import KINDS, doc, summary
+from .components import KINDS, doc, document_doc, document_summary, summary
 from .export import FORMATS, Exporter
 from .session import Session
 
@@ -22,20 +23,34 @@ You only ever get text back.
 Kinds: """
 
 
-def build_mcp(session: Callable[[], Session], exporter: Exporter) -> MCPServer:
+def build_mcp(session: Callable[[], Session], exporter: Exporter,
+              local_files: bool = False) -> MCPServer:
+    """`local_files`: the server runs on the user's machine (stdio), so
+    `napkin_show` may open documents by path."""
     kinds = "; ".join(f"{k}: {summary(k)}" for k in KINDS)
     mcp = MCPServer("napkin", instructions=INSTRUCTIONS + kinds)
 
     @mcp.tool(structured_output=False)
-    async def napkin_show(spec: str, clear: bool = False) -> str:
+    async def napkin_show(spec: str | None = None, path: str | None = None,
+                          clear: bool = False) -> str:
         """Show blocks in the user's napkin viewer.
 
         `spec` is YAML: one block (`kind: pinout` + its fields, optional `id`)
         or a list of blocks; or Markdown with blocks as fenced code blocks
         whose info string is the kind. A block with an existing id replaces
         it. Markdown with prose is a document and replaces the whole board;
-        so does `clear: true`. Returns the ids shown and any errors.
+        so does `clear: true`. Instead of `spec`, `path` opens a Markdown
+        document from disk (absolute path). Returns the ids shown and errors.
         """
+        if (spec is None) == (path is None):
+            return "error: give either `spec` or `path`"
+        if path is not None:
+            if not local_files:
+                return "error: this napkin server cannot read files; send the document as `spec`"
+            try:
+                spec = Path(path).expanduser().read_text()
+            except OSError as e:
+                return f"error: cannot read {path}: {e.strerror}"
         return await session().show(spec, clear)
 
     @mcp.tool(structured_output=False)
@@ -54,11 +69,14 @@ def build_mcp(session: Callable[[], Session], exporter: Exporter) -> MCPServer:
     @mcp.tool(structured_output=False)
     def napkin_catalog(kind: str | None = None) -> str:
         """Without `kind`: one line per block kind. With `kind`: its fields
-        and an example."""
+        and an example. `document`: the document format and themes."""
         if kind is None:
-            return "\n".join(f"{k}: {summary(k)}" for k in KINDS)
+            return "\n".join([*(f"{k}: {summary(k)}" for k in KINDS),
+                              f"document: {document_summary()}"])
+        if kind == "document":
+            return document_doc()
         if kind not in KINDS:
-            return f"error: unknown kind `{kind}` (kinds: {', '.join(KINDS)})"
+            return f"error: unknown kind `{kind}` (kinds: {', '.join(KINDS)}, or document)"
         text = doc(kind)
         if kind == "pinout":
             text += "\nParts: " + ", ".join(session().env.parts.names()) + "\n"

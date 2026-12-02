@@ -135,7 +135,7 @@ async def serve(host: str, port: int, stdio: bool, token: str | None = None) -> 
         tg.start_soon(_warm_up, runtime.session.env)
         if stdio:
             tg.start_soon(server.serve, [sock])
-            mcp = build_mcp(lambda: runtime.session, runtime.exporter)
+            mcp = build_mcp(lambda: runtime.session, runtime.exporter, local_files=True)
             await mcp.run_stdio_async()
             server.should_exit = True
         else:

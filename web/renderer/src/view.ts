@@ -18,8 +18,13 @@ import type { Board, BlockContext, BlockItem, BlockRenderer, Item, ProseItem, Th
 
 const DEFAULT_THEME: Theme = {
   symbols: 'iec',
+  voltages: 'curved',
+  decimal: 'point',
+  units: 'slash',
+  axes: 'box',
   palette: ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00', '#56B4E9', '#000000'],
   accent: '#D55E00',
+  helper: '#6B7280',
 };
 
 interface Entry {

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tikz",
+  "description": "Raw TikZ, the escape hatch for figures no component covers yet.",
+  "type": "object",
+  "properties": {
+    "kind": {"const": "tikz"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "title": {"type": "string"},
+    "tikz": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The picture's body (or a whole tikzpicture). Ids: \\begin{scope}[napkin id=P]."
+    },
+    "labels": {
+      "type": "object",
+      "description": "What each id stands for, shown when the user clicks it.",
+      "propertyNames": {"pattern": "^[A-Za-z0-9_.:-]+$"},
+      "additionalProperties": {"type": "string"}
+    }
+  },
+  "required": ["tikz"],
+  "additionalProperties": false
+}

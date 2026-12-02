@@ -155,6 +155,11 @@ napkin-view .nk-board .JXGtext {
   background-color: transparent;
 }
 
+napkin-view .nk-board .nk-tick {
+  font-size: 13px;
+  padding: 3px 5px; /* the anchor is the box edge: keep labels off the tick */
+}
+
 napkin-view .nk-ylabel {
   grid-column: 1 / 3;
   grid-row: 1;

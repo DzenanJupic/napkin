@@ -116,14 +116,27 @@ def _scaled(value: float, digits: int) -> tuple[str, str]:
     return text, prefix
 
 
-def format_si(value: float, unit: str | None = None, digits: int = 3, ascii: bool = False) -> str:
-    """`0.0015, "s"` -> `1.5ms`. `ascii` writes `u` for micro (for specs)."""
+def format_si(value: float, unit: str | None = None, digits: int = 3, ascii: bool = False,
+              decimal: str = "point") -> str:
+    """`0.0015, "s"` -> `1.5ms`. `ascii` writes `u` for micro (for specs);
+    `decimal="comma"` writes `1,5ms`."""
     if not math.isfinite(value):
         return str(value)
     text, prefix = _scaled(value, digits)
     if ascii and prefix == "µ":
         prefix = "u"
+    if decimal == "comma":
+        text = text.replace(".", ",")
     return f"{text}{prefix}{unit or ''}"
+
+
+def format_number_tex(value: float, digits: int = 4, decimal: str = "point") -> str:
+    """A plain number for TeX, `{,}` as decimal comma."""
+    text = f"{value:.{digits}g}"
+    if "e" in text:
+        mantissa, exp = text.split("e")
+        text = f"{mantissa}\\cdot 10^{{{int(exp)}}}"
+    return text.replace(".", "{,}") if decimal == "comma" else text
 
 
 def unit_tex(prefix: str, unit: str | None) -> str:
@@ -133,10 +146,13 @@ def unit_tex(prefix: str, unit: str | None) -> str:
     return p + u
 
 
-def format_si_tex(value: float, unit: str | None = None, digits: int = 3) -> str:
+def format_si_tex(value: float, unit: str | None = None, digits: int = 3,
+                  decimal: str = "point") -> str:
     """`1e-7, "F"` -> `100\\,\\mathrm{n}\\mathrm{F}` (TeX math)."""
     if not math.isfinite(value):
         return str(value)
     text, prefix = _scaled(value, digits)
+    if decimal == "comma":
+        text = text.replace(".", "{,}")
     units = unit_tex(prefix, unit)
     return f"{text}\\,{units}" if units else text

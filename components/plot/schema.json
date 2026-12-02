@@ -6,34 +6,118 @@
   "$defs": {
     "value": {
       "description": "A number, an SI literal like 4.7k or 5ms, or an expression over params.",
-      "type": ["number", "string"]
+      "type": [
+        "number",
+        "string"
+      ]
     },
-    "label": {"type": "string", "description": "TeX math, e.g. u_C or \\omega"},
-    "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}
+    "label": {
+      "type": "string",
+      "description": "TeX math, e.g. u_C or \\omega"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "ticks": {
+      "errorMessage": "expected a list of positions like [pi/2, pi] or 3ms, or [position, label] pairs",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/value"
+          },
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/value"
+              },
+              {
+                "$ref": "#/$defs/label"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        ]
+      }
+    },
+    "point": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/value"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "style": {
+      "enum": [
+        "solid",
+        "dashed",
+        "dotted",
+        "thin",
+        "bold"
+      ]
+    }
   },
   "properties": {
-    "kind": {"const": "plot"},
-    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
-    "title": {"type": "string"},
+    "kind": {
+      "const": "plot"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
     "x": {
       "errorMessage": "expected [var, min, max] like [t, 0, 5ms], or {var, min, max, label, unit}",
       "oneOf": [
         {
           "type": "array",
-          "prefixItems": [{"$ref": "#/$defs/name"}, {"$ref": "#/$defs/value"}, {"$ref": "#/$defs/value"}],
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "$ref": "#/$defs/value"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
           "minItems": 3,
           "maxItems": 3
         },
         {
           "type": "object",
           "properties": {
-            "var": {"$ref": "#/$defs/name"},
-            "min": {"$ref": "#/$defs/value"},
-            "max": {"$ref": "#/$defs/value"},
-            "label": {"$ref": "#/$defs/label"},
-            "unit": {"type": "string"}
+            "var": {
+              "$ref": "#/$defs/name"
+            },
+            "min": {
+              "$ref": "#/$defs/value"
+            },
+            "max": {
+              "$ref": "#/$defs/value"
+            },
+            "label": {
+              "$ref": "#/$defs/label"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "ticks": {
+              "$ref": "#/$defs/ticks"
+            }
           },
-          "required": ["var", "min", "max"],
+          "required": [
+            "var",
+            "min",
+            "max"
+          ],
           "additionalProperties": false
         }
       ]
@@ -41,36 +125,70 @@
     "y": {
       "type": "object",
       "properties": {
-        "min": {"$ref": "#/$defs/value"},
-        "max": {"$ref": "#/$defs/value"},
-        "label": {"$ref": "#/$defs/label"},
-        "unit": {"type": "string"}
+        "min": {
+          "$ref": "#/$defs/value"
+        },
+        "max": {
+          "$ref": "#/$defs/value"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "ticks": {
+          "$ref": "#/$defs/ticks"
+        }
       },
       "additionalProperties": false
     },
     "params": {
       "type": "object",
-      "propertyNames": {"$ref": "#/$defs/name"},
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
       "additionalProperties": {
         "errorMessage": "expected a constant (5V) or a slider [value, min, max] / {value, min, max, step}",
         "oneOf": [
-          {"type": ["number", "string"]},
+          {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
           {
             "type": "array",
-            "items": {"$ref": "#/$defs/value"},
+            "items": {
+              "$ref": "#/$defs/value"
+            },
             "minItems": 3,
             "maxItems": 3
           },
           {
             "type": "object",
             "properties": {
-              "value": {"$ref": "#/$defs/value"},
-              "min": {"$ref": "#/$defs/value"},
-              "max": {"$ref": "#/$defs/value"},
-              "step": {"$ref": "#/$defs/value"},
-              "label": {"$ref": "#/$defs/label"}
+              "value": {
+                "$ref": "#/$defs/value"
+              },
+              "min": {
+                "$ref": "#/$defs/value"
+              },
+              "max": {
+                "$ref": "#/$defs/value"
+              },
+              "step": {
+                "$ref": "#/$defs/value"
+              },
+              "label": {
+                "$ref": "#/$defs/label"
+              }
             },
-            "required": ["value", "min", "max"],
+            "required": [
+              "value",
+              "min",
+              "max"
+            ],
             "additionalProperties": false
           }
         ]
@@ -79,18 +197,54 @@
     "f": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": {"$ref": "#/$defs/name"},
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
       "additionalProperties": {
-        "errorMessage": "expected an expression string or {expr, label}",
+        "errorMessage": "expected an expression string or {expr, label, style, color, at, domain}",
         "oneOf": [
-          {"type": "string"},
+          {
+            "type": "string"
+          },
           {
             "type": "object",
             "properties": {
-              "expr": {"type": "string"},
-              "label": {"$ref": "#/$defs/label"}
+              "expr": {
+                "type": "string"
+              },
+              "label": {
+                "$ref": "#/$defs/label"
+              },
+              "style": {
+                "$ref": "#/$defs/style"
+              },
+              "at": {
+                "$ref": "#/$defs/value",
+                "description": "x where the label sits on the curve, instead of a legend entry"
+              },
+              "domain": {
+                "$ref": "#/$defs/point",
+                "description": "[from, to]: draw only there"
+              },
+              "color": {
+                "description": "A palette index (0 = first colour), accent or helper. Default: the curve's position.",
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "enum": [
+                      "accent",
+                      "helper"
+                    ]
+                  }
+                ]
+              }
             },
-            "required": ["expr"],
+            "required": [
+              "expr"
+            ],
             "additionalProperties": false
           }
         ]
@@ -98,25 +252,111 @@
     },
     "points": {
       "type": "object",
-      "propertyNames": {"$ref": "#/$defs/name"},
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
       "additionalProperties": {
         "errorMessage": "expected [x, y] or {x, y, label}",
         "oneOf": [
-          {"type": "array", "items": {"$ref": "#/$defs/value"}, "minItems": 2, "maxItems": 2},
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/value"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
           {
             "type": "object",
             "properties": {
-              "x": {"$ref": "#/$defs/value"},
-              "y": {"$ref": "#/$defs/value"},
-              "label": {"$ref": "#/$defs/label"}
+              "x": {
+                "$ref": "#/$defs/value"
+              },
+              "y": {
+                "$ref": "#/$defs/value"
+              },
+              "label": {
+                "$ref": "#/$defs/label"
+              }
             },
-            "required": ["x", "y"],
+            "required": [
+              "x",
+              "y"
+            ],
             "additionalProperties": false
           }
         ]
       }
+    },
+    "lines": {
+      "type": "object",
+      "description": "Helper lines and dimension arrows.",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected {x: value}, {y: value} or {from: [x, y], to: [x, y]}, each with optional label and style (helper, dim, solid)",
+        "type": "object",
+        "properties": {
+          "x": {
+            "$ref": "#/$defs/value"
+          },
+          "y": {
+            "$ref": "#/$defs/value"
+          },
+          "from": {
+            "$ref": "#/$defs/point"
+          },
+          "to": {
+            "$ref": "#/$defs/point"
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "style": {
+            "enum": [
+              "helper",
+              "dim",
+              "solid"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "x"
+            ]
+          },
+          {
+            "required": [
+              "y"
+            ]
+          },
+          {
+            "required": [
+              "from",
+              "to"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "legend": {
+      "type": "boolean",
+      "description": "Default: a legend when there are several curves and none has `at`."
+    },
+    "axes": {
+      "enum": [
+        "box",
+        "middle"
+      ],
+      "description": "Overrides the document theme: framed with a grid, or axes through the origin."
     }
   },
-  "required": ["x", "f"],
+  "required": [
+    "x",
+    "f"
+  ],
   "additionalProperties": false
 }

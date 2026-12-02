@@ -60,3 +60,21 @@ def test_parse_quantity(text, value, unit):
 )
 def test_format_si(value, unit, text):
     assert format_si(value, unit) == text
+
+
+@pytest.mark.parametrize("src,tex", [
+    ("pi/2", r"\frac{\pi}{2}"), ("3*pi/2", r"\frac{3 \pi}{2}"), ("-pi/2", r"-\frac{\pi}{2}"),
+    ("-sqrt(2)", r"-\sqrt{2}"), ("2*pi*f*t", r"2 \pi f t"), ("omega0", r"\omega_{0}"),
+    ("2*3", r"2 \cdot 3"), ("exp(-t/tau)", r"\mathrm{e}^{-\frac{t}{\tau}}"),
+    ("(a + b)*c", r"\left(a + b\right) c"), ("x^2", r"{x}^{2}"),
+])
+def test_to_tex(src, tex):
+    assert expr.to_tex(expr.parse(src)) == tex
+
+
+def test_to_tex_decimal_comma():
+    assert expr.to_tex(expr.parse("1.5*pi"), "comma") == r"1{,}5 \pi"
+
+
+def test_literals():
+    assert expr.parse("-3ms").is_literal and not expr.parse("sqrt(2)").is_literal

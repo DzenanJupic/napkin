@@ -2,8 +2,13 @@
 
 export interface Theme {
   symbols: 'iec' | 'ieee';
+  voltages: 'curved' | 'straight';
+  decimal: 'point' | 'comma';
+  units: 'slash' | 'in';
+  axes: 'box' | 'middle';
   palette: string[];
   accent: string;
+  helper: string;
 }
 
 export interface Info {
@@ -49,13 +54,37 @@ export interface PlotParam {
   expr?: string;
 }
 
+/** [position in display units, TeX label] */
+export type PlotTick = [number, string];
+
+export interface PlotCurve {
+  id: string;
+  expr: string;
+  label: string;
+  color: string;
+  style: 'solid' | 'dashed' | 'dotted' | 'thin' | 'bold';
+  at?: string; // x of an inline label
+  domain?: [string, string];
+}
+
+export interface PlotLine {
+  id: string;
+  kind: 'x' | 'y' | 'segment';
+  coords: string[]; // [x] | [y] | [x1, y1, x2, y2]
+  style: 'helper' | 'dim' | 'solid';
+  label: string | null;
+}
+
 export interface PlotData {
   title?: string | null;
-  x: { var: string; min: number; max: number; scale: number; unit: string | null; label: string };
-  y: { min: number; max: number; scale: number; unit: string | null; label: string; auto: boolean };
+  x: { var: string; min: number; max: number; scale: number; unit: string | null; label: string; ticks: PlotTick[] | null };
+  y: { min: number; max: number; scale: number; unit: string | null; label: string; auto: boolean; ticks: PlotTick[] | null };
   params: PlotParam[];
-  f: { id: string; expr: string; label: string; color: string }[];
+  f: PlotCurve[];
   points: { id: string; x: string; y: string; label: string }[];
+  lines: PlotLine[];
+  legend: boolean;
+  axes?: 'box' | 'middle';
 }
 
 /** What a block renderer may tell the view. Element ids are local to the block. */
