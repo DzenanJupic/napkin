@@ -62,6 +62,11 @@ def to_spec_error(error: ValidationError) -> SpecError:
     if validator == "required":
         missing = [k for k in error.validator_value if k not in instance]
         return SpecError(f"missing field `{missing[0]}`", path)
+    if validator in ("anyOf", "oneOf") and error.context and all(
+            e.validator == "required" for e in error.context):
+        # Alternatives like `f` or `panels`: name them all.
+        missing = [k for e in error.context for k in e.validator_value if k not in instance]
+        return SpecError("missing field " + " or ".join(f"`{k}`" for k in missing), path)
     if validator == "type":
         want = error.validator_value
         want = " or ".join(want) if isinstance(want, list) else want

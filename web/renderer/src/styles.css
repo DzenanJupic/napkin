@@ -134,6 +134,15 @@ napkin-view .nk-plot-frame {
   margin: 0 auto;
 }
 
+/* Stacked panels share the x axis: flatter, close together. */
+napkin-view .nk-plot-stacked .nk-board {
+  aspect-ratio: 16 / 6.5;
+}
+
+napkin-view .nk-plot-stacked + .nk-plot-stacked {
+  margin-top: 4px;
+}
+
 /* The JSXGraph rules we need (its CSS file is not in the package exports). */
 napkin-view .nk-board {
   grid-column: 2;

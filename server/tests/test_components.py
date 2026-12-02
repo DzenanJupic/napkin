@@ -33,6 +33,9 @@ def normalize_svg(svg):
 EXPECTED_IDS = {
     "math/rc-time-constant": {"tau", "R", "C"},
     "plot/rc-charging": {"uC", "uR", "tau"},
+    "plot/sampling": {"x", "xk"},
+    "plot/cosine-spectrum": {"pos", "neg"},
+    "plot/rc-lowpass-gain": {"H", "fc"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
     "tikz/unit-circle": {"P", "cos", "sin"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in
@@ -73,7 +76,7 @@ async def test_plot_canonical_form_and_layout(env):
     assert spec["params"]["tau"] == {"value": "1ms", "min": "0.1ms", "max": "2ms"}
     data = (await plot.render(spec, Theme())).data
     assert data["x"]["scale"] == 1e-3 and data["x"]["label"] == r"t \;/\; \mathrm{m}\mathrm{s}"
-    assert data["y"]["label"] == r"\mathrm{V}"
+    assert data["panels"][0]["y"]["label"] == r"\mathrm{V}"
     assert data["params"][1] == {"name": "tau", "value": 1e-3, "min": 1e-4, "max": 2e-3,
                                  "step": None, "unit": "s", "label": "\\tau"}
 
@@ -139,3 +142,36 @@ async def test_pinout_strapping_info(env):
     assert {r["label"] for r in info["GPIO9"].refs} >= {"ds", "sch"}
     assert "not 5 V tolerant" in " ".join(info["GPIO3"].lines)
     assert not any("5 V tolerant" in line for line in info["5V"].lines)
+
+
+async def test_plot_panels_stems_impulses_and_log_axes(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({"x": ["n", -2, 5], "params": {"a": [0.5, 0.1, 0.9]}, "panels": [
+        {"f": {"x": {"expr": "a^n*step(n)", "stem": True}}},
+        {"y": {"min": 0, "max": 1}, "impulses": {"d": [1, "a"]}}]})
+    data = (await plot.render(spec, Theme())).data
+    assert [len(p["f"]) for p in data["panels"]] == [1, 0]
+    assert data["panels"][1]["impulses"][0]["label"] == "(a)"
+    assert plot.probe(spec, "x", 1.2) == "n=1: x=500m"  # the nearest sample
+    log = plot.normalize({"x": {"var": "f", "min": "10Hz", "max": "1MHz", "log": True},
+                          "f": {"g": "1/f"}})
+    data = (await plot.render(log, Theme())).data
+    assert data["x"]["ticks"][0] == (10.0, "10^{1}") and data["x"]["scale"] == 1
+
+
+@pytest.mark.parametrize("spec,message", [
+    ({"x": ["n", 0, 9], "params": {"T": [1, 0.5, 2]}, "f": {"x": {"expr": "n", "stem": "T"}}},
+     "f.x.stem: the spacing may not depend on a slider"),
+    ({"x": ["n", 0, 9999], "f": {"x": {"expr": "n", "stem": True}}}, "10000 samples in view"),
+    ({"x": {"var": "f", "min": 0, "max": 10, "log": True}, "f": {"g": "f"}},
+     "x.min: a log axis needs min above 0"),
+    ({"x": ["t", 0, 1], "y": {"log": True}, "impulses": {"d": [0.5, 1]}},
+     "impulses need a linear y axis"),
+    ({"x": ["t", 0, 1], "f": {"a": "t"}, "panels": [{"f": {"b": "t"}}]},
+     "f: `f` goes into each panel"),
+    ({"x": ["t", 0, 1], "panels": [{"f": {"a": "t"}}, {"f": {"a": "t"}}]},
+     "`a` names two things"),
+])
+async def test_plot_new_feature_errors(env, spec, message):
+    with pytest.raises(SpecError, match=re.escape(message)):
+        COMPONENTS["plot"](env).normalize(spec)

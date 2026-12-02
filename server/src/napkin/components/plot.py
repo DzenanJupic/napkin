@@ -1,5 +1,9 @@
 """plot: functions of one variable with slider params.
 
+A plot is one or more panels stacked over a shared x axis and shared params.
+A panel holds curves (continuous, or stems for sequences), points, helper
+lines and Dirac impulses. Either axis may be logarithmic.
+
 The server computes the layout (ranges, SI axis scaling, ticks, labels) once;
 the browser draws with JSXGraph and re-evaluates expressions as sliders move.
 The static figure is pgfplots with coordinates sampled here, so curves are
@@ -9,7 +13,7 @@ computed from the formula, never by pgfplots' own math.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -21,6 +25,8 @@ from ..units import choose_prefix, format_number_tex, format_si, unit_tex
 from .base import Component, Info, Rendered
 
 SAMPLES = 800  # enough for ~40 periods of a carrier in view
+MAX_STEMS = 400
+PANEL_KEYS = ("y", "f", "points", "lines", "impulses")
 
 STYLES_TEX = {
     "solid": "line width=1pt", "dashed": "dashed, line width=1pt",
@@ -86,6 +92,7 @@ class Curve:
     color: int | str | None = None  # palette index, accent or helper; None: by position
     at: expr.Expr | None = None  # x of an inline label
     domain: tuple[expr.Expr, expr.Expr] | None = None
+    stem: expr.Expr | None = None  # spacing of a sequence's samples; None: continuous
 
 
 @dataclass
@@ -108,9 +115,38 @@ class Line:
 
 
 @dataclass
+class Impulse:
+    """A Dirac impulse: an arrow at `x` whose height is its weight."""
+
+    id: str
+    x: expr.Expr
+    weight: expr.Expr
+    label: str | None
+
+
+@dataclass
 class Tick:
     at: expr.Expr
     label: str | None  # TeX; None: derived from the position
+
+
+@dataclass
+class YAxis:
+    min: float | None
+    max: float | None
+    unit: str | None
+    label: str
+    ticks: list[Tick] | None
+    log: bool
+
+
+@dataclass
+class Panel:
+    y: YAxis
+    curves: list[Curve]
+    points: list[Point] = field(default_factory=list)
+    lines: list[Line] = field(default_factory=list)
+    impulses: list[Impulse] = field(default_factory=list)
 
 
 @dataclass
@@ -123,19 +159,17 @@ class Model:
     xunit: str | None
     xlabel: str
     xticks: list[Tick] | None
+    xlog: bool
     params: list[Param]
     env: dict[str, float]
-    curves: list[Curve]
-    points: list[Point]
-    lines: list[Line]
-    ymin: float | None
-    ymax: float | None
-    yunit: str | None
-    ylabel: str
-    yticks: list[Tick] | None
+    panels: list[Panel]
     legend: bool | None
     axes: str | None  # overrides the theme
     title: str | None
+
+    @property
+    def curves(self) -> list[Curve]:
+        return [c for p in self.panels for c in p.curves]
 
     def sample(self, x: np.ndarray, curve: Curve) -> np.ndarray:
         y = curve.expr.evaluate({**self.env, self.var: x})
@@ -144,6 +178,15 @@ class Model:
             lo, hi = (e.value(self.env) for e in curve.domain)
             y[(x < lo) | (x > hi)] = np.nan
         return y
+
+    def stem_positions(self, curve: Curve) -> np.ndarray:
+        """Where a sequence has samples: multiples of its spacing in view."""
+        assert curve.stem is not None
+        step = curve.stem.value(self.env)
+        lo, hi = ((e.value(self.env) for e in curve.domain) if curve.domain
+                  else (self.xmin, self.xmax))
+        first, last = math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9)
+        return np.arange(first, last + 1) * step
 
     def value(self, e: expr.Expr) -> float:
         return e.value(self.env)
@@ -192,21 +235,22 @@ def _params(spec: dict[str, Any]) -> tuple[list[Param], dict[str, float]]:
     return params, env
 
 
-def _curve(fid: str, f: Any, names: set[str], var: str) -> Curve:
-    path = f"f.{fid}"
+def _curve(fid: str, f: Any, path: str, names: set[str], var: str) -> Curve:
     if isinstance(f, str):
         return Curve(fid, _parse(f, path, names | {var}), fid)
     domain = f.get("domain")
+    stem = f.get("stem")
     return Curve(
         fid, _parse(f["expr"], path, names | {var}), f.get("label", fid), f.get("style", "solid"),
         f.get("color"), _parse(f["at"], f"{path}.at", names) if "at" in f else None,
         (_parse(domain[0], f"{path}.domain", names), _parse(domain[1], f"{path}.domain", names))
         if domain else None,
+        _parse(1 if stem is True else stem, f"{path}.stem", names) if stem not in (None, False)
+        else None,
     )
 
 
-def _line(lid: str, ln: dict[str, Any], names: set[str]) -> Line:
-    path = f"lines.{lid}"
+def _line(lid: str, ln: dict[str, Any], path: str, names: set[str]) -> Line:
     if "from" in ln:
         coords = tuple(_parse(v, path, names) for v in (*ln["from"], *ln["to"]))
         kind = "segment"
@@ -214,6 +258,60 @@ def _line(lid: str, ln: dict[str, Any], names: set[str]) -> Line:
         kind = "x" if "x" in ln else "y"
         coords = (_parse(ln[kind], path, names),)
     return Line(lid, kind, coords, ln.get("style", "helper"), ln.get("label"))
+
+
+def _impulse(iid: str, raw: Any, path: str, names: set[str]) -> Impulse:
+    at, weight = raw if isinstance(raw, list) else (raw["at"], raw["weight"])
+    label = raw.get("label") if isinstance(raw, dict) else None
+    return Impulse(iid, _parse(at, path, names), _parse(weight, path, names), label)
+
+
+def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, float],
+           var: str) -> Panel:
+    """One panel; `prefix` is where its fields sit in the spec (`` or `panels[1].`)."""
+    points = []
+    for pid, pt in raw.get("points", {}).items():
+        px, py = pt if isinstance(pt, list) else (pt["x"], pt["y"])
+        label = pt.get("label", default_label(pid)) if isinstance(pt, dict) else default_label(pid)
+        path = f"{prefix}points.{pid}"
+        points.append(Point(pid, _parse(px, path, names), _parse(py, path, names), label))
+    ys = raw.get("y", {})
+    ymin = _parse(ys["min"], f"{prefix}y.min", names).value(env) if "min" in ys else None
+    ymax = _parse(ys["max"], f"{prefix}y.max", names).value(env) if "max" in ys else None
+    if ymin is not None and ymax is not None and not ymin < ymax:
+        raise SpecError(f"min must be below max (got {ymin:g} … {ymax:g})", f"{prefix}y")
+    log = bool(ys.get("log"))
+    if log and any(v is not None and v <= 0 for v in (ymin, ymax)):
+        raise SpecError("a log axis needs min and max above 0", f"{prefix}y")
+    impulses = [_impulse(iid, imp, f"{prefix}impulses.{iid}", names)
+                for iid, imp in raw.get("impulses", {}).items()]
+    if log and impulses:
+        raise SpecError("impulses need a linear y axis (they start at 0)", f"{prefix}impulses")
+    curves = [_curve(fid, f, f"{prefix}f.{fid}", names, var)
+              for fid, f in raw.get("f", {}).items()]
+    return Panel(
+        YAxis(ymin, ymax, ys.get("unit"), ys.get("label", ""),
+              _ticks(ys.get("ticks"), f"{prefix}y.ticks", names), log),
+        curves, points,
+        [_line(lid, ln, f"{prefix}lines.{lid}", names) for lid, ln in raw.get("lines", {}).items()],
+        impulses)
+
+
+def _check_stems(model: Model, sliders: set[str]) -> None:
+    for i, panel in enumerate(model.panels):
+        for c in panel.curves:
+            if c.stem is None:
+                continue
+            path = f"{'' if len(model.panels) == 1 else f'panels[{i}].'}f.{c.id}.stem"
+            if c.stem.names & sliders:
+                raise SpecError("the spacing may not depend on a slider", path)
+            step = c.stem.value(model.env)
+            if not step > 0:
+                raise SpecError(f"spacing must be above 0 (got {step:g})", path)
+            n = len(model.stem_positions(c))
+            if n > MAX_STEMS:
+                raise SpecError(f"{n} samples in view (at most {MAX_STEMS}); widen the "
+                                f"spacing or narrow x", path)
 
 
 def build_model(spec: dict[str, Any]) -> Model:
@@ -227,46 +325,62 @@ def build_model(spec: dict[str, Any]) -> Model:
     xmin, xmax = lo_e.value(env), hi_e.value(env)
     if not xmin < xmax:
         raise SpecError(f"min must be below max (got {xmin:g} … {xmax:g})", "x")
-
-    points = []
-    for pid, pt in spec.get("points", {}).items():
-        px, py = pt if isinstance(pt, list) else (pt["x"], pt["y"])
-        label = pt.get("label", default_label(pid)) if isinstance(pt, dict) else default_label(pid)
-        points.append(Point(pid, _parse(px, f"points.{pid}", names),
-                            _parse(py, f"points.{pid}", names), label))
-
-    ys = spec.get("y", {})
-    ymin = _parse(ys["min"], "y.min", names).value(env) if "min" in ys else None
-    ymax = _parse(ys["max"], "y.max", names).value(env) if "max" in ys else None
-    if ymin is not None and ymax is not None and not ymin < ymax:
-        raise SpecError(f"min must be below max (got {ymin:g} … {ymax:g})", "y")
-
-    return Model(
+    xlog = bool(xs.get("log"))
+    if xlog and xmin <= 0:
+        raise SpecError(f"a log axis needs min above 0 (got {xmin:g})", "x.min")
+    if "panels" in spec:
+        panels = [_panel(p, f"panels[{i}].", names, env, var)
+                  for i, p in enumerate(spec["panels"])]
+    else:
+        panels = [_panel(spec, "", names, env, var)]
+    seen: set[str] = set()
+    for p in panels:
+        for el in (*p.curves, *p.points, *p.lines, *p.impulses):
+            if el.id in seen:
+                raise SpecError(f"`{el.id}` names two things; ids must be unique in a plot",
+                                "panels" if "panels" in spec else None)
+            seen.add(el.id)
+    model = Model(
         var=var, xmin=xmin, xmax=xmax, xunit=xs.get("unit") or lo_e.unit or hi_e.unit,
         xlabel=xs.get("label") or default_label(var),
-        xticks=_ticks(xs.get("ticks"), "x.ticks", names), params=params, env=env,
-        curves=[_curve(fid, f, names, var) for fid, f in spec["f"].items()], points=points,
-        lines=[_line(lid, ln, names) for lid, ln in spec.get("lines", {}).items()],
-        ymin=ymin, ymax=ymax, yunit=ys.get("unit"), ylabel=ys.get("label", ""),
-        yticks=_ticks(ys.get("ticks"), "y.ticks", names), legend=spec.get("legend"),
-        axes=spec.get("axes"), title=spec.get("title"),
+        xticks=_ticks(xs.get("ticks"), "x.ticks", names), xlog=xlog, params=params, env=env,
+        panels=panels, legend=spec.get("legend"), axes=spec.get("axes"), title=spec.get("title"),
     )
+    _check_stems(model, {p.name for p in params if p.slider})
+    return model
+
+
+# -- layout ----------------------------------------------------------------------
+
+
+def decade_ticks(lo: float, hi: float) -> list[tuple[float, str]]:
+    """Ticks at powers of ten in [lo, hi], at most about eight of them."""
+    first, last = math.ceil(math.log10(lo) - 1e-9), math.floor(math.log10(hi) + 1e-9)
+    step = max(1, math.ceil((last - first + 1) / 8))
+    return [(10.0 ** k, f"10^{{{k}}}") for k in range(first, last + 1, step)]
+
+
+@dataclass
+class PanelLayout:
+    panel: Panel
+    ys: list[np.ndarray]  # per curve: samples at Layout.x, or at its stem positions
+    ymin: float
+    ymax: float
+    yscale: float
+    ylabel: str
 
 
 @dataclass
 class Layout:
-    """What both renderers draw: ranges in SI units, display scales and labels."""
+    """What both renderers draw: ranges in SI units, display scales and labels.
+    A log axis has scale 1; the renderers draw it logarithmically."""
 
     model: Model
     theme: Theme
     x: np.ndarray
-    ys: list[np.ndarray]
-    ymin: float
-    ymax: float
     xscale: float
-    yscale: float
     xlabel: str
-    ylabel: str
+    panels: list[PanelLayout]
 
     @property
     def legend(self) -> bool:
@@ -275,12 +389,18 @@ class Layout:
             return m.legend
         return len(m.curves) > 1 and not any(c.at for c in m.curves)
 
-    def ticks(self, axis: str) -> list[tuple[float, str]] | None:
-        """(position in display units, TeX label) for explicit ticks."""
-        ticks, scale = ((self.model.xticks, self.xscale) if axis == "x"
-                        else (self.model.yticks, self.yscale))
+    def ticks(self, axis: str, panel: int = 0) -> list[tuple[float, str]] | None:
+        """(position in display units, TeX label) for explicit ticks; decades on
+        a log axis without explicit ticks."""
+        if axis == "x":
+            ticks, scale, log = self.model.xticks, self.xscale, self.model.xlog
+            lo, hi = self.model.xmin, self.model.xmax
+        else:
+            pl = self.panels[panel]
+            ticks, scale, log = pl.panel.y.ticks, pl.yscale, pl.panel.y.log
+            lo, hi = pl.ymin, pl.ymax
         if ticks is None:
-            return None
+            return decade_ticks(lo, hi) if log else None
         out = []
         for t in ticks:
             at = self.model.value(t.at) / scale
@@ -294,10 +414,10 @@ class Layout:
         return out
 
 
-def _auto_range(ys: list[np.ndarray]) -> tuple[float, float]:
-    """A y range for the curves. Poles (tan, 1/x) must not flatten the rest:
+def _auto_range(values: list[np.ndarray]) -> tuple[float, float]:
+    """A y range for the values. Poles (tan, 1/x) must not flatten the rest:
     a range spanning many orders beyond the bulk of the values uses percentiles."""
-    finite = np.concatenate([y[np.isfinite(y)] for y in ys]) if ys else np.array([])
+    finite = np.concatenate([v[np.isfinite(v)] for v in values]) if values else np.array([])
     if not finite.size:
         return -1.0, 1.0
     lo, hi = float(finite.min()), float(finite.max())
@@ -310,20 +430,45 @@ def _auto_range(ys: list[np.ndarray]) -> tuple[float, float]:
     return lo, hi
 
 
-def build_layout(model: Model, theme: Theme) -> Layout:
-    x = np.linspace(model.xmin, model.xmax, SAMPLES)
-    ys = [model.sample(x, c) for c in model.curves]
-    lo, hi = _auto_range(ys)
-    pad = 0.05 * (hi - lo)
-    ymin = model.ymin if model.ymin is not None else lo - pad
-    ymax = model.ymax if model.ymax is not None else hi + pad
+def _panel_layout(model: Model, panel: Panel, x: np.ndarray, theme: Theme) -> PanelLayout:
+    ys = [model.sample(model.stem_positions(c) if c.stem else x, c) for c in panel.curves]
+    values = list(ys)
+    if any(c.stem for c in panel.curves) or panel.impulses:
+        values.append(np.zeros(1))  # stems and impulses start at 0
+    values += [np.array([model.value(i.weight)]) for i in panel.impulses]
+    y = panel.y
+    if y.log:
+        positive = [v[v > 0] for v in values]
+        logs = [np.log10(v) for v in positive if v.size]
+        lo, hi = _auto_range(logs) if logs else (0.0, 1.0)
+        pad = 0.05 * (hi - lo)
+        ymin = y.min if y.min is not None else 10 ** (lo - pad)
+        ymax = y.max if y.max is not None else 10 ** (hi + pad)
+        scale, prefix = 1.0, ""
+    else:
+        lo, hi = _auto_range(values)
+        pad = 0.05 * (hi - lo)
+        ymin = y.min if y.min is not None else lo - pad
+        ymax = y.max if y.max is not None else hi + pad
+        # An SI prefix only makes sense with a unit: `u / mV`, never a bare `m`.
+        scale, prefix = choose_prefix(max(abs(ymin), abs(ymax))) if y.unit else (1.0, "")
     if not ymin < ymax:
         raise SpecError(f"min must be below max (got {ymin:g} … {ymax:g})", "y")
-    xscale, xprefix = choose_prefix(max(abs(model.xmin), abs(model.xmax)))
-    yscale, yprefix = choose_prefix(max(abs(ymin), abs(ymax)))
-    return Layout(model, theme, x, ys, ymin, ymax, xscale, yscale,
+    return PanelLayout(panel, ys, ymin, ymax, scale,
+                       axis_label(y.label, prefix, y.unit, theme.units))
+
+
+def build_layout(model: Model, theme: Theme) -> Layout:
+    if model.xlog:
+        x = np.geomspace(model.xmin, model.xmax, SAMPLES)
+        xscale, xprefix = 1.0, ""
+    else:
+        x = np.linspace(model.xmin, model.xmax, SAMPLES)
+        xscale, xprefix = (choose_prefix(max(abs(model.xmin), abs(model.xmax))) if model.xunit
+                           else (1.0, ""))
+    return Layout(model, theme, x, xscale,
                   axis_label(model.xlabel, xprefix, model.xunit, theme.units),
-                  axis_label(model.ylabel, yprefix, model.yunit, theme.units))
+                  [_panel_layout(model, p, x, theme) for p in model.panels])
 
 
 def curve_color(curve: Curve, index: int, theme: Theme) -> str:
@@ -344,6 +489,10 @@ def break_poles(y: np.ndarray, lo: float, hi: float) -> np.ndarray:
     return y
 
 
+def _num(v: float) -> str:
+    return f"{v:.6g}" if math.isfinite(v) else "nan"
+
+
 class Plot(Component):
     kind = "plot"
 
@@ -359,6 +508,13 @@ class Plot(Component):
                 name: {"value": p[0], "min": p[1], "max": p[2]} if isinstance(p, list) else p
                 for name, p in spec["params"].items()
             }
+        if "panels" in spec and (extra := [k for k in PANEL_KEYS if k in spec]):
+            raise SpecError(f"`{extra[0]}` goes into each panel when `panels` is given",
+                            extra[0])
+        for i, panel in enumerate(spec.get("panels", [spec])):
+            if not any(k in panel for k in ("f", "impulses", "panels")):
+                where = f"panels[{i}]" if "panels" in spec else None
+                raise SpecError("needs `f` (curves), `impulses` or `panels`", where)
         build_model(spec)
         return spec
 
@@ -379,88 +535,148 @@ class Plot(Component):
             else:
                 params.append({"name": p.name, "expr": p.value.src})
                 info[p.name] = Info(p.name, f"= {p.value.src}")
-        curves = []
-        for i, c in enumerate(model.curves):
-            curve: dict[str, Any] = {"id": c.id, "expr": c.expr.src, "label": c.label,
-                                     "color": curve_color(c, i, theme), "style": c.style}
-            if c.at:
-                curve["at"] = c.at.src
-            if c.domain:
-                curve["domain"] = [c.domain[0].src, c.domain[1].src]
-            curves.append(curve)
-            info[c.id] = Info(c.id, c.expr.src)
-        points = []
-        for pt in model.points:
-            points.append({"id": pt.id, "x": pt.x.src, "y": pt.y.src, "label": pt.label})
-            info[pt.id] = Info(pt.id, f"point ({pt.x.src}, {pt.y.src})")
-        lines = []
-        for ln in model.lines:
-            lines.append({"id": ln.id, "kind": ln.kind, "coords": [c.src for c in ln.coords],
-                          "style": ln.style, "label": ln.label})
-            info[ln.id] = Info(ln.id, f"{ln.style} line" + (f" {ln.label}" if ln.label else ""))
+        panels = []
+        index = 0  # curves are coloured by position across panels
+        for i, pl in enumerate(layout.panels):
+            panel = pl.panel
+            curves = []
+            for c in panel.curves:
+                curve: dict[str, Any] = {"id": c.id, "expr": c.expr.src, "label": c.label,
+                                         "color": curve_color(c, index, theme), "style": c.style}
+                index += 1
+                if c.at:
+                    curve["at"] = c.at.src
+                if c.domain:
+                    curve["domain"] = [c.domain[0].src, c.domain[1].src]
+                if c.stem:
+                    curve["stem"] = c.stem.src
+                curves.append(curve)
+                info[c.id] = Info(c.id, ("sequence " if c.stem else "") + c.expr.src)
+            for pt in panel.points:
+                info[pt.id] = Info(pt.id, f"point ({pt.x.src}, {pt.y.src})")
+            for ln in panel.lines:
+                info[ln.id] = Info(ln.id, f"{ln.style} line" + (f" {ln.label}" if ln.label else ""))
+            for imp in panel.impulses:
+                info[imp.id] = Info(imp.id, f"Dirac impulse at {imp.x.src}, "
+                                            f"weight {imp.weight.src}")
+            panels.append({
+                "y": {"min": pl.ymin, "max": pl.ymax, "scale": pl.yscale, "unit": panel.y.unit,
+                      "label": pl.ylabel, "log": panel.y.log,
+                      "auto": panel.y.min is None or panel.y.max is None,
+                      "ticks": layout.ticks("y", i)},
+                "f": curves,
+                "points": [{"id": pt.id, "x": pt.x.src, "y": pt.y.src, "label": pt.label}
+                           for pt in panel.points],
+                "lines": [{"id": ln.id, "kind": ln.kind, "coords": [c.src for c in ln.coords],
+                           "style": ln.style, "label": ln.label} for ln in panel.lines],
+                "impulses": [{"id": imp.id, "at": imp.x.src, "weight": imp.weight.src,
+                              "label": self._impulse_label(imp, theme)} for imp in panel.impulses],
+            })
         data = {
             "title": model.title,
             "x": {"var": model.var, "min": model.xmin, "max": model.xmax,
                   "scale": layout.xscale, "unit": model.xunit, "label": layout.xlabel,
-                  "ticks": layout.ticks("x")},
-            "y": {"min": layout.ymin, "max": layout.ymax, "scale": layout.yscale,
-                  "unit": model.yunit, "label": layout.ylabel,
-                  "auto": model.ymin is None or model.ymax is None, "ticks": layout.ticks("y")},
-            "params": params, "f": curves, "points": points, "lines": lines,
+                  "log": model.xlog, "ticks": layout.ticks("x")},
+            "params": params, "panels": panels,
             "legend": layout.legend, "axes": model.axes or theme.axes,
         }
         return Rendered(info=info, data=data)
+
+    @staticmethod
+    def _impulse_label(imp: Impulse, theme: Theme) -> str:
+        """The weight in parentheses beside the arrow, unless labelled."""
+        return imp.label if imp.label is not None else \
+            f"({expr.to_tex(imp.weight, theme.decimal)})"
 
     # -- static figure ---------------------------------------------------------------
 
     def tex(self, spec: dict[str, Any], theme: Theme) -> str:
         layout = build_layout(build_model(spec), theme)
-        model, sx, sy = layout.model, layout.xscale, layout.yscale
-        view = (model.xmin / sx, model.xmax / sx, layout.ymin / sy, layout.ymax / sy)
+        model = layout.model
         lines = [tex_color(f"napkinc{i}", curve_color(c, i, theme))
                  for i, c in enumerate(model.curves)]
-        lines += [tex_color("napkinhelper", theme.helper), "\\begin{tikzpicture}",
-                  "\\begin{axis}[" + ",\n  ".join(self._axis_options(layout, view)) + "]"]
-        span = layout.ymax - layout.ymin
-        for i, (curve, y) in enumerate(zip(model.curves, layout.ys)):
-            y = break_poles(y, layout.ymin, layout.ymax)
-            # Clip far outside the view so pgfplots never sees huge numbers.
-            y = np.clip(y, layout.ymin - span, layout.ymax + span)
-            coords = " ".join(
-                f"({x / sx:.6g},{v / sy:.6g})" if math.isfinite(v) else f"({x / sx:.6g},nan)"
-                for x, v in zip(layout.x, y))
-            lines.append(f"\\addplot[napkin id={curve.id}, color=napkinc{i},"
-                         f" {STYLES_TEX[curve.style]}, mark=none] coordinates {{{coords}}};")
+        lines += [tex_color("napkinhelper", theme.helper), "\\begin{tikzpicture}"]
+        index = 0
+        for i, pl in enumerate(layout.panels):
+            lines.append("\\begin{axis}[" + ",\n  ".join(self._axis_options(layout, i)) + "]")
+            lines += self._panel_tex(layout, pl, index)
+            lines.append("\\end{axis}")
+            index += len(pl.panel.curves)
+        lines.append("\\end{tikzpicture}")
+        return "\n".join(lines)
+
+    def _panel_tex(self, layout: Layout, pl: PanelLayout, first: int) -> list[str]:
+        model, sx, sy = layout.model, layout.xscale, pl.yscale
+        lines = []
+        span = pl.ymax - pl.ymin
+        for n, (curve, y) in enumerate(zip(pl.panel.curves, pl.ys)):
+            i = first + n
+            if curve.stem:
+                xs = model.stem_positions(curve)
+                coords = " ".join(f"({_num(x / sx)},{_num(v / sy)})" for x, v in zip(xs, y))
+                lines.append(f"\\addplot[napkin id={curve.id}, color=napkinc{i}, ycomb,"
+                             f" {STYLES_TEX['solid']}, mark=*, mark size=1.5pt]"
+                             f" coordinates {{{coords}}};")
+            else:
+                y = break_poles(y, pl.ymin, pl.ymax)
+                if not pl.panel.y.log:  # clip far outside the view: pgfplots overflows
+                    y = np.clip(y, pl.ymin - span, pl.ymax + span)
+                coords = " ".join(f"({_num(x / sx)},{_num(v / sy)})"
+                                  for x, v in zip(layout.x, y))
+                lines.append(f"\\addplot[napkin id={curve.id}, color=napkinc{i},"
+                             f" {STYLES_TEX[curve.style]}, mark=none] coordinates {{{coords}}};")
             if layout.legend:
                 lines.append(f"\\addlegendentry{{${curve.label}$}}")
             if curve.at:
                 ax = model.value(curve.at)
                 ay = float(model.sample(np.array([ax]), curve)[0])
                 lines.append(f"\\node[anchor=south west, text=napkinc{i}, font=\\small] at "
-                             f"(axis cs:{ax / sx:.6g},{ay / sy:.6g}) {{${curve.label}$}};")
-        lines += [self._line_tex(ln, model, sx, sy, view) for ln in model.lines]
-        for pt in model.points:
+                             f"(axis cs:{_num(ax / sx)},{_num(ay / sy)}) {{${curve.label}$}};")
+        view = (model.xmin / sx, model.xmax / sx, pl.ymin / sy, pl.ymax / sy)
+        lines += [self._line_tex(ln, model, sx, sy, view) for ln in pl.panel.lines]
+        for imp in pl.panel.impulses:
+            x, w = model.value(imp.x) / sx, model.value(imp.weight) / sy
+            where = "above" if w >= 0 else "below"
+            lines.append(
+                f"\\pgfplotsextra{{\\napkinbegin{{{imp.id}}}\\draw[-{{Stealth[length=2.2mm]}},"
+                f" line width=1pt] (axis cs:{_num(x)},0) -- (axis cs:{_num(x)},{_num(w)})"
+                f" node[{where}, font=\\small] {{${self._impulse_label(imp, layout.theme)}$}};"
+                f"\\napkinend}}")
+        for pt in pl.panel.points:
             px, py = model.value(pt.x) / sx, model.value(pt.y) / sy
             label = f" node[above left, font=\\small] {{${pt.label}$}}" if pt.label else ""
             lines.append(f"\\addplot[napkin id={pt.id}, only marks, mark=*, mark size=1.6pt,"
-                         f" forget plot] coordinates {{({px:.6g},{py:.6g})}}{label};")
-        lines += ["\\end{axis}", "\\end{tikzpicture}"]
-        return "\n".join(lines)
+                         f" forget plot] coordinates {{({_num(px)},{_num(py)})}}{label};")
+        return lines
 
     @staticmethod
-    def _axis_options(layout: Layout, view: tuple[float, float, float, float]) -> list[str]:
+    def _axis_options(layout: Layout, index: int) -> list[str]:
         theme, model = layout.theme, layout.model
-        x0, x1, y0, y1 = view
+        pl = layout.panels[index]
+        last, stacked = index == len(layout.panels) - 1, len(layout.panels) > 1
+        x0, x1 = model.xmin / layout.xscale, model.xmax / layout.xscale
+        y0, y1 = pl.ymin / pl.yscale, pl.ymax / pl.yscale
         options = [
             # Each curve is clipped to the axis; labels and annotations are not.
-            "width=9cm", "height=5.6cm", "clip mode=individual", "unbounded coords=jump",
-            "label style={font=\\small}",
+            "width=9cm", f"height={'4.2cm' if stacked else '5.6cm'}", "clip mode=individual",
+            "unbounded coords=jump", "label style={font=\\small}",
             "tick label style={font=\\small}", "legend style={draw=none,font=\\small}",
             "legend pos=outer north east", "legend cell align=left",
-            f"xmin={x0:.6g}", f"xmax={x1:.6g}", f"ymin={y0:.6g}", f"ymax={y1:.6g}",
-            f"xlabel={{${layout.xlabel}$}}",
+            f"xmin={_num(x0)}", f"xmax={_num(x1)}", f"ymin={_num(y0)}", f"ymax={_num(y1)}",
+            f"name=napkinpanel{index}",
         ]
-        if (model.axes or theme.axes) == "middle":
+        if index:
+            options += [f"at={{(napkinpanel{index - 1}.below south west)}}",
+                        "anchor=above north west", "yshift=-0.35cm"]
+        if last:
+            options.append(f"xlabel={{${layout.xlabel}$}}")
+        else:
+            options.append("xticklabels={}")
+        if model.xlog:
+            options.append("xmode=log")
+        if pl.panel.y.log:
+            options.append("ymode=log")
+        if (model.axes or theme.axes) == "middle" and not (model.xlog or pl.panel.y.log):
             options += ["axis lines=middle", "axis line style={-{Stealth[length=2mm]}}",
                         "xlabel style={at={(ticklabel* cs:1)},anchor=north west}",
                         "ylabel style={at={(ticklabel* cs:1)},anchor=south east}"]
@@ -469,13 +685,15 @@ class Plot(Component):
         if theme.decimal == "comma":
             options.append("/pgf/number format/use comma, /pgf/number format/1000 sep={\\,}")
         for axis in ("x", "y"):
-            ticks = layout.ticks(axis)
-            if ticks is not None:
-                options.append(f"{axis}tick={{{','.join(f'{t:.6g}' for t, _ in ticks)}}}")
+            ticks = layout.ticks(axis, index)
+            if ticks is None:
+                continue
+            options.append(f"{axis}tick={{{','.join(_num(t) for t, _ in ticks)}}}")
+            if axis == "y" or last:
                 options.append(f"{axis}ticklabels={{{','.join(f'${lab}$' for _, lab in ticks)}}}")
-        if layout.ylabel:
-            options.append(f"ylabel={{${layout.ylabel}$}}")
-        if model.title:
+        if pl.ylabel:
+            options.append(f"ylabel={{${pl.ylabel}$}}")
+        if model.title and index == 0:
             options.append(f"title={{{model.title}}}")
         return options
 
@@ -499,8 +717,8 @@ class Plot(Component):
             label = f" node[midway, {where}, font=\\small] {{${ln.label}$}}"
         # pgfplots draws at \end{axis}; \pgfplotsextra makes the id group wrap that.
         return (f"\\pgfplotsextra{{\\napkinbegin{{{ln.id}}}\\draw[{LINES_TEX[ln.style]}] "
-                f"(axis cs:{a[0]:.6g},{a[1]:.6g}) -- (axis cs:{b[0]:.6g},{b[1]:.6g}){label};"
-                f"\\napkinend}}")
+                f"(axis cs:{_num(a[0])},{_num(a[1])}) -- (axis cs:{_num(b[0])},{_num(b[1])})"
+                f"{label};\\napkinend}}")
 
     # -- interaction -----------------------------------------------------------------
 
@@ -525,5 +743,10 @@ class Plot(Component):
         curve = next((c for c in model.curves if c.id == element), None)
         if curve is None:
             raise ValueError(f"no curve `{element}`")
+        panel = next(p for p in model.panels if curve in p.curves)
+        if curve.stem:  # the nearest sample
+            xs = model.stem_positions(curve)
+            x = float(xs[np.argmin(np.abs(xs - x))]) if len(xs) else x
         y = float(model.sample(np.array([x]), curve)[0])
-        return f"{model.var}={format_si(x, model.xunit)}: {element}={format_si(y, model.yunit)}"
+        return (f"{model.var}={format_si(x, model.xunit)}: "
+                f"{element}={format_si(y, panel.y.unit)}")

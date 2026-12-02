@@ -65,6 +65,7 @@ export interface PlotCurve {
   style: 'solid' | 'dashed' | 'dotted' | 'thin' | 'bold';
   at?: string; // x of an inline label
   domain?: [string, string];
+  stem?: string; // a sequence: samples at multiples of this spacing
 }
 
 export interface PlotLine {
@@ -75,14 +76,38 @@ export interface PlotLine {
   label: string | null;
 }
 
-export interface PlotData {
-  title?: string | null;
-  x: { var: string; min: number; max: number; scale: number; unit: string | null; label: string; ticks: PlotTick[] | null };
-  y: { min: number; max: number; scale: number; unit: string | null; label: string; auto: boolean; ticks: PlotTick[] | null };
-  params: PlotParam[];
+/** A Dirac impulse: an arrow at `at` with height `weight`. */
+export interface PlotImpulse {
+  id: string;
+  at: string;
+  weight: string;
+  label: string;
+}
+
+/** An axis range in SI units. A log axis has scale 1 and is drawn in log10. */
+export interface PlotAxis {
+  min: number;
+  max: number;
+  scale: number;
+  unit: string | null;
+  label: string;
+  log?: boolean;
+  ticks: PlotTick[] | null;
+}
+
+export interface PlotPanel {
+  y: PlotAxis & { auto: boolean };
   f: PlotCurve[];
   points: { id: string; x: string; y: string; label: string }[];
   lines: PlotLine[];
+  impulses: PlotImpulse[];
+}
+
+export interface PlotData {
+  title?: string | null;
+  x: PlotAxis & { var: string };
+  params: PlotParam[];
+  panels: PlotPanel[];
   legend: boolean;
   axes?: 'box' | 'middle';
 }

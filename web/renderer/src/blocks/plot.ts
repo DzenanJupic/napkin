@@ -1,10 +1,12 @@
-// plot: JSXGraph draws the curves; params with a range become sliders.
-// The server sends the layout (ranges, scales, labels); see PlotData.
+// plot: JSXGraph draws each panel; params with a range become sliders shared
+// by all panels. The server sends the layout (ranges, scales, labels, ticks);
+// see PlotData. A log axis is drawn in log10 coordinates with the server's
+// decade ticks.
 
 import JXG from 'jsxgraph';
-import { PlotModel } from '../plotmodel';
+import { fromDisplay, PlotModel, toDisplay } from '../plotmodel';
 import { renderTex } from '../tex';
-import type { BlockContext, BlockItem, BlockRenderer, PlotData, PlotLine, PlotTick } from '../types';
+import type { BlockContext, BlockItem, BlockRenderer, PlotAxis, PlotData, PlotLine, PlotPanel, PlotTick } from '../types';
 import { formatSI } from '../units';
 
 const PARAM_INTERVAL = 120; // ms between slider reports while dragging
@@ -21,9 +23,10 @@ let boards = 0;
 
 export class PlotBlock implements BlockRenderer {
   readonly element: HTMLElement;
-  private board: JXG.Board | null = null;
+  private boards: JXG.Board[] = [];
   private model: PlotModel | null = null;
-  private elements = new Map<string, JXG.GeometryElement>();
+  private elements = new Map<string, JXG.GeometryElement[]>();
+  private widths = new Map<string, number>(); // unselected stroke width per id
   private selected = new Set<string>();
   private lastSent = 0;
   private pending: number | undefined;
@@ -42,78 +45,89 @@ export class PlotBlock implements BlockRenderer {
       return (e as Error).message;
     }
     this.element.innerHTML = '';
-    const frame = div('nk-plot-frame');
-    const ylabel = div('nk-axis-label nk-ylabel', data.y.label ? renderTex(data.y.label) : '');
-    const host = div('nk-board');
-    host.id = `nk-board-${++boards}`;
-    const xlabel = div('nk-axis-label nk-xlabel', renderTex(data.x.label));
-    frame.append(ylabel, host, xlabel);
-    this.element.append(frame);
+    const stacked = data.panels.length > 1;
+    const hosts = data.panels.map((panel, i) => {
+      const frame = div(`nk-plot-frame${stacked ? ' nk-plot-stacked' : ''}`);
+      const ylabel = div('nk-axis-label nk-ylabel', panel.y.label ? renderTex(panel.y.label) : '');
+      const host = div('nk-board');
+      host.id = `nk-board-${++boards}`;
+      frame.append(ylabel, host);
+      if (i === data.panels.length - 1) frame.append(div('nk-axis-label nk-xlabel', renderTex(data.x.label)));
+      this.element.append(frame);
+      return host;
+    });
     if (data.legend) this.element.append(this.legend(data));
     if (this.model.sliders.length) this.element.append(this.sliders(data));
-    // JSXGraph needs a laid-out element; wait for the frame to be attached.
-    requestAnimationFrame(() => this.draw(host, data));
+    // JSXGraph needs laid-out elements; wait for the frames to be attached.
+    requestAnimationFrame(() => {
+      data.panels.forEach((panel, i) => this.draw(hosts[i], data, panel, i === data.panels.length - 1));
+      this.setSelected(this.selected);
+    });
     return null;
   }
 
-  private draw(host: HTMLElement, data: PlotData): void {
+  private draw(host: HTMLElement, data: PlotData, panel: PlotPanel, last: boolean): void {
     if (!host.isConnected || !this.model) return;
     const model = this.model;
-    const { x, y } = data;
-    const [x0, x1] = [x.min / x.scale, x.max / x.scale];
-    const [y0, y1] = [y.min / y.scale, y.max / y.scale];
+    const { x } = data;
+    const { y } = panel;
+    const [x0, x1] = [toDisplay(x, x.min), toDisplay(x, x.max)];
+    const [y0, y1] = [toDisplay(y, y.min), toDisplay(y, y.max)];
     // Room left of and below the data for the axes' tick labels, in pixels.
     const [padL, padR] = edgePads(x1 - x0, host.clientWidth || 600, 38, 0.02);
-    const [padB, padT] = edgePads(y1 - y0, host.clientHeight || 375, 24, 0.03);
+    const [padB, padT] = edgePads(y1 - y0, host.clientHeight || 375, last ? 24 : 6, 0.03);
     // Axes stay at 0, or stick to the edge when 0 is out of view.
     const comma = this.ctx.theme.decimal === 'comma';
-    const grid = (data.axes ?? 'box') === 'box'; // `middle`: short ticks, no grid lines
-    const axisFor = (ticks: PlotTick[] | null) => ({
-      position: 'sticky',
-      anchor: 'left right',
-      anchorDist: 0,
-      lastArrow: !grid,
-      ticks: {
-        label: { fontSize: 12 },
-        ...(grid ? {} : { majorHeight: 10, minorHeight: 4, insertTicks: true }),
-        // Explicit ticks replace the automatic ones (drawn below).
-        ...(ticks ? { drawLabels: false, majorHeight: 0, minorTicks: 0 } : {}),
-        ...(comma ? { generateLabelText: commaLabels } : {}),
-      },
-    });
+    const grid = (data.axes ?? 'box') === 'box' || Boolean(x.log || y.log);
+    const axisFor = (axis: PlotAxis, labels: boolean) => {
+      const ticks = axis.ticks ?? (axis.log ? [] : null);
+      return {
+        position: 'sticky',
+        anchor: 'left right',
+        anchorDist: 0,
+        lastArrow: !grid,
+        ticks: {
+          label: { fontSize: 12 },
+          ...(grid ? {} : { majorHeight: 10, minorHeight: 4, insertTicks: true }),
+          // Explicit ticks replace the automatic ones (drawn below).
+          ...(ticks || !labels ? { drawLabels: false } : {}),
+          ...(ticks ? { majorHeight: 0, minorTicks: 0 } : {}),
+          ...(comma ? { generateLabelText: commaLabels } : {}),
+        },
+      };
+    };
     const board = JXG.JSXGraph.initBoard(host.id, {
       boundingbox: [x0 - padL, y1 + padT, x1 + padR, y0 - padB],
       axis: true,
-      defaultAxes: { x: axisFor(x.ticks), y: axisFor(y.ticks) },
+      defaultAxes: { x: axisFor(x, last), y: axisFor(y, true) },
       keepAspectRatio: false,
       showCopyright: false,
       showNavigation: false,
       pan: { enabled: true, needTwoFingers: true },
       zoom: { wheel: true, needShift: true },
     } as Partial<JXG.BoardAttributes>);
-    this.board = board;
-    this.ticks(board, 'x', x.ticks);
-    this.ticks(board, 'y', y.ticks);
-    for (const line of data.lines ?? []) this.line(board, line);
-    for (const curve of data.f) {
+    this.boards.push(board);
+    this.ticks(board, 'x', x, last, grid);
+    this.ticks(board, 'y', y, true, grid);
+    for (const line of panel.lines) this.line(board, line);
+    for (const curve of panel.f) {
       const style = CURVE_STYLES[curve.style ?? 'solid'];
+      const attrs = { strokeColor: curve.color, highlightStrokeColor: curve.color, name: '' };
+      if (curve.stem) {
+        this.stems(board, curve.id, attrs);
+        continue;
+      }
       const graph = board.create('functiongraph', [
         (xd: number) => model.y(curve.id, xd),
         () => model.domain(curve.id)[0],
         () => model.domain(curve.id)[1],
-      ], {
-        strokeColor: curve.color,
-        ...style,
-        highlightStrokeColor: curve.color,
-        highlightStrokeWidth: style.strokeWidth + 1,
-        name: '',
-      }) as JXG.Curve;
+      ], { ...attrs, ...style, highlightStrokeWidth: style.strokeWidth + 1 }) as JXG.Curve;
       graph.on('down', (e: Event) => {
         const [ux] = board.getUsrCoordsOfMouse(e);
         this.ctx.select([curve.id], false);
-        this.ctx.probe(curve.id, ux * x.scale);
+        this.ctx.probe(curve.id, fromDisplay(x, ux));
       });
-      this.mark(curve.id, graph);
+      this.mark(curve.id, graph, style.strokeWidth);
       if (curve.at) {
         board.create('text', [() => model.labelAt(curve.id)![0], () => model.labelAt(curve.id)![1], renderTex(curve.label)], {
           display: 'html', anchorX: 'left', anchorY: 'bottom', fixed: true, highlight: false,
@@ -121,7 +135,19 @@ export class PlotBlock implements BlockRenderer {
         });
       }
     }
-    for (const point of data.points) {
+    for (const imp of panel.impulses) {
+      const at = () => model.impulse(imp.id);
+      const arrow = board.create('arrow', [[() => at()[0], 0], [() => at()[0], () => at()[1]]], {
+        strokeColor: '#111', strokeWidth: 2, fixed: true, highlight: false,
+      });
+      arrow.on('down', () => this.ctx.select([imp.id], false));
+      this.mark(imp.id, arrow, 2);
+      board.create('text', [() => at()[0], () => at()[1], renderTex(imp.label)], {
+        display: 'html', fixed: true, highlight: false, anchorX: 'left',
+        anchorY: 'bottom', offset: [4, 0],
+      });
+    }
+    for (const point of panel.points) {
       const p = board.create('point', [() => model.point(point.id)[0], () => model.point(point.id)[1]], {
         fixed: true,
         size: 3,
@@ -133,31 +159,65 @@ export class PlotBlock implements BlockRenderer {
         showInfobox: false,
       }) as JXG.Point;
       p.on('down', () => this.ctx.select([point.id], false));
-      this.mark(point.id, p);
+      this.mark(point.id, p, 3);
     }
-    this.setSelected(this.selected);
   }
 
-  /** Ticks at given positions with TeX labels (pi/2, tau, sqrt 2). Tick
-   * labels are SVG text in JSXGraph, which cannot hold KaTeX, so the labels
-   * are HTML texts that follow the (sticky) axis. */
-  private ticks(board: JXG.Board, axis: 'x' | 'y', ticks: PlotTick[] | null): void {
+  /** A sequence: a stem and a dot per sample, all one element. */
+  private stems(board: JXG.Board, id: string, attrs: Record<string, unknown>): void {
+    const model = this.model!;
+    const xAxis = model.data.x;
+    for (const xd of model.stems(id)) {
+      const top = () => model.y(id, xd);
+      const stem = board.create('segment', [[xd, 0], [xd, top]], {
+        ...attrs, strokeWidth: 2, fixed: true, highlight: false,
+      }) as JXG.GeometryElement;
+      const dot = board.create('point', [xd, top], {
+        ...attrs, fillColor: attrs.strokeColor, size: 3, fixed: true, withLabel: false, showInfobox: false, highlight: false,
+      }) as JXG.GeometryElement;
+      for (const el of [stem, dot]) {
+        el.on('down', () => {
+          this.ctx.select([id], false);
+          this.ctx.probe(id, fromDisplay(xAxis, xd));
+        });
+        this.mark(id, el, el === dot ? 3 : 2);
+      }
+    }
+  }
+
+  /** Ticks at given positions with TeX labels (pi/2, tau, 10^3). Tick labels
+   * are SVG text in JSXGraph, which cannot hold KaTeX, so the labels are HTML
+   * texts that follow the (sticky) axis. A log axis gets minor ticks too. */
+  private ticks(board: JXG.Board, axis: 'x' | 'y', spec: PlotAxis, labels: boolean, grid: boolean): void {
+    const ticks: PlotTick[] | null = spec.ticks;
     if (!ticks) return;
     const axisElement = board.defaultAxes[axis] as unknown as JXG.Line;
-    board.create('ticks', [axisElement, ticks.map(([at]) => at)], { drawLabels: false, drawZero: true, majorHeight: 8 });
+    const at = ticks.map(([v]) => toDisplay(spec, v * (spec.log ? 1 : spec.scale)));
+    const height = grid ? -1 : 8;
+    board.create('ticks', [axisElement, at], {
+      drawLabels: false, drawZero: true, majorHeight: height, strokeOpacity: grid ? 0.15 : 1,
+    });
+    if (spec.log) {
+      const minor: number[] = [];
+      for (let k = Math.floor(Math.log10(spec.min)); k <= Math.ceil(Math.log10(spec.max)); k++) {
+        for (let m = 2; m < 10; m++) minor.push(toDisplay(spec, m * 10 ** k));
+      }
+      board.create('ticks', [axisElement, minor], { drawLabels: false, majorHeight: 4, strokeOpacity: 0.6 });
+    }
+    if (!labels) return;
     // Where the axis currently is: at 0, or at the edge it sticks to.
     const across = () => {
       const [left, top, right, bottom] = board.getBoundingBox();
       return axis === 'x' ? Math.min(Math.max(0, bottom), top) : Math.min(Math.max(0, left), right);
     };
-    for (const [at, label] of ticks) {
-      const position: [() => number, () => number] = axis === 'x' ? [() => at, across] : [across, () => at];
+    ticks.forEach(([, label], i) => {
+      const position: [() => number, () => number] = axis === 'x' ? [() => at[i], across] : [across, () => at[i]];
       board.create('text', [...position, renderTex(label)], {
         display: 'html', fixed: true, highlight: false,
         anchorX: axis === 'x' ? 'middle' : 'right', anchorY: axis === 'x' ? 'top' : 'middle',
         offset: axis === 'x' ? [0, -8] : [-8, 0], cssClass: 'nk-tick', highlightCssClass: 'nk-tick',
       });
-    }
+    });
   }
 
   /** A helper line (dashed, grey), dimension arrow or plain line. */
@@ -182,7 +242,7 @@ export class PlotBlock implements BlockRenderer {
       el = board.create('line', [[0, c(0)], [1, c(0)]], attrs);
     }
     el.on('down', () => this.ctx.select([line.id], false));
-    this.mark(line.id, el);
+    this.mark(line.id, el, 1.2);
     if (line.label && line.kind === 'segment') {
       const [x1, y1, x2, y2] = [c(0), c(1), c(2), c(3)];
       const vertical = Math.abs(x2() - x1()) < Math.abs(y2() - y1()) * 1e-9 + 1e-12;
@@ -193,14 +253,15 @@ export class PlotBlock implements BlockRenderer {
     }
   }
 
-  private mark(id: string, el: JXG.GeometryElement): void {
-    this.elements.set(id, el);
+  private mark(id: string, el: JXG.GeometryElement, width: number): void {
+    this.elements.set(id, [...(this.elements.get(id) ?? []), el]);
+    this.widths.set(`${id}:${el.elType}`, width);
     (el as unknown as { rendNode?: Element }).rendNode?.setAttribute('data-napkin-id', id);
   }
 
   private legend(data: PlotData): HTMLElement {
     const legend = div('nk-legend');
-    for (const curve of data.f) {
+    for (const curve of data.panels.flatMap((p) => p.f)) {
       const entry = document.createElement('button');
       entry.type = 'button';
       entry.className = 'nk-legend-entry';
@@ -253,27 +314,30 @@ export class PlotBlock implements BlockRenderer {
 
   /** Redraw after a slider move; grow (never shrink) an automatic y range. */
   private redraw(data: PlotData): void {
-    if (!this.board || !this.model) return;
-    if (data.y.auto) {
-      const extent = this.model.extent();
-      const [left, top, right, bottom] = this.board.getBoundingBox();
-      if (extent) {
-        const pad = (top - bottom) * 0.05;
-        const grow = extent[0] < bottom || extent[1] > top;
-        if (grow) this.board.setBoundingBox([left, Math.max(top, extent[1] + pad), right, Math.min(bottom, extent[0] - pad)]);
+    if (!this.model) return;
+    this.boards.forEach((board, i) => {
+      if (data.panels[i].y.auto) {
+        const extent = this.model!.extent(i);
+        const [left, top, right, bottom] = board.getBoundingBox();
+        if (extent) {
+          const pad = (top - bottom) * 0.05;
+          const grow = extent[0] < bottom || extent[1] > top;
+          if (grow) board.setBoundingBox([left, Math.max(top, extent[1] + pad), right, Math.min(bottom, extent[0] - pad)]);
+        }
       }
-    }
-    this.board.update();
+      board.update();
+    });
   }
 
   setSelected(elements: Set<string>): void {
     this.selected = new Set(elements);
-    for (const [id, el] of this.elements) {
+    for (const [id, els] of this.elements) {
       const on = elements.has(id);
-      const curve = this.model?.data.f.find((c) => c.id === id);
-      const base = curve ? CURVE_STYLES[curve.style ?? 'solid'].strokeWidth : 1.2;
-      const attributes = el.elType === 'point' ? { size: on ? 5 : 3 } : { strokeWidth: on ? base + 2 : base };
-      el.setAttribute(attributes as Partial<JXG.GeometryElementAttributes>);
+      for (const el of els) {
+        const base = this.widths.get(`${id}:${el.elType}`) ?? 1.2;
+        const attributes = el.elType === 'point' ? { size: on ? base + 2 : base } : { strokeWidth: on ? base + 2 : base };
+        el.setAttribute(attributes as Partial<JXG.GeometryElementAttributes>);
+      }
     }
     for (const el of this.element.querySelectorAll<HTMLElement>('.nk-legend-entry, .nk-param')) {
       el.classList.toggle('nk-selected', elements.has(el.dataset.napkinId!));
@@ -282,9 +346,10 @@ export class PlotBlock implements BlockRenderer {
 
   private teardown(): void {
     window.clearTimeout(this.pending);
-    if (this.board) JXG.JSXGraph.freeBoard(this.board);
-    this.board = null;
+    for (const board of this.boards) JXG.JSXGraph.freeBoard(board);
+    this.boards = [];
     this.elements.clear();
+    this.widths.clear();
   }
 
   destroy(): void {

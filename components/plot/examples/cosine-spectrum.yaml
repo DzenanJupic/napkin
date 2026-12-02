@@ -1,0 +1,7 @@
+kind: plot
+id: spectrum
+x: {var: f, min: -3kHz, max: 3kHz, ticks: [-f0, f0]}
+y: {label: X(f), min: 0, max: 0.8}
+params: {f0: 1kHz}
+impulses: {pos: [f0, 1/2], neg: [-f0, 1/2]}
+axes: middle

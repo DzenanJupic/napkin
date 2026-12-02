@@ -1,0 +1,7 @@
+kind: plot
+id: gain
+x: {var: f, min: 10Hz, max: 100kHz, log: true, unit: Hz}
+y: {label: "|H|", log: true}
+params: {fc: [1kHz, 100Hz, 10kHz]}
+f: {H: {expr: 1/sqrt(1 + (f/fc)^2), label: "|H(f)|"}}
+lines: {fc: {x: fc, label: f_c}}

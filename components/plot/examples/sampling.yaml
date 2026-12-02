@@ -1,0 +1,10 @@
+kind: plot
+id: sampling
+x: [t, 0, 2ms]
+params: {f0: [1kHz, 200Hz, 3kHz], T: 0.1ms}
+panels:
+  - y: {label: x}
+    f: {x: {expr: cos(2*pi*f0*t), label: x(t)}}
+  - y: {label: "x_k"}
+    f: {xk: {expr: cos(2*pi*f0*t), label: x(kT), stem: T}}
+legend: false

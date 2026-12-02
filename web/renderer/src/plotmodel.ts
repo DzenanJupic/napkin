@@ -1,36 +1,67 @@
 // A plot's numbers, independent of the drawing library: param values,
-// curves, points and lines in display units, and the y range that keeps the
-// curves in view. Expressions follow the sliders.
+// curves, sequences, points, lines and impulses in display units, and the y
+// range that keeps them in view. Expressions follow the sliders.
+//
+// Display units: SI value / scale on a linear axis, decades above the axis
+// minimum (log10(v / min)) on a log axis, so a log axis starts at 0 and the
+// other axis, which sticks to 0, sits at its edge. Element ids are unique
+// across the plot's panels.
 
 import { type Env, parse } from './expr';
-import type { PlotData, PlotParam } from './types';
+import type { PlotAxis, PlotData, PlotParam } from './types';
 
 type Fn = (env: Env) => number;
+
+const compile = (src: string): Fn => parse(src).compile();
+
+export function toDisplay(axis: PlotAxis, v: number): number {
+  return axis.log ? Math.log10(v / axis.min) : v / axis.scale;
+}
+
+export function fromDisplay(axis: PlotAxis, d: number): number {
+  return axis.log ? axis.min * 10 ** d : d * axis.scale;
+}
+
+interface CurveFns {
+  panel: number;
+  fn: Fn;
+  domain?: [Fn, Fn];
+  at?: Fn;
+  stem?: Fn;
+}
 
 export class PlotModel {
   readonly sliders: PlotParam[];
   values: Record<string, number> = {};
   env: Env = {};
   private constants: Map<string, Fn>;
-  private curves: Map<string, { fn: Fn; domain?: [Fn, Fn]; at?: Fn }>;
-  private pointFns: Map<string, [Fn, Fn]>;
-  private lineFns: Map<string, Fn[]>;
+  private curves = new Map<string, CurveFns>();
+  private pointFns = new Map<string, { panel: number; x: Fn; y: Fn }>();
+  private lineFns = new Map<string, { panel: number; fns: Fn[] }>();
+  private impulseFns = new Map<string, { panel: number; at: Fn; weight: Fn }>();
 
   constructor(readonly data: PlotData) {
     this.sliders = data.params.filter((p) => p.expr === undefined);
     for (const p of this.sliders) this.values[p.name] = p.value!;
     this.constants = new Map(
-      data.params.filter((p) => p.expr !== undefined).map((p) => [p.name, parse(p.expr!).compile()]),
+      data.params.filter((p) => p.expr !== undefined).map((p) => [p.name, compile(p.expr!)]),
     );
-    this.curves = new Map(
-      data.f.map((c) => [c.id, {
-        fn: parse(c.expr).compile(),
-        domain: c.domain ? [parse(c.domain[0]).compile(), parse(c.domain[1]).compile()] : undefined,
-        at: c.at ? parse(c.at).compile() : undefined,
-      }]),
-    );
-    this.pointFns = new Map(data.points.map((p) => [p.id, [parse(p.x).compile(), parse(p.y).compile()]]));
-    this.lineFns = new Map((data.lines ?? []).map((l) => [l.id, l.coords.map((c) => parse(c).compile())]));
+    data.panels.forEach((panel, i) => {
+      for (const c of panel.f) {
+        this.curves.set(c.id, {
+          panel: i,
+          fn: compile(c.expr),
+          domain: c.domain ? [compile(c.domain[0]), compile(c.domain[1])] : undefined,
+          at: c.at ? compile(c.at) : undefined,
+          stem: c.stem ? compile(c.stem) : undefined,
+        });
+      }
+      for (const p of panel.points) this.pointFns.set(p.id, { panel: i, x: compile(p.x), y: compile(p.y) });
+      for (const l of panel.lines) this.lineFns.set(l.id, { panel: i, fns: l.coords.map(compile) });
+      for (const d of panel.impulses) {
+        this.impulseFns.set(d.id, { panel: i, at: compile(d.at), weight: compile(d.weight) });
+      }
+    });
     this.refresh();
   }
 
@@ -48,60 +79,90 @@ export class PlotModel {
     this.refresh();
   }
 
+  private yAxis(panel: number): PlotAxis {
+    return this.data.panels[panel].y;
+  }
+
+  /** The SI value of a curve at an SI x, NaN outside its domain. */
+  private value(c: CurveFns, xs: number): number {
+    if (c.domain && (xs < c.domain[0](this.env) || xs > c.domain[1](this.env))) return NaN;
+    return c.fn({ ...this.env, [this.data.x.var]: xs });
+  }
+
   /** y of a curve in display units at x in display units (NaN outside its domain). */
   y(curve: string, xDisplay: number): number {
-    const { x, y } = this.data;
     const c = this.curves.get(curve)!;
-    const xs = xDisplay * x.scale;
-    if (c.domain && (xs < c.domain[0](this.env) || xs > c.domain[1](this.env))) return NaN;
-    return c.fn({ ...this.env, [x.var]: xs }) / y.scale;
+    return toDisplay(this.yAxis(c.panel), this.value(c, fromDisplay(this.data.x, xDisplay)));
   }
 
   /** The curve's domain in display units, or the plot's x range. */
   domain(curve: string): [number, number] {
     const { x } = this.data;
     const d = this.curves.get(curve)!.domain;
-    return d ? [d[0](this.env) / x.scale, d[1](this.env) / x.scale] : [x.min / x.scale, x.max / x.scale];
+    const [lo, hi] = d ? [d[0](this.env), d[1](this.env)] : [x.min, x.max];
+    return [toDisplay(x, lo), toDisplay(x, hi)];
+  }
+
+  /** A sequence's sample positions (display units): multiples of its spacing in view. */
+  stems(curve: string): number[] {
+    const c = this.curves.get(curve)!;
+    if (!c.stem) return [];
+    const { x } = this.data;
+    const step = c.stem(this.env);
+    const [lo, hi] = c.domain ? [c.domain[0](this.env), c.domain[1](this.env)] : [x.min, x.max];
+    const out: number[] = [];
+    for (let k = Math.ceil(lo / step - 1e-9); k <= Math.floor(hi / step + 1e-9); k++) {
+      out.push(toDisplay(x, k * step));
+    }
+    return out;
   }
 
   /** Where a curve's inline label sits, in display units, if it has one. */
   labelAt(curve: string): [number, number] | null {
     const at = this.curves.get(curve)!.at;
     if (!at) return null;
-    const xd = at(this.env) / this.data.x.scale;
+    const xd = toDisplay(this.data.x, at(this.env));
     return [xd, this.y(curve, xd)];
   }
 
   /** A point's position in display units. */
   point(id: string): [number, number] {
-    const [fx, fy] = this.pointFns.get(id)!;
-    return [fx(this.env) / this.data.x.scale, fy(this.env) / this.data.y.scale];
+    const p = this.pointFns.get(id)!;
+    return [toDisplay(this.data.x, p.x(this.env)), toDisplay(this.yAxis(p.panel), p.y(this.env))];
   }
 
   /** A line's coordinates in display units, in the order of its `coords`. */
   line(id: string): number[] {
-    const line = this.data.lines.find((l) => l.id === id)!;
-    const fns = this.lineFns.get(id)!;
-    const { x, y } = this.data;
-    const scales = line.kind === 'x' ? [x.scale] : line.kind === 'y' ? [y.scale] : [x.scale, y.scale, x.scale, y.scale];
-    return fns.map((fn, i) => fn(this.env) / scales[i]);
+    const { panel, fns } = this.lineFns.get(id)!;
+    const line = this.data.panels[panel].lines.find((l) => l.id === id)!;
+    const [x, y] = [this.data.x, this.yAxis(panel)];
+    const axes = line.kind === 'x' ? [x] : line.kind === 'y' ? [y] : [x, y, x, y];
+    return fns.map((fn, i) => toDisplay(axes[i], fn(this.env)));
   }
 
-  /** Smallest y range (display units) containing every curve, sampled. */
-  extent(samples = 200): [number, number] | null {
+  /** An impulse's position and weight (arrow tip) in display units. */
+  impulse(id: string): [number, number] {
+    const d = this.impulseFns.get(id)!;
+    return [toDisplay(this.data.x, d.at(this.env)), toDisplay(this.yAxis(d.panel), d.weight(this.env))];
+  }
+
+  /** Smallest y range (display units) holding a panel's curves, sequences and
+   * impulses, sampled; sequences and impulses start at 0. */
+  extent(panel = 0, samples = 200): [number, number] | null {
     const { x } = this.data;
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (const id of this.curves.keys()) {
-      for (let i = 0; i <= samples; i++) {
-        const xd = (x.min + ((x.max - x.min) * i) / samples) / x.scale;
-        const v = this.y(id, xd);
-        if (Number.isFinite(v)) {
-          lo = Math.min(lo, v);
-          hi = Math.max(hi, v);
-        }
+    const p = this.data.panels[panel];
+    const values: number[] = [];
+    const [x0, x1] = [toDisplay(x, x.min), toDisplay(x, x.max)];
+    for (const c of p.f) {
+      if (c.stem) {
+        for (const xd of this.stems(c.id)) values.push(this.y(c.id, xd));
+        values.push(0);
+      } else {
+        for (let i = 0; i <= samples; i++) values.push(this.y(c.id, x0 + ((x1 - x0) * i) / samples));
       }
     }
-    return Number.isFinite(lo) ? [lo, hi] : null;
+    for (const d of p.impulses) values.push(this.impulse(d.id)[1], 0);
+    const finite = values.filter(Number.isFinite);
+    return finite.length ? [Math.min(...finite), Math.max(...finite)] : null;
   }
 }

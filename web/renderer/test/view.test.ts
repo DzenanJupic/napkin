@@ -100,15 +100,18 @@ describe('<napkin-view>', () => {
 describe('PlotModel', () => {
   const data: PlotData = {
     x: { var: 't', min: 0, max: 0.005, scale: 1e-3, unit: 's', label: 't', ticks: null },
-    y: { min: 0, max: 5, scale: 1, unit: 'V', label: 'u', auto: true, ticks: null },
     params: [
       { name: 'R', value: 1000, min: 100, max: 10000, unit: 'Ω' },
       { name: 'C', expr: '1u' },
       { name: 'tau', expr: 'R*C' },
     ],
-    f: [{ id: 'u', expr: '5*(1 - exp(-t/tau))', label: 'u', color: '#000', style: 'solid', domain: ['0', '4ms'], at: 'tau' }],
-    points: [{ id: 'p', x: 'tau', y: '5*(1 - exp(-1))', label: '\\tau' }],
-    lines: [{ id: 'T', kind: 'segment', coords: ['0', '1', 'tau', '1'], style: 'dim', label: '\\tau' }],
+    panels: [{
+      y: { min: 0, max: 5, scale: 1, unit: 'V', label: 'u', auto: true, ticks: null },
+      f: [{ id: 'u', expr: '5*(1 - exp(-t/tau))', label: 'u', color: '#000', style: 'solid', domain: ['0', '4ms'], at: 'tau' }],
+      points: [{ id: 'p', x: 'tau', y: '5*(1 - exp(-1))', label: '\\tau' }],
+      lines: [{ id: 'T', kind: 'segment', coords: ['0', '1', 'tau', '1'], style: 'dim', label: '\\tau' }],
+      impulses: [],
+    }],
     legend: false,
   };
 
@@ -135,5 +138,40 @@ describe('PlotModel', () => {
     expect(model.labelAt('u')![0]).toBeCloseTo(1);
     model.set('R', 3000);
     expect(model.line('T')).toEqual([0, 1, expect.closeTo(3), 1]);
+  });
+});
+
+describe('PlotModel with log axes, sequences and impulses', () => {
+  const data: PlotData = {
+    x: { var: 'n', min: 1, max: 1000, scale: 1, unit: null, label: 'n', log: true, ticks: [[1, '10^{0}'], [1000, '10^{3}']] },
+    params: [{ name: 'a', value: 0.5, min: 0.1, max: 0.9 }],
+    panels: [
+      {
+        y: { min: 0.01, max: 100, scale: 1, unit: null, label: '', log: true, auto: true, ticks: null },
+        f: [{ id: 'g', expr: '1/n', label: 'g', color: '#000', style: 'solid' }],
+        points: [], lines: [], impulses: [],
+      },
+      {
+        y: { min: -1, max: 1, scale: 1, unit: null, label: '', auto: true, ticks: null },
+        f: [{ id: 'x', expr: 'a^n', label: 'x', color: '#000', style: 'solid', stem: '1', domain: ['1', '5'] }],
+        points: [], lines: [], impulses: [{ id: 'd', at: '10', weight: '-a', label: '(a)' }],
+      },
+    ],
+    legend: false,
+  };
+
+  it('works in log10 on a log axis', () => {
+    const model = new PlotModel(data);
+    expect(model.domain('g')).toEqual([0, 3]);
+    expect(model.y('g', 2)).toBeCloseTo(0); // 1/100 sits on the axis minimum, 0.01
+  });
+
+  it('places stems at multiples of the spacing and impulses at their weight', () => {
+    const model = new PlotModel(data);
+    expect(model.stems('x').map((d) => 10 ** d)).toEqual([1, 2, 3, 4, 5].map((n) => expect.closeTo(n)));
+    expect(model.impulse('d')).toEqual([1, -0.5]);
+    const [lo, hi] = model.extent(1)!;
+    expect(lo).toBeCloseTo(-0.5);
+    expect(hi).toBeCloseTo(0.5);
   });
 });
