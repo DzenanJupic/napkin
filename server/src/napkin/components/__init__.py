@@ -15,11 +15,11 @@ from .pinout import Pinout
 from .plot import Plot
 from .tikz import Tikz
 from .timing import Timing
-from .transfer import Bode, Nyquist, Pz
+from .transfer import Bode, Nyquist, Pz, Rlocus
 
 COMPONENTS: dict[str, type[Component]] = {
-    c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Table, Kmap, Timing,
-                        Logic)}
+    c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Table, Kmap,
+                        Timing, Logic)}
 KINDS = tuple(COMPONENTS)
 
 

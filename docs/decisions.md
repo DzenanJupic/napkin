@@ -340,3 +340,17 @@ history.
   dependency, orthogonal routing that ignores gate pins), Lcapy (no logic
   gates), and circuitikz's own relative placement (overlaps as soon as
   subtrees are taller than a pin pitch).
+- **`rlocus` computes branches and landmarks numerically** from the rational
+  H at its params' values: the roots of D + K·N over a geometric K grid,
+  refined until no visible root moves more than 1/150 of the view per step,
+  and matched step to step by minimum-cost assignment (SciPy), so branches
+  stay continuous through breakaway points. The landmarks are exact.
+  Breakaway points are the roots of D′N − DN′ with real K > 0. Crossings of
+  the jω axis are the real roots of Im(D(jω)·N̄(jω)), and for H(z), crossings
+  of the unit circle are refined sign changes. These are the numbers an exam
+  asks for, so they are clickable with their K. H is written without K, so
+  the sweep variable is never ambiguous. Lines are cut at the view in
+  Python: pgfplots clips them but TikZ still counts the clipped part
+  towards the bounding box (this also fixed nyquist's margins).
+  *Rejected:* python-control's `root_locus` (matplotlib output, no
+  landmarks), and sketching from the rules (approximate by construction).

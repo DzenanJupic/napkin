@@ -1,5 +1,5 @@
 """Transfer functions (napkin.tf) and the components drawn from them:
-bode, nyquist, pz."""
+bode, nyquist, pz, rlocus."""
 
 import re
 
@@ -105,6 +105,10 @@ async def test_bode_several_functions_in_hertz(env):
     ("bode", {"H": "1/(1 + s)", "lines": {"fc": {"x": "wc"}}}, "lines.fc: column 1: unknown name `wc`"),
     ("nyquist", {"H": "1/(1 + s)", "w": [0, 10]}, "w: expected 0 < min < max"),
     ("pz", {"H": "exp(-s*T)", "params": {"T": 1}}, "H: H has neither poles nor zeros"),
+    ("rlocus", {"H": "K/(s*(s + 1))"}, "H: H is the open loop without the gain"),
+    ("rlocus", {"H": "exp(-s*T)/(s + 1)", "params": {"T": 1}}, "H: needs a rational H"),
+    ("rlocus", {"H": "s^2/(s + 1)"}, "H: H has more zeros (2) than poles (1)"),
+    ("rlocus", {"H": "1/(s + 1)", "K": [1, -2]}, "K[1]: a gain must be positive"),
 ])
 async def test_errors_name_the_field(env, kind, spec, message):
     with pytest.raises(SpecError, match=re.escape(message)):
@@ -133,3 +137,49 @@ async def test_pz_multiplicity_and_info(env):
     info = (await pz.render(discrete, Theme())).info
     assert info["p1"].summary == "pole at 0.5 + 0.5j (|z| = 0.7071)"
     assert "circle[radius=1]" in pz.tex(discrete, Theme())
+
+
+def test_rational_folds_the_gain_into_the_numerator():
+    num, den = tf.parse("2*(s + 1)/(s*(s + 3)^2)", []).rational({})
+    np.testing.assert_allclose(num, [2, 2])
+    np.testing.assert_allclose(den, [1, 6, 9, 0])
+
+
+async def test_rlocus_landmarks(env):
+    rlocus = COMPONENTS["rlocus"](env)
+    spec = rlocus.normalize({"H": "1/(s*(s + 1)*(s + 2))", "K": [1, 10]})
+    locus = rlocus._locus(spec)
+    assert locus.centroid == pytest.approx(-1) and locus.angles == pytest.approx([60, 180, 300])
+    (s, k), = locus.breakaways
+    assert s.real == pytest.approx(-1 + 1 / np.sqrt(3)) and k == pytest.approx(0.3849, abs=1e-4)
+    (s, k), = locus.crossings
+    assert s == pytest.approx(1j * np.sqrt(2)) and k == pytest.approx(6)
+    # every sample is a closed-loop pole set of its gain, and branches move continuously
+    for col, gain in zip(locus.branches.T[::40], locus.gains[::40], strict=True):
+        char = np.polyadd([1, 3, 2, 0], [gain])
+        assert np.abs(np.polyval(char, col)).max() < 1e-6 * max(1, gain)
+    assert [locus.stable(roots) for _, roots in locus.marked] == [True, False]
+    info = (await rlocus.render(spec, Theme())).info
+    assert info["c1"].summary == "crosses the jω axis at ±1.414j for K = 6"
+    assert info["K1"].summary.startswith("K = 1: closed-loop poles -0.3376 ± 0.5623j")
+    assert info["K2"].summary.endswith("(unstable)")
+    assert info["b3"].summary.startswith("from the pole at")
+
+
+async def test_rlocus_discrete_crosses_the_unit_circle(env):
+    rlocus = COMPONENTS["rlocus"](env)
+    locus = rlocus._locus(rlocus.normalize({"H": "(z + 0.5)/((z - 1)*(z - 0.4))"}))
+    assert [k for _, k in locus.crossings] == pytest.approx([1.2, 5.6])
+    assert locus.crossings[0][0] == pytest.approx(0.1 + 1j * np.sqrt(0.99))
+    tex = rlocus.tex(rlocus.normalize({"H": "(z + 0.5)/((z - 1)*(z - 0.4))"}), Theme())
+    assert "circle[radius=1]" in tex
+
+
+def test_clip_cuts_polylines_at_the_view():
+    from napkin.components.transfer import _clip
+
+    h = np.array([-3 + 0j, -1, 0.5, 2, 3, 0.5j])
+    out = _clip(h, ((-1, 1), (-1, 1)))
+    assert np.isnan(out[0]) and np.isnan(out[4])
+    np.testing.assert_allclose(out[[1, 2, 3, 5, 6]], [-1, 0.5, 1, 1 + 1j / 3, 0.5j])
+    assert len(out) == 7  # 3 → 0.5j re-enters the view at 1 + j/3

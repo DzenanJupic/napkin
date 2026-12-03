@@ -48,6 +48,8 @@ EXPECTED_IDS = {
                    *(f"MISO.{k}" for k in range(8))},
     "timing/handshake": {"clk", "addr", "data", "req", "ack", "addr.0", "data.0"},
     "logic/mux": {"S", "A", "B", "g1", "g2", "Y"},
+    "rlocus/third-order": {"p1", "p2", "p3", "b1", "b2", "b3", "asym", "bp1", "c1", "K1"},
+    "rlocus/with-zero": {"p1", "p2", "z1", "b1", "b2", "bp1", "bp2"},
     "logic/full-adder": {"A", "B", "Cin", "P", "S", "g1", "g2", "Cout"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
     "tikz/unit-circle": {"P", "cos", "sin"},

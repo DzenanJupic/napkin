@@ -1,0 +1,5 @@
+kind: rlocus
+id: rl
+title: Root locus of a type-1 plant
+H: 1/(s*(s + 1)*(s + 2))
+K: [1]

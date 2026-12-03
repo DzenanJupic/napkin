@@ -15,7 +15,8 @@ click, select, drag and move sliders there; you get that back as text.
 - Behaviour over time or frequency (charging curves, filters, signals): a plot,
   with sliders for the parameters the user is curious about.
 - A transfer function: `bode` (with sliders), `nyquist` for stability, `pz`
-  for its poles and zeros. Write H(s) and let napkin compute the curves.
+  for its poles and zeros, `rlocus` for a gain sweep. Write H(s) and let
+  napkin compute the curves.
 - Digital logic: `table` and `kmap` from a boolean expression (napkin finds
   the minimal groups), `logic` for its gate circuit, `timing` for buses and
   protocols (WaveDrom's WaveJSON).

@@ -12,15 +12,14 @@
 
 ## Phase 4: Coverage — every figure in an EE script
 
-Done: plot panels, log axes and sequences; `bode`, `nyquist`, `pz`; `table`,
-`kmap`, `timing`, `logic` (gates).
+Done: plot panels, log axes and sequences; `bode`, `nyquist`, `pz`, `rlocus`;
+`table`, `kmap`, `timing`, `logic` (gates).
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
 | Schematics, transistor circuits, equivalent circuits | `circuit` | Lcapy → circuitikz |
 | Registers, flip-flops, counters | `logic` (sequential) | circuitikz flip-flop shapes |
 | Phasor diagrams, unit circle (now via `tikz`) | `phasor` | JSXGraph (draggable) / TikZ |
-| Root locus | `rlocus` | NumPy → plot |
 | Phase portraits, vector fields | `field` | NumPy (RK4, streamlines) → plot |
 | Field lines, equipotentials | `field` | NumPy → SVG |
 | Block diagrams, signal-flow graphs | `blocks` | TikZ templates or D2 (decide) |

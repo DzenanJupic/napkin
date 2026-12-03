@@ -132,6 +132,27 @@ class TransferFunction:
             (zeros if f.power > 0 else poles).extend(list(np.roots(coeffs)) * abs(f.power))
         return np.array(zeros, dtype=complex), np.array(poles, dtype=complex)
 
+    def rational(self, env: dict[str, float], path: str = "H") -> tuple[np.ndarray, np.ndarray]:
+        """(numerator, denominator) coefficients, highest power first, at the params'
+        values; the constant gain goes into the numerator. Delays have none."""
+        sp = _sympy()
+        x = sp.Symbol(self.var)
+        values = {sp.Symbol(n, real=True): v for n, v in env.items() if n in self.params}
+        num, den = np.array([1.0]), np.array([1.0])
+        for f in self.factors:
+            if isinstance(f.base, sp.exp):
+                raise SpecError("needs a rational H, without a delay exp(-s*T)", path)
+            if f.base.has(x):
+                coeffs = np.array([float(c) for c in sp.Poly(f.base.subs(values), x).all_coeffs()])
+            else:
+                coeffs = np.array([float(f.base.subs(values))])
+            for _ in range(abs(f.power)):
+                if f.power > 0:
+                    num = np.polymul(num, coeffs)
+                else:
+                    den = np.polymul(den, coeffs)
+        return num, den
+
     def response(self, axis: str = OMEGA, hertz: bool = False) -> tuple[str, str]:
         """(magnitude in dB, phase in degrees) as expressions in `axis` and the
         params, for s = jω; ω = 2π·axis when `hertz`. Only for H(s)."""

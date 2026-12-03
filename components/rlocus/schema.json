@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rlocus",
+  "description": "Root locus of 1 + K\u00b7H = 0 for K from 0 to infinity.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "rlocus"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "H": {
+      "type": "string",
+      "description": "The open loop H(s) or H(z) without the gain K, as for bode."
+    },
+    "K": {
+      "description": "Gains whose closed-loop poles are marked.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/gain"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gain"
+          },
+          "minItems": 1
+        }
+      ]
+    },
+    "params": {
+      "$ref": "napkin:plot#/$defs/params"
+    }
+  },
+  "required": [
+    "H"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "gain": {
+      "type": [
+        "number",
+        "string"
+      ],
+      "errorMessage": "expected a gain: a number, SI literal or expression"
+    }
+  }
+}
