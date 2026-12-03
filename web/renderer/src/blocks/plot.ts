@@ -4,12 +4,19 @@
 // decade ticks.
 
 import JXG from 'jsxgraph';
-import { fromDisplay, PlotModel, toDisplay } from '../plotmodel';
+import { equalUnits, fromDisplay, PlotModel, toDisplay } from '../plotmodel';
 import { renderTex } from '../tex';
-import type { BlockContext, BlockItem, BlockRenderer, PlotAxis, PlotData, PlotLine, PlotPanel, PlotTick } from '../types';
+import type {
+  BlockContext, BlockItem, BlockRenderer, PlotArc, PlotAxis, PlotData, PlotLine, PlotPanel, PlotTick,
+} from '../types';
 import { formatSI } from '../units';
 
 const PARAM_INTERVAL = 120; // ms between slider reports while dragging
+const ASPECT = [1, 2.4]; // board width / height an equal-aspect plot may take
+const MIN_SWEEP = (0.5 * Math.PI) / 180; // an arc this small is not drawn
+const GROW_PAD = 0.1; // of the shapes' span, added when an equal-aspect view grows
+const LABEL_OUT = 1.35; // an arc's label sits at this many radii
+const LABEL_GAP = 4; // px between a segment and its label
 
 const CURVE_STYLES = {
   solid: { strokeWidth: 2.5, dash: 0 },
@@ -51,6 +58,11 @@ export class PlotBlock implements BlockRenderer {
       const ylabel = div('nk-axis-label nk-ylabel', panel.y.label ? renderTex(panel.y.label) : '');
       const host = div('nk-board');
       host.id = `nk-board-${++boards}`;
+      if (data.aspect === 'equal') {
+        host.classList.add('nk-equal');
+        const ratio = span(data.x) / span(panel.y);
+        host.style.aspectRatio = String(Math.min(Math.max(ratio, ASPECT[0]), ASPECT[1]));
+      }
       frame.append(ylabel, host);
       if (i === data.panels.length - 1) frame.append(div('nk-axis-label nk-xlabel', renderTex(data.x.label)));
       this.element.append(frame);
@@ -75,8 +87,11 @@ export class PlotBlock implements BlockRenderer {
     const [y0, y1] = [toDisplay(y, y.min), toDisplay(y, y.max)];
     // Room left of and below the data for the axes' tick labels, in pixels.
     const room = { x: last ? 24 : 6, y: 38 };
-    const [padL, padR] = edgePads(x1 - x0, host.clientWidth || 600, room.y, 0.02);
-    const [padB, padT] = edgePads(y1 - y0, host.clientHeight || 375, room.x, 0.03);
+    const [w, h] = [host.clientWidth || 600, host.clientHeight || 375];
+    const [padL, padR] = edgePads(x1 - x0, w, room.y, 0.02);
+    const [padB, padT] = edgePads(y1 - y0, h, room.x, 0.03);
+    let box: [number, number, number, number] = [x0 - padL, y1 + padT, x1 + padR, y0 - padB];
+    if (data.aspect === 'equal') box = equalUnits(box, w, h);
     // A box (grid) keeps the axes at the data's lower and left edges, like the
     // static figure; middle axes stay at 0 and stick to the edge when 0 leaves the view.
     const comma = this.ctx.theme.decimal === 'comma';
@@ -102,7 +117,7 @@ export class PlotBlock implements BlockRenderer {
       };
     };
     const board = JXG.JSXGraph.initBoard(host.id, {
-      boundingbox: [x0 - padL, y1 + padT, x1 + padR, y0 - padB],
+      boundingbox: box,
       axis: true,
       defaultAxes: { x: axisFor(x, last, 'x'), y: axisFor(y, true, 'y') },
       keepAspectRatio: false,
@@ -115,6 +130,7 @@ export class PlotBlock implements BlockRenderer {
     this.ticks(board, 'x', x, last, grid ? padB : null);
     this.ticks(board, 'y', y, true, grid ? padL : null);
     for (const line of panel.lines) this.line(board, line);
+    for (const arc of panel.arcs ?? []) this.arc(board, arc);
     for (const curve of panel.f) {
       const style = CURVE_STYLES[curve.style ?? 'solid'];
       const attrs = { strokeColor: curve.color, highlightStrokeColor: curve.color, name: '' };
@@ -230,18 +246,19 @@ export class PlotBlock implements BlockRenderer {
     });
   }
 
-  /** A helper line (dashed, grey), dimension arrow or plain line. */
+  /** A helper line (dashed, grey), dimension arrow, plain line or arrow. */
   private line(board: JXG.Board, line: PlotLine): void {
     const model = this.model!;
     const c = (i: number) => () => model.line(line.id)[i];
+    const width = line.style === 'arrow' ? 2.2 : 1.2;
     const attrs = {
-      strokeColor: line.style === 'helper' ? this.ctx.theme.helper : '#111',
-      strokeWidth: 1.2,
+      strokeColor: line.color,
+      strokeWidth: width,
       dash: line.style === 'helper' ? 2 : 0,
       fixed: true,
       highlight: false,
       firstArrow: line.style === 'dim',
-      lastArrow: line.style === 'dim',
+      lastArrow: line.style === 'arrow' ? { type: 2, size: 7 } : line.style === 'dim',
     };
     let el: JXG.GeometryElement;
     if (line.kind === 'segment') {
@@ -252,10 +269,30 @@ export class PlotBlock implements BlockRenderer {
       el = board.create('line', [[0, c(0)], [1, c(0)]], attrs);
     }
     el.on('down', () => this.ctx.select([line.id], false));
-    this.mark(line.id, el, 1.2);
+    this.mark(line.id, el, width);
     if (!line.label) return;
     const label = { display: 'html', fixed: true, highlight: false, cssStyle: 'padding: 2px 4px' } as const;
-    if (line.kind === 'segment') {
+    if (line.kind === 'segment' && line.side) {
+      // Beside the segment (at `pos`, default the middle), on the given side
+      // seen along it; the gap is in pixels, so it holds for unequal axis units.
+      const normal = () => {
+        const [dx, dy] = [(c(2)() - c(0)()) * board.unitX, (c(3)() - c(1)()) * board.unitY];
+        const n = Math.hypot(dx, dy) || 1;
+        const sign = line.side === 'left' ? 1 : -1;
+        return [(-dy / n) * sign, (dx / n) * sign];
+      };
+      const [nx, ny] = normal();
+      const at = (i: number) => () => {
+        const n = normal();
+        const unit = i === 0 ? board.unitX : board.unitY;
+        return c(i)() + (line.pos ?? 0.5) * (c(i + 2)() - c(i)()) + (n[i] * LABEL_GAP) / unit;
+      };
+      board.create('text', [at(0), at(1), renderTex(line.label)], {
+        ...label, strokeColor: line.color,
+        anchorX: nx > 0.38 ? 'left' : nx < -0.38 ? 'right' : 'middle',
+        anchorY: ny > 0.38 ? 'bottom' : ny < -0.38 ? 'top' : 'middle',
+      });
+    } else if (line.kind === 'segment') {
       const [x1, y1, x2, y2] = [c(0), c(1), c(2), c(3)];
       const vertical = Math.abs(x2() - x1()) < Math.abs(y2() - y1()) * 1e-9 + 1e-12;
       board.create('text', [() => (x1() + x2()) / 2, () => (y1() + y2()) / 2, renderTex(line.label)], {
@@ -269,6 +306,23 @@ export class PlotBlock implements BlockRenderer {
         ...label, anchorX: line.kind === 'x' ? 'left' : 'middle', anchorY: line.kind === 'x' ? 'middle' : 'bottom',
       });
     }
+  }
+
+  /** An angle mark: the short arc from `from` to `to`, arrowhead at `to`;
+   * hidden while the two directions agree. */
+  private arc(board: JXG.Board, arc: PlotArc): void {
+    const model = this.model!;
+    const visible = () => Math.abs(model.arc(arc.id).sweep) > MIN_SWEEP;
+    const at = (t: number, scale: number, i: number) => visible() ? model.arcPoint(arc.id, t, scale)[i] : NaN;
+    const curve = board.create('curve', [(t: number) => at(t, 1, 0), (t: number) => at(t, 1, 1), 0, 1], {
+      strokeColor: '#111', strokeWidth: 1.2, fixed: true, highlight: false, lastArrow: { type: 2, size: 4 },
+    }) as JXG.Curve;
+    curve.on('down', () => this.ctx.select([arc.id], false));
+    this.mark(arc.id, curve, 1.2);
+    if (!arc.label) return;
+    board.create('text', [() => at(0.5, LABEL_OUT, 0), () => at(0.5, LABEL_OUT, 1), renderTex(arc.label)], {
+      display: 'html', fixed: true, highlight: false, anchorX: 'middle', anchorY: 'middle',
+    });
   }
 
   private mark(id: string, el: JXG.GeometryElement, width: number): void {
@@ -330,11 +384,25 @@ export class PlotBlock implements BlockRenderer {
     }
   }
 
-  /** Redraw after a slider move; grow (never shrink) an automatic y range. */
+  /** Redraw after a slider move; grow (never shrink) an automatic y range,
+   * and an equal-aspect view to keep its shapes in sight. */
   private redraw(data: PlotData): void {
     if (!this.model) return;
     this.boards.forEach((board, i) => {
-      if (data.panels[i].y.auto) {
+      if (data.aspect === 'equal') {
+        const shapes = this.model!.shapes(i);
+        const [left, top, right, bottom] = board.getBoundingBox();
+        if (shapes) {
+          const [x0, x1, y0, y1] = shapes;
+          if (x0 < left || x1 > right || y0 < bottom || y1 > top) {
+            const pad = GROW_PAD * Math.max(x1 - x0, y1 - y0);
+            const box: [number, number, number, number] = [
+              Math.min(left, x0 - pad), Math.max(top, y1 + pad), Math.max(right, x1 + pad), Math.min(bottom, y0 - pad),
+            ];
+            board.setBoundingBox(equalUnits(box, board.canvasWidth, board.canvasHeight));
+          }
+        }
+      } else if (data.panels[i].y.auto) {
         const extent = this.model!.extent(i);
         const [left, top, right, bottom] = board.getBoundingBox();
         if (extent) {
@@ -389,6 +457,10 @@ function commaLabels(this: unknown, tick: unknown, zero: unknown, value: unknown
 function edgePads(span: number, size: number, px: number, after: number): [number, number] {
   const before = (px * (1 + after) * span) / Math.max(size - px, 1);
   return [before, span * after];
+}
+
+function span(axis: PlotAxis): number {
+  return toDisplay(axis, axis.max) - toDisplay(axis, axis.min);
 }
 
 function div(className: string, html = ''): HTMLDivElement {

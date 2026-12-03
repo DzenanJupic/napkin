@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "phasor",
+  "description": "A phasor diagram: phasors in polar or cartesian form or as sums (drawn head to tail), angles between them, params as sliders.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "phasor"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "params": {
+      "$ref": "napkin:plot#/$defs/params"
+    },
+    "phasors": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected [re, im], {mag, angle} (angle in degrees), {re, im} or {sum: [names]}, each object with optional from, scale, label, color",
+        "oneOf": [
+          {
+            "$ref": "napkin:plot#/$defs/point"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mag": {
+                "$ref": "napkin:plot#/$defs/value"
+              },
+              "angle": {
+                "$ref": "napkin:plot#/$defs/value",
+                "description": "in degrees, counter-clockwise from the real axis"
+              },
+              "from": {
+                "$ref": "napkin:plot#/$defs/name",
+                "description": "start at this phasor's tip (default: the origin)"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "draw this quantity (phasors sharing the first letter, or a sum) ×scale; default: 1, or a round factor if it would be tiny"
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "color": {
+                "$ref": "napkin:plot#/$defs/color"
+              }
+            },
+            "required": [
+              "mag"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "re": {
+                "$ref": "napkin:plot#/$defs/value"
+              },
+              "im": {
+                "$ref": "napkin:plot#/$defs/value"
+              },
+              "from": {
+                "$ref": "napkin:plot#/$defs/name",
+                "description": "start at this phasor's tip (default: the origin)"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "draw this quantity (phasors sharing the first letter, or a sum) ×scale; default: 1, or a round factor if it would be tiny"
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "color": {
+                "$ref": "napkin:plot#/$defs/color"
+              }
+            },
+            "required": [
+              "re",
+              "im"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sum": {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/name"
+                },
+                "minItems": 2,
+                "description": "drawn head to tail, in this order"
+              },
+              "from": {
+                "$ref": "napkin:plot#/$defs/name",
+                "description": "start at this phasor's tip (default: the origin)"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "draw this quantity (phasors sharing the first letter, or a sum) ×scale; default: 1, or a round factor if it would be tiny"
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "color": {
+                "$ref": "napkin:plot#/$defs/color"
+              }
+            },
+            "required": [
+              "sum"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "angles": {
+      "type": "object",
+      "description": "name → [A, B]: the angle from phasor A to phasor B, marked by an arc.",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected [A, B], two phasor names",
+        "type": "array",
+        "items": {
+          "$ref": "napkin:plot#/$defs/name"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  },
+  "required": [
+    "phasors"
+  ],
+  "additionalProperties": false
+}

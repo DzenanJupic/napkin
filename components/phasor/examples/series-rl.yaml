@@ -1,0 +1,15 @@
+kind: phasor
+id: rl
+title: Series RL, current as reference
+params:
+  R: 100
+  L: [300mH, 50mH, 1H]
+  w: 2*pi*50
+  I0: 1
+phasors:
+  I: [I0, 0]
+  UR: {mag: R*I0, angle: 0}
+  UL: {mag: w*L*I0, angle: 90}
+  U: {sum: [UR, UL]}
+angles:
+  phi: [I, U]

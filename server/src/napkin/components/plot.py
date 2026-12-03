@@ -2,7 +2,8 @@
 
 A plot is one or more panels stacked over a shared x axis and shared params.
 A panel holds curves (continuous, or stems for sequences), points, helper
-lines and Dirac impulses. Either axis may be logarithmic.
+lines and arrows, angle arcs and Dirac impulses. Either axis may be
+logarithmic; `aspect: equal` draws both linear axes to one scale.
 
 The server computes the layout (ranges, SI axis scaling, ticks, labels) once;
 the browser draws with JSXGraph and re-evaluates expressions as sliders move.
@@ -26,16 +27,19 @@ from .base import Component, Info, Rendered
 
 SAMPLES = 800  # enough for ~40 periods of a carrier in view
 MAX_STEMS = 400
-PANEL_KEYS = ("y", "f", "points", "lines", "impulses")
+ARC_SAMPLES = 48
+ARC_LABEL = 1.35  # an arc's label sits at this many radii (as in the browser)
+PANEL_KEYS = ("y", "f", "points", "lines", "arcs", "impulses")
 
 STYLES_TEX = {
     "solid": "line width=1pt", "dashed": "dashed, line width=1pt",
     "dotted": "dotted, line width=1pt", "thin": "line width=0.5pt", "bold": "line width=1.8pt",
 }
 LINES_TEX = {
-    "helper": "napkinhelper, line width=0.5pt, dashed",
+    "helper": "line width=0.5pt, dashed",
     "dim": "<->, >={Stealth[length=2mm]}, line width=0.5pt",
     "solid": "line width=0.5pt",
+    "arrow": "-{Stealth[length=2.6mm]}, line width=1pt",
 }
 
 
@@ -109,13 +113,40 @@ class Point:
 
 @dataclass
 class Line:
-    """A helper line or dimension arrow: vertical (x), horizontal (y) or a segment."""
+    """A helper line, dimension arrow or arrow: vertical (x), horizontal (y) or a segment."""
 
     id: str
     kind: str  # x | y | segment
     coords: tuple[expr.Expr, ...]  # (x,) | (y,) | (x1, y1, x2, y2)
     style: str
     label: str | None
+    color: int | str | None = None  # palette index, accent or helper; None: by style
+    side: str | None = None  # left | right of a segment, seen along it; None: above or right
+    pos: float | None = None  # where along a segment its label sits (0 to 1); None: middle
+
+
+@dataclass
+class Arc:
+    """An angle mark: a circular arc around `at` from angle `start` to `end`
+    (radians) the short way round, with an arrowhead at `end`."""
+
+    id: str
+    at: tuple[expr.Expr, expr.Expr]
+    r: expr.Expr
+    start: expr.Expr
+    end: expr.Expr
+    label: str | None
+
+    def points(self, env: dict[str, float], samples: int = ARC_SAMPLES) -> np.ndarray:
+        """Points along the arc, shape (samples + 1, 2), in SI units."""
+        cx, cy, r, a, b = (e.value(env) for e in (*self.at, self.r, self.start, self.end))
+        t = a + sweep(a, b) * np.linspace(0, 1, samples + 1)
+        return np.column_stack((cx + r * np.cos(t), cy + r * np.sin(t)))
+
+
+def sweep(a: float, b: float) -> float:
+    """The signed angle from direction a to direction b the short way, in (-pi, pi]."""
+    return math.atan2(math.sin(b - a), math.cos(b - a))
 
 
 @dataclass
@@ -150,6 +181,7 @@ class Panel:
     curves: list[Curve]
     points: list[Point] = field(default_factory=list)
     lines: list[Line] = field(default_factory=list)
+    arcs: list[Arc] = field(default_factory=list)
     impulses: list[Impulse] = field(default_factory=list)
 
 
@@ -170,6 +202,7 @@ class Model:
     legend: bool | None
     axes: str | None  # overrides the theme
     title: str | None
+    aspect: str | None = None  # equal: one scale for both axes
 
     @property
     def curves(self) -> list[Curve]:
@@ -280,7 +313,14 @@ def _line(lid: str, ln: dict[str, Any], path: str, names: set[str]) -> Line:
     else:
         kind = "x" if "x" in ln else "y"
         coords = (_parse(ln[kind], path, names),)
-    return Line(lid, kind, coords, ln.get("style", "helper"), ln.get("label"))
+    return Line(lid, kind, coords, ln.get("style", "helper"), ln.get("label"), ln.get("color"),
+                ln.get("side"), ln.get("pos"))
+
+
+def _arc(aid: str, raw: dict[str, Any], path: str, names: set[str]) -> Arc:
+    cx, cy = (_parse(v, f"{path}.at", names) for v in raw["at"])
+    return Arc(aid, (cx, cy), *(_parse(raw[k], f"{path}.{k}", names) for k in ("r", "from", "to")),
+               raw.get("label"))
 
 
 def _impulse(iid: str, raw: Any, path: str, names: set[str]) -> Impulse:
@@ -317,6 +357,7 @@ def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, flo
               _ticks(ys.get("ticks"), f"{prefix}y.ticks", names), log),
         curves, points,
         [_line(lid, ln, f"{prefix}lines.{lid}", names) for lid, ln in raw.get("lines", {}).items()],
+        [_arc(aid, a, f"{prefix}arcs.{aid}", names) for aid, a in raw.get("arcs", {}).items()],
         impulses)
 
 
@@ -351,6 +392,10 @@ def build_model(spec: dict[str, Any]) -> Model:
     xlog = bool(xs.get("log"))
     if xlog and xmin <= 0:
         raise SpecError(f"a log axis needs min above 0 (got {xmin:g})", "x.min")
+    aspect = spec.get("aspect")
+    if aspect == "equal" and (xlog or any(p.get("y", {}).get("log")
+                                          for p in spec.get("panels", [spec]))):
+        raise SpecError("aspect: equal needs linear axes", "aspect")
     if "panels" in spec:
         panels = [_panel(p, f"panels[{i}].", names, env, var)
                   for i, p in enumerate(spec["panels"])]
@@ -358,7 +403,7 @@ def build_model(spec: dict[str, Any]) -> Model:
         panels = [_panel(spec, "", names, env, var)]
     seen: set[str] = set()
     for p in panels:
-        for el in (*p.curves, *p.points, *p.lines, *p.impulses):
+        for el in (*p.curves, *p.points, *p.lines, *p.arcs, *p.impulses):
             if el.id in seen:
                 raise SpecError(f"`{el.id}` names two things; ids must be unique in a plot",
                                 "panels" if "panels" in spec else None)
@@ -368,6 +413,7 @@ def build_model(spec: dict[str, Any]) -> Model:
         xlabel=xs.get("label") or default_label(var),
         xticks=_ticks(xs.get("ticks"), "x.ticks", names), xlog=xlog, params=params, env=env,
         panels=panels, legend=spec.get("legend"), axes=spec.get("axes"), title=spec.get("title"),
+        aspect=aspect,
     )
     _check_stems(model, {p.name for p in params if p.slider})
     return model
@@ -494,12 +540,26 @@ def build_layout(model: Model, theme: Theme) -> Layout:
                   [_panel_layout(model, p, x, theme) for p in model.panels])
 
 
-def curve_color(curve: Curve, index: int, theme: Theme) -> str:
-    if curve.color == "accent":
+INK = "#111111"  # lines without a colour
+
+
+def palette_color(color: int | str | None, theme: Theme, default: str) -> str:
+    """A palette index, `accent` or `helper` as a colour; `default` for None."""
+    if color is None:
+        return default
+    if color == "accent":
         return theme.accent
-    if curve.color == "helper":
+    if color == "helper":
         return theme.helper
-    return theme.color(index if curve.color is None else int(curve.color))
+    return theme.color(int(color))
+
+
+def curve_color(curve: Curve, index: int, theme: Theme) -> str:
+    return palette_color(curve.color, theme, theme.color(index))
+
+
+def line_color(line: Line, theme: Theme) -> str:
+    return palette_color(line.color, theme, theme.helper if line.style == "helper" else INK)
 
 
 def break_poles(y: np.ndarray, lo: float, hi: float) -> np.ndarray:
@@ -575,19 +635,29 @@ class Plot(Component):
                 info[pt.id] = Info(pt.id, f"point ({pt.x.src}, {pt.y.src})")
             for ln in panel.lines:
                 info[ln.id] = Info(ln.id, f"{ln.style} line" + (f" {ln.label}" if ln.label else ""))
+            for arc in panel.arcs:
+                deg = math.degrees(sweep(*(model.value(e) for e in (arc.start, arc.end))))
+                info[arc.id] = Info(arc.id, f"angle {deg:.3g}°")
             for imp in panel.impulses:
                 info[imp.id] = Info(imp.id, f"Dirac impulse at {imp.x.src}, "
                                             f"weight {imp.weight.src}")
             panels.append({
                 "y": {"min": pl.ymin, "max": pl.ymax, "scale": pl.yscale, "unit": panel.y.unit,
                       "label": pl.ylabel, "log": panel.y.log,
-                      "auto": panel.y.min is None or panel.y.max is None,
+                      # An equal-aspect view keeps its range: growing y would distort it.
+                      "auto": (panel.y.min is None or panel.y.max is None)
+                      and model.aspect != "equal",
                       "ticks": layout.ticks("y", i)},
                 "f": curves,
                 "points": [{"id": pt.id, "x": pt.x.src, "y": pt.y.src, "label": pt.label}
                            for pt in panel.points],
                 "lines": [{"id": ln.id, "kind": ln.kind, "coords": [c.src for c in ln.coords],
-                           "style": ln.style, "label": ln.label} for ln in panel.lines],
+                           "style": ln.style, "label": ln.label, "side": ln.side,
+                           "pos": ln.pos, "color": line_color(ln, theme)}
+                          for ln in panel.lines],
+                "arcs": [{"id": a.id, "at": [a.at[0].src, a.at[1].src], "r": a.r.src,
+                          "from": a.start.src, "to": a.end.src, "label": a.label}
+                         for a in panel.arcs],
                 "impulses": [{"id": imp.id, "at": imp.x.src, "weight": imp.weight.src,
                               "label": self._impulse_label(imp, theme)} for imp in panel.impulses],
             })
@@ -597,7 +667,7 @@ class Plot(Component):
                   "scale": layout.xscale, "unit": model.xunit, "label": layout.xlabel,
                   "log": model.xlog, "ticks": layout.ticks("x")},
             "params": params, "panels": panels,
-            "legend": layout.legend, "axes": model.axes or theme.axes,
+            "legend": layout.legend, "axes": model.axes or theme.axes, "aspect": model.aspect,
         }
         return Rendered(info=info, data=data)
 
@@ -614,17 +684,22 @@ class Plot(Component):
         model = layout.model
         lines = [tex_color(f"napkinc{i}", curve_color(c, i, theme))
                  for i, c in enumerate(model.curves)]
+        lines += [tex_color(f"napkinl{i}", line_color(ln, theme))
+                  for i, ln in enumerate(ln for p in model.panels for ln in p.lines)]
         lines += [tex_color("napkinhelper", theme.helper), "\\begin{tikzpicture}"]
+        first_line = 0
         index = 0
         for i, pl in enumerate(layout.panels):
             lines.append("\\begin{axis}[" + ",\n  ".join(self._axis_options(layout, i)) + "]")
-            lines += self._panel_tex(layout, pl, index)
+            lines += self._panel_tex(layout, pl, index, first_line)
             lines.append("\\end{axis}")
             index += len(pl.panel.curves)
+            first_line += len(pl.panel.lines)
         lines.append("\\end{tikzpicture}")
         return "\n".join(lines)
 
-    def _panel_tex(self, layout: Layout, pl: PanelLayout, first: int) -> list[str]:
+    def _panel_tex(self, layout: Layout, pl: PanelLayout, first: int, first_line: int
+                   ) -> list[str]:
         model, sx, sy = layout.model, layout.xscale, pl.yscale
         lines = []
         span = pl.ymax - pl.ymin
@@ -652,7 +727,9 @@ class Plot(Component):
                 lines.append(f"\\node[anchor=south west, text=napkinc{i}, font=\\small] at "
                              f"(axis cs:{_num(ax / sx)},{_num(ay / sy)}) {{${curve.label}$}};")
         view = (model.xmin / sx, model.xmax / sx, pl.ymin / sy, pl.ymax / sy)
-        lines += [self._line_tex(ln, model, sx, sy, view) for ln in pl.panel.lines]
+        lines += [self._line_tex(ln, f"napkinl{first_line + k}", model, sx, sy, view)
+                  for k, ln in enumerate(pl.panel.lines)]
+        lines += [self._arc_tex(arc, model, sx, sy) for arc in pl.panel.arcs]
         for imp in pl.panel.impulses:
             x, w = model.value(imp.x) / sx, model.value(imp.weight) / sy
             where = "above" if w >= 0 else "below"
@@ -691,11 +768,14 @@ class Plot(Component):
             options.append(f"xlabel={{${layout.xlabel}$}}")
         else:
             options.append("xticklabels={}")
+        if model.aspect == "equal":
+            options.append("axis equal image")
         if model.xlog:
             options.append("xmode=log")
         if pl.panel.y.log:
             options.append("ymode=log")
-        if (model.axes or theme.axes) == "middle" and not (model.xlog or pl.panel.y.log):
+        middle = (model.axes or theme.axes) == "middle" and not (model.xlog or pl.panel.y.log)
+        if middle:
             options += ["axis lines=middle", "axis line style={-{Stealth[length=2mm]}}",
                         "xlabel style={at={(ticklabel* cs:1)},anchor=north west}",
                         "ylabel style={at={(ticklabel* cs:1)},anchor=south east}"]
@@ -707,6 +787,9 @@ class Plot(Component):
             ticks = layout.ticks(axis, index)
             if ticks is None:
                 continue
+            if not ticks:  # pgfplots reads an empty list as the default ticks
+                options.append(f"{axis}tick=\\empty")
+                continue
             options.append(f"{axis}tick={{{','.join(_num(t) for t, _ in ticks)}}}")
             if axis == "y" or last:
                 options.append(f"{axis}ticklabels={{{','.join(f'${lab}$' for _, lab in ticks)}}}")
@@ -714,10 +797,12 @@ class Plot(Component):
             options.append(f"ylabel={{${pl.ylabel}$}}")
         if model.title and index == 0:
             options.append(f"title={{{model.title}}}")
+            if middle and pl.ylabel:  # the y label sits above the axis: clear it
+                options.append("title style={yshift=1.1em}")
         return options
 
     @staticmethod
-    def _line_tex(ln: Line, model: Model, sx: float, sy: float,
+    def _line_tex(ln: Line, color: str, model: Model, sx: float, sy: float,
                   view: tuple[float, float, float, float]) -> str:
         x0, x1, y0, y1 = view
         if ln.kind == "x":
@@ -731,13 +816,38 @@ class Plot(Component):
             a, b = (v[0] / sx, v[1] / sy), (v[2] / sx, v[3] / sy)
         label = ""
         if ln.label:
-            where = "above" if abs(a[1] - b[1]) * (x1 - x0) < abs(a[0] - b[0]) * (y1 - y0) \
-                else "right"
-            label = f" node[midway, {where}, font=\\small] {{${ln.label}$}}"
+            if ln.side:  # TikZ's auto is the left side seen along the path
+                where = "auto" if ln.side == "left" else "auto, swap"
+            elif abs(a[1] - b[1]) * (x1 - x0) < abs(a[0] - b[0]) * (y1 - y0):
+                where = "above"
+            else:
+                where = "right"
+            at = "midway" if ln.pos is None else f"pos={ln.pos:.3g}"
+            label = f" node[{at}, {where}, font=\\small] {{${ln.label}$}}"
         # pgfplots draws at \end{axis}; \pgfplotsextra makes the id group wrap that.
-        return (f"\\pgfplotsextra{{\\napkinbegin{{{ln.id}}}\\draw[{LINES_TEX[ln.style]}] "
+        return (f"\\pgfplotsextra{{\\napkinbegin{{{ln.id}}}\\draw[{LINES_TEX[ln.style]}, "
+                f"color={color}] "
                 f"(axis cs:{_num(a[0])},{_num(a[1])}) -- (axis cs:{_num(b[0])},{_num(b[1])})"
                 f"{label};\\napkinend}}")
+
+    @staticmethod
+    def _arc_tex(arc: Arc, model: Model, sx: float, sy: float) -> str:
+        """The arc as a polyline (pgfplots would draw arcs in screen units) with
+        its label just outside the middle of the arc."""
+        a, b = (model.value(e) for e in (arc.start, arc.end))
+        if abs(sweep(a, b)) < math.radians(0.5):  # in phase: nothing to mark
+            return ""
+        pts = arc.points(model.env)
+        coords = " -- ".join(f"(axis cs:{_num(x / sx)},{_num(y / sy)})" for x, y in pts)
+        label = ""
+        if arc.label:
+            cx, cy, r = (model.value(e) for e in (*arc.at, arc.r))
+            mid = a + sweep(a, b) / 2
+            lx, ly = cx + ARC_LABEL * r * math.cos(mid), cy + ARC_LABEL * r * math.sin(mid)
+            label = (f" \\node[font=\\small] at (axis cs:{_num(lx / sx)},{_num(ly / sy)})"
+                     f" {{${arc.label}$}};")
+        return (f"\\pgfplotsextra{{\\napkinbegin{{{arc.id}}}\\draw[-{{Stealth[length=1.8mm]}},"
+                f" line width=0.6pt] {coords};{label}\\napkinend}}")
 
     # -- interaction -----------------------------------------------------------------
 

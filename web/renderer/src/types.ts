@@ -72,7 +72,21 @@ export interface PlotLine {
   id: string;
   kind: 'x' | 'y' | 'segment';
   coords: string[]; // [x] | [y] | [x1, y1, x2, y2]
-  style: 'helper' | 'dim' | 'solid';
+  style: 'helper' | 'dim' | 'solid' | 'arrow';
+  label: string | null;
+  color: string;
+  side?: 'left' | 'right' | null; // of a segment's label, seen along it
+  pos?: number | null; // where along a segment its label sits; default 0.5
+}
+
+/** An angle mark: an arc around `at` from angle `from` to `to` (radians) the
+ * short way round, arrowhead at `to`. */
+export interface PlotArc {
+  id: string;
+  at: [string, string];
+  r: string;
+  from: string;
+  to: string;
   label: string | null;
 }
 
@@ -100,6 +114,7 @@ export interface PlotPanel {
   f: PlotCurve[];
   points: { id: string; x: string; y: string; label: string }[];
   lines: PlotLine[];
+  arcs?: PlotArc[];
   impulses: PlotImpulse[];
 }
 
@@ -110,6 +125,7 @@ export interface PlotData {
   panels: PlotPanel[];
   legend: boolean;
   axes?: 'box' | 'middle';
+  aspect?: 'equal' | null;
 }
 
 /** What a block renderer may tell the view. Element ids are local to the block. */

@@ -134,6 +134,12 @@ napkin-view .nk-plot-frame {
   margin: 0 auto;
 }
 
+/* An equal-aspect board takes the data's shape (set inline) up to a square;
+   a taller view gets wider instead (see equalUnits). */
+napkin-view .nk-board.nk-equal {
+  max-height: 520px;
+}
+
 /* Stacked panels share the x axis: flatter, close together. */
 napkin-view .nk-plot-stacked .nk-board {
   aspect-ratio: 16 / 6.5;

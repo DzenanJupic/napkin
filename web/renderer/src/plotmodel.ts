@@ -1,6 +1,6 @@
 // A plot's numbers, independent of the drawing library: param values,
-// curves, sequences, points, lines and impulses in display units, and the y
-// range that keeps them in view. Expressions follow the sliders.
+// curves, sequences, points, lines, arcs and impulses in display units, and
+// the y range that keeps them in view. Expressions follow the sliders.
 //
 // Display units: SI value / scale on a linear axis, decades above the axis
 // minimum (log10(v / min)) on a log axis, so a log axis starts at 0 and the
@@ -22,6 +22,31 @@ export function fromDisplay(axis: PlotAxis, d: number): number {
   return axis.log ? axis.min * 10 ** d : d * axis.scale;
 }
 
+/** The signed angle from direction a to direction b the short way, in (-pi, pi]. */
+export function sweep(a: number, b: number): number {
+  return Math.atan2(Math.sin(b - a), Math.cos(b - a));
+}
+
+/** A bounding box [left, top, right, bottom] grown on one axis, centred, so
+ * that one user unit is as many pixels across as up in a w × h board. */
+export function equalUnits(
+  box: [number, number, number, number], w: number, h: number,
+): [number, number, number, number] {
+  const [left, top, right, bottom] = box;
+  const unit = Math.min(w / (right - left), h / (top - bottom)); // px per user unit
+  const [dx, dy] = [(w / unit - (right - left)) / 2, (h / unit - (top - bottom)) / 2];
+  return [left - dx, top + dy, right + dx, bottom - dy];
+}
+
+/** An arc in SI units: centre, radius, start angle and signed sweep. */
+export interface ArcGeometry {
+  cx: number;
+  cy: number;
+  r: number;
+  start: number;
+  sweep: number;
+}
+
 interface CurveFns {
   panel: number;
   fn: Fn;
@@ -39,6 +64,7 @@ export class PlotModel {
   private pointFns = new Map<string, { panel: number; x: Fn; y: Fn }>();
   private lineFns = new Map<string, { panel: number; fns: Fn[] }>();
   private impulseFns = new Map<string, { panel: number; at: Fn; weight: Fn }>();
+  private arcFns = new Map<string, { panel: number; fns: Fn[] }>(); // cx, cy, r, from, to
 
   constructor(readonly data: PlotData) {
     this.sliders = data.params.filter((p) => p.expr === undefined);
@@ -58,6 +84,9 @@ export class PlotModel {
       }
       for (const p of panel.points) this.pointFns.set(p.id, { panel: i, x: compile(p.x), y: compile(p.y) });
       for (const l of panel.lines) this.lineFns.set(l.id, { panel: i, fns: l.coords.map(compile) });
+      for (const a of panel.arcs ?? []) {
+        this.arcFns.set(a.id, { panel: i, fns: [...a.at, a.r, a.from, a.to].map(compile) });
+      }
       for (const d of panel.impulses) {
         this.impulseFns.set(d.id, { panel: i, at: compile(d.at), weight: compile(d.weight) });
       }
@@ -140,10 +169,57 @@ export class PlotModel {
     return fns.map((fn, i) => toDisplay(axes[i], fn(this.env)));
   }
 
+  /** An arc's geometry in SI units. */
+  arc(id: string): ArcGeometry {
+    const [cx, cy, r, from, to] = this.arcFns.get(id)!.fns.map((fn) => fn(this.env));
+    return { cx, cy, r, start: from, sweep: sweep(from, to) };
+  }
+
+  /** A point on an arc in display units: t = 0 at its start, 1 at its end,
+   * radius × `scale` (labels sit just outside). */
+  arcPoint(id: string, t: number, scale = 1): [number, number] {
+    const { cx, cy, r, start, sweep: s } = this.arc(id);
+    const a = start + s * t;
+    return [
+      toDisplay(this.data.x, cx + scale * r * Math.cos(a)),
+      toDisplay(this.yAxis(this.arcFns.get(id)!.panel), cy + scale * r * Math.sin(a)),
+    ];
+  }
+
   /** An impulse's position and weight (arrow tip) in display units. */
   impulse(id: string): [number, number] {
     const d = this.impulseFns.get(id)!;
     return [toDisplay(this.data.x, d.at(this.env)), toDisplay(this.yAxis(d.panel), d.weight(this.env))];
+  }
+
+  /** The box [xmin, xmax, ymin, ymax] (display units) holding a panel's
+   * segments, points and arcs, or null if it has none. */
+  shapes(panel = 0): [number, number, number, number] | null {
+    const p = this.data.panels[panel];
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (const l of p.lines) {
+      if (l.kind !== 'segment') continue;
+      const [x1, y1, x2, y2] = this.line(l.id);
+      xs.push(x1, x2);
+      ys.push(y1, y2);
+    }
+    for (const pt of p.points) {
+      const [x, y] = this.point(pt.id);
+      xs.push(x);
+      ys.push(y);
+    }
+    for (const a of p.arcs ?? []) {
+      for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+        const [x, y] = this.arcPoint(a.id, t);
+        xs.push(x);
+        ys.push(y);
+      }
+    }
+    const fx = xs.filter(Number.isFinite);
+    const fy = ys.filter(Number.isFinite);
+    if (!fx.length || !fy.length) return null;
+    return [Math.min(...fx), Math.max(...fx), Math.min(...fy), Math.max(...fy)];
   }
 
   /** Smallest y range (display units) holding a panel's curves, sequences and

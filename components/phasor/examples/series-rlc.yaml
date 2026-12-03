@@ -1,0 +1,17 @@
+kind: phasor
+id: rlc
+title: Series RLC below resonance
+params:
+  R: 50
+  L: 100mH
+  C: 10u
+  f: [100Hz, 50Hz, 300Hz]
+  I0: 1
+phasors:
+  I: [I0, 0]
+  UR: {mag: R*I0, angle: 0}
+  UL: {mag: 2*pi*f*L*I0, angle: 90}
+  UC: {mag: I0/(2*pi*f*C), angle: -90}
+  U: {sum: [UR, UL, UC]}
+angles:
+  phi: [I, U]

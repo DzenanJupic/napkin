@@ -16,6 +16,9 @@ import { SvgBlock } from './blocks/svg';
 import { renderInfo } from './info';
 import type { Board, BlockContext, BlockItem, BlockRenderer, Item, ProseItem, Theme } from './types';
 
+/** Kinds the server compiles to plot data, drawn by JSXGraph; the rest are SVG. */
+const PLOT_KINDS = new Set(['plot', 'bode', 'phasor']);
+
 const DEFAULT_THEME: Theme = {
   symbols: 'iec',
   voltages: 'curved',
@@ -110,7 +113,7 @@ export class NapkinView extends HTMLElement {
     const block = item as BlockItem;
     const ctx = this.context(block.id);
     const renderer = block.kind === 'math' ? new MathBlock(ctx)
-      : block.kind === 'plot' || block.kind === 'bode' ? new PlotBlock(ctx)
+      : PLOT_KINDS.has(block.kind) ? new PlotBlock(ctx)
       : new SvgBlock(ctx);
     const head = document.createElement('header');
     head.className = 'nk-head';

@@ -4,6 +4,7 @@
 Regenerate goldens with NAPKIN_UPDATE_GOLDEN=1 after an intended change, then
 render them to PNG and look at them."""
 
+import math
 import os
 import re
 from pathlib import Path
@@ -13,6 +14,7 @@ import yaml
 
 from napkin.blocks import SpecError
 from napkin.components import COMPONENTS
+from napkin.components.plot import build_model
 from napkin.paths import components_dir
 from napkin.theme import Theme
 
@@ -50,6 +52,8 @@ EXPECTED_IDS = {
     "logic/mux": {"S", "A", "B", "g1", "g2", "Y"},
     "rlocus/third-order": {"p1", "p2", "p3", "b1", "b2", "b3", "asym", "bp1", "c1", "K1"},
     "rlocus/with-zero": {"p1", "p2", "z1", "b1", "b2", "bp1", "bp2"},
+    "phasor/series-rl": {"I", "UR", "UL", "U", "phi"},
+    "phasor/series-rlc": {"I", "UR", "UL", "UC", "U", "phi"},
     "logic/full-adder": {"A", "B", "Cin", "P", "S", "g1", "g2", "Cout"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
     "tikz/unit-circle": {"P", "cos", "sin"},
@@ -174,7 +178,32 @@ async def test_plot_panels_stems_impulses_and_log_axes(env):
     assert data["x"]["ticks"][0] == (10.0, "10^{1}") and data["x"]["scale"] == 1
 
 
+async def test_plot_arrows_arcs_and_equal_aspect(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({
+        "x": ["x", -1, 2], "y": {"min": -1, "max": 2}, "aspect": "equal", "f": {"g": "x"},
+        "params": {"a": [3, -3, 3]},
+        "lines": {"v": {"from": [0, 0], "to": [1, 1], "style": "arrow", "color": 1,
+                        "side": "right", "label": "v"}},
+        "arcs": {"phi": {"at": [0, 0], "r": 0.5, "from": 0, "to": "a", "label": "\\phi"}}})
+    data = (await plot.render(spec, Theme())).data
+    assert data["aspect"] == "equal" and not data["panels"][0]["y"]["auto"]
+    assert data["panels"][0]["lines"][0]["color"] == Theme().color(1)
+    arc_data = data["panels"][0]["arcs"][0]
+    assert (arc_data["r"], arc_data["to"], arc_data["label"]) == ("0.5", "a", "\\phi")
+    assert (await plot.render(spec, Theme())).info["phi"].summary == "angle 172°"
+    tex = plot.tex(spec, Theme())
+    assert "axis equal image" in tex and "auto, swap" in tex and "Stealth[length=2.6mm]" in tex
+    arc = build_model(spec).panels[0].arcs[0]
+    pts = arc.points({"a": 3.5}, samples=4)  # past pi: the short way, clockwise
+    assert pts[0] == pytest.approx([0.5, 0]) and pts[-1] == pytest.approx(
+        [0.5 * math.cos(3.5), 0.5 * math.sin(3.5)])
+    assert pts[2][1] < 0
+
+
 @pytest.mark.parametrize("spec,message", [
+    ({"x": ["x", 1, 2], "aspect": "equal", "y": {"log": True}, "f": {"g": "x"}},
+     "aspect: aspect: equal needs linear axes"),
     ({"x": ["n", 0, 9], "params": {"T": [1, 0.5, 2]}, "f": {"x": {"expr": "n", "stem": "T"}}},
      "f.x.stem: the spacing may not depend on a slider"),
     ({"x": ["n", 0, 9999], "f": {"x": {"expr": "n", "stem": True}}}, "10000 samples in view"),

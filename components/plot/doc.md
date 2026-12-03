@@ -2,18 +2,18 @@
 
 Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
 (name → expr, or `{expr, label, style, color, at, domain, stem}`), optional `params`,
-`points`, `lines`, `impulses`, `y: {min, max, label, unit, ticks, log}`, `legend`, `axes`,
-`title`. `panels: [{y, f, points, lines, impulses}, …]` stacks plots over one x axis.
+`points`, `lines`, `arcs`, `impulses`, `y: {min, max, label, unit, ticks, log}`, `legend`,
+`axes`, `aspect`, `title`. `panels: [{y, f, points, lines, …}, …]` stack over one x axis.
 
 - Expressions: math.js syntax, always write `*`: `U0*(1 - exp(-t/tau))`, `t < 0 ? 0 : 1`.
   SI literals (`4.7k`, `5ms`) label the axes. sin cos exp ln log10 sqrt abs atan2 step rect sinc.
 - `params`: a constant (`5V`, or an expression of earlier params) or a slider `[value, min,
   max]`. Moves reach you via napkin_state; napkin_update `{params: {tau: {value: 2ms}}}`.
-- `points`: name → `[x, y]`. `lines`: `{x: v}`, `{y: v}` or `{from: [x, y], to: [x, y],
-  style: dim, label: T}` (helper | dim | solid). Both follow sliders.
+- `points`: name → `[x, y]`. `lines`: `{x: v}`, `{y: v}` or `{from: [x, y], to: [x, y]}` +
+  `label style color side` (styles: helper dim solid arrow). `arcs`: `{at, r, from, to}` (rad).
 - `stem: true` (or a spacing like `T`) draws a sequence; `impulses`: name → `[at, weight]`.
 - `ticks: [pi/2, pi]` are typeset; `at: x` labels a curve instead of a legend; `style`: solid
-  dashed dotted thin bold; `axes`: box | middle; `log: true` per axis. Quote TeX in `{}`.
+  dashed dotted thin bold; `axes`: box | middle; `log: true` per axis; `aspect: equal`.
 
 ```plot
 id: rc

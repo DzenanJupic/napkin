@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import '../src/index';
 import type { NapkinView } from '../src/view';
-import { PlotModel } from '../src/plotmodel';
+import { equalUnits, PlotModel } from '../src/plotmodel';
 import type { PlotData } from '../src/types';
 
 const SVG = `<svg width='100pt' height='50pt' viewBox='0 0 100 50'>
@@ -109,7 +109,7 @@ describe('PlotModel', () => {
       y: { min: 0, max: 5, scale: 1, unit: 'V', label: 'u', auto: true, ticks: null },
       f: [{ id: 'u', expr: '5*(1 - exp(-t/tau))', label: 'u', color: '#000', style: 'solid', domain: ['0', '4ms'], at: 'tau' }],
       points: [{ id: 'p', x: 'tau', y: '5*(1 - exp(-1))', label: '\\tau' }],
-      lines: [{ id: 'T', kind: 'segment', coords: ['0', '1', 'tau', '1'], style: 'dim', label: '\\tau' }],
+      lines: [{ id: 'T', kind: 'segment', coords: ['0', '1', 'tau', '1'], style: 'dim', label: '\\tau', color: '#111' }],
       impulses: [],
     }],
     legend: false,
@@ -138,6 +138,47 @@ describe('PlotModel', () => {
     expect(model.labelAt('u')![0]).toBeCloseTo(1);
     model.set('R', 3000);
     expect(model.line('T')).toEqual([0, 1, expect.closeTo(3), 1]);
+  });
+});
+
+describe('PlotModel arcs', () => {
+  const axis = { min: -2, max: 2, scale: 1, unit: null, label: '', ticks: [] };
+  const data: PlotData = {
+    x: { ...axis, var: 'x' },
+    params: [{ name: 'a', value: 3, min: -3, max: 3 }],
+    panels: [{
+      y: { ...axis, auto: false },
+      f: [], points: [], lines: [], impulses: [],
+      arcs: [{ id: 'phi', at: ['1', '0'], r: '0.5', from: '0', to: 'a', label: '\\phi' }],
+    }],
+    legend: false,
+    aspect: 'equal',
+  };
+
+  it('sweeps the short way round, following the sliders', () => {
+    const model = new PlotModel(data);
+    expect(model.arc('phi').sweep).toBeCloseTo(3);
+    expect(model.arcPoint('phi', 0)).toEqual([1.5, 0]);
+    model.set('a', -3);
+    expect(model.arc('phi').sweep).toBeCloseTo(-3);
+    model.set('a', 3.5); // past pi: the other way round
+    expect(model.arc('phi').sweep).toBeCloseTo(3.5 - 2 * Math.PI);
+    const [x, y] = model.arcPoint('phi', 1, 2);
+    expect(x).toBeCloseTo(1 + Math.cos(3.5));
+    expect(y).toBeCloseTo(Math.sin(3.5));
+  });
+
+  it('finds the box holding the arcs', () => {
+    const [x0, x1, y0, y1] = new PlotModel(data).shapes()!;
+    expect(x0).toBeCloseTo(1 + 0.5 * Math.cos(3));
+    expect(x1).toBeCloseTo(1.5);
+    expect(y0).toBeCloseTo(0);
+    expect(y1).toBeCloseTo(0.5);
+  });
+
+  it('grows a box on one axis for equal units', () => {
+    expect(equalUnits([0, 1, 4, 0], 400, 200)).toEqual([0, 1.5, 4, -0.5]);
+    expect(equalUnits([0, 4, 1, 0], 200, 200)).toEqual([-1.5, 4, 2.5, 0]);
   });
 });
 

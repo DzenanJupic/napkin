@@ -354,3 +354,47 @@ history.
   towards the bounding box (this also fixed nyquist's margins).
   *Rejected:* python-control's `root_locus` (matplotlib output, no
   landmarks), and sketching from the rules (approximate by construction).
+
+## 2026-12-03: Phase 4: phasor diagrams
+
+- **`phasor` compiles to a plot**, like `bode`: every phasor's value and its
+  drawn start and end become derived params (`_UR_re`, `_UR_x1`, …,
+  expressions over the user's params), the arrows and angle arcs refer to
+  them, and the browser re-evaluates them as sliders move. No new renderer,
+  and the static figure is the same pgfplots code. The plot gained what this
+  needed, all generally useful: an `arrow` line style with `color`, label
+  `side` and `pos`; `arcs` (angle marks, sampled in Python for TeX because
+  pgfplots draws arcs in screen units); and `aspect: equal` (`axis equal
+  image`; in the browser the board takes the data's shape and the box grows
+  on one axis). *Rejected:* a separate JSXGraph renderer for phasors (a
+  second slider/selection implementation for the same expressions).
+- **Sums are computed and drawn head to tail.** `U: {sum: [UR, UL]}` is the
+  sum of its parts' values, and the parts are chained from the sum's start,
+  so KVL/KCL close as polygons by construction. A phasor is in at most one
+  sum (it is drawn once); `from: A` starts any other phasor at A's tip.
+  Angles are degrees, the unit EE courses write phasors in.
+- **Quantities get their own scale only when they would be unreadable.**
+  Phasors sharing a first letter (U…, I…) or a sum form a quantity with one
+  colour. A quantity whose longest phasor would be drawn under a fifth of
+  the longest overall is scaled to about 60 % of it by a round factor (1, 2,
+  5 × 10ⁿ), skipping factors that would lay it exactly over another phasor
+  (I×50 on U_R = 50 V in a series circuit); the info reports "drawn ×20".
+  Otherwise lengths are true, which complex-number figures need.
+  *Rejected:* always normalising each quantity (distorts plain complex
+  numbers), and requiring the agent to pick scales (one more round trip).
+- **Labels are placed by a small local search**: each phasor's label side
+  and position along it, and each angle's radius, start at the textbook
+  default (outside the diagram, middle, small arc) and change one at a time
+  while that lowers the overlap of labels with each other, with arrows and
+  with arcs. Greedy rules traded one collision for another in the series
+  RLC example. Short arrows are drawn last so they stay visible on top of
+  long collinear ones.
+- **The live view fits the current values and grows**, never shrinks, when a
+  slider moves a phasor out (as auto y ranges do). *Rejected:* a view
+  holding every slider position from the start: the diagram was a small
+  island in it at the initial values, and labels and arcs sized for it.
+- **Figures no longer start with stray spaces.** Each `\definecolor` line
+  ended in a line break, which TeX sets as a space in the figure's hbox;
+  dvisvgm crops exports to the ink, but in PDF documents figures moved right
+  by one space per colour. `tex_color` ends with `%`.
+

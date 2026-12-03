@@ -118,19 +118,7 @@
                 "description": "[from, to]: draw only there"
               },
               "color": {
-                "description": "A palette index (0 = first colour), accent or helper. Default: the curve's position.",
-                "oneOf": [
-                  {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  {
-                    "enum": [
-                      "accent",
-                      "helper"
-                    ]
-                  }
-                ]
+                "$ref": "#/$defs/color"
               },
               "stem": {
                 "description": "a sequence: samples at multiples of this spacing (true: 1), drawn as stems",
@@ -192,12 +180,12 @@
     },
     "lines": {
       "type": "object",
-      "description": "Helper lines and dimension arrows.",
+      "description": "Helper lines, dimension arrows and arrows (vectors, phasors).",
       "propertyNames": {
         "$ref": "#/$defs/name"
       },
       "additionalProperties": {
-        "errorMessage": "expected {x: value}, {y: value} or {from: [x, y], to: [x, y]}, each with optional label and style (helper, dim, solid)",
+        "errorMessage": "expected {x: value}, {y: value} or {from: [x, y], to: [x, y]}, each with optional label, style (helper, dim, solid, arrow), color, side and pos",
         "type": "object",
         "properties": {
           "x": {
@@ -219,8 +207,26 @@
             "enum": [
               "helper",
               "dim",
-              "solid"
+              "solid",
+              "arrow"
             ]
+          },
+          "color": {
+            "$ref": "#/$defs/color",
+            "description": "Default: grey for helper lines, black otherwise."
+          },
+          "side": {
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "where a segment's label sits, seen from `from` toward `to`"
+          },
+          "pos": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "where along a segment its label sits (0 = from, 1 = to; default 0.5)"
           }
         },
         "oneOf": [
@@ -328,6 +334,56 @@
           }
         ]
       }
+    },
+    "color": {
+      "description": "A palette index (0 = first colour), accent or helper. Default: the curve's position.",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "enum": [
+            "accent",
+            "helper"
+          ]
+        }
+      ]
+    },
+    "arcs": {
+      "type": "object",
+      "description": "Angle marks: an arc around `at` from angle `from` to `to` (radians) the short way, with an arrowhead at `to`.",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected {at: [x, y], r, from, to, label}",
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/point"
+          },
+          "r": {
+            "$ref": "#/$defs/value"
+          },
+          "from": {
+            "$ref": "#/$defs/value"
+          },
+          "to": {
+            "$ref": "#/$defs/value"
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          }
+        },
+        "required": [
+          "at",
+          "r",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "properties": {
@@ -407,13 +463,16 @@
     "lines": {
       "$ref": "#/$defs/lines"
     },
+    "arcs": {
+      "$ref": "#/$defs/arcs"
+    },
     "impulses": {
       "$ref": "#/$defs/impulses"
     },
     "panels": {
       "type": "array",
       "minItems": 1,
-      "description": "Stacked panels over the shared x axis, each {y, f, points, lines, impulses}.",
+      "description": "Stacked panels over the shared x axis, each {y, f, points, lines, arcs, impulses}.",
       "items": {
         "type": "object",
         "properties": {
@@ -428,6 +487,9 @@
           },
           "lines": {
             "$ref": "#/$defs/lines"
+          },
+          "arcs": {
+            "$ref": "#/$defs/arcs"
           },
           "impulses": {
             "$ref": "#/$defs/impulses"
@@ -461,6 +523,10 @@
         "middle"
       ],
       "description": "Overrides the document theme: framed with a grid, or axes through the origin."
+    },
+    "aspect": {
+      "const": "equal",
+      "description": "one scale for both axes (geometry, vectors); needs linear axes"
     }
   },
   "required": [
