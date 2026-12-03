@@ -25,7 +25,9 @@ click, select, drag and move sliders there; you get that back as text.
 - Digital logic: `table` and `kmap` from a boolean expression (napkin finds
   the minimal groups), `logic` for its gate circuit, `timing` for buses and
   protocols (WaveDrom's WaveJSON), `fsm` for a state machine from its state
-  table (step through a run with `active`).
+  table (step through a run with `active`). Counters, registers and the
+  circuit of an `fsm`: `logic` with `flipflops` from the excitation
+  equations.
 - Firmware, HDL or scripts under discussion: `code`, with the lines you talk
   about highlighted; move the highlight with `napkin_update` as you go.
 - Inequalities, domains, solution sets: `numberline` in interval notation

@@ -5,6 +5,11 @@ another output's expression is an internal signal: its gate is drawn once,
 its net is labelled, and every use connects to it. `not (A and B)` is a NAND
 gate; any other negated operand is a bubble at the gate input that takes it.
 
+`flipflops` makes it a synchronous circuit, given by its excitation
+equations (`Q1: {J: Q0, K: Q0}`). A flip-flop is laid out like a gate whose
+inputs are its pins; it stands in a column after the gates, its output is
+fed back over the top to an input rail, and one clock line reaches all.
+
 Layout: inputs are vertical rails on the left, outputs line up on the right,
 and gates sit as far right as their consumers allow. Every gate's operands
 are stacked in disjoint horizontal bands, so wires only cross rails and the
@@ -45,6 +50,25 @@ LEAD = 0.6  # output lead beyond the last column
 MIN_JOG = 0.15  # shorter jogs look like drawing errors
 EPS = 1e-6
 
+# Flip-flops: circuitikz `flipflop` shapes, made smaller (FF_SETTINGS). Their
+# pins are 1-3 on the left, top to bottom, 6-4 on the right (Q on 6).
+FF_PITCH = 0.5 * RLEN  # pin spacing
+FF_HALF = 0.5 * RLEN + 0.2 * RLEN  # centre to a pin's end: half the body and a pin
+FF_BODY = 3 * FF_PITCH
+FF_SETTINGS = "\\ctikzset{multipoles/flipflop/pin spacing=0.5, multipoles/flipflop/width=1.0}"
+# Per type: the inputs with their pin, the clock's pin, and Q⁺ as a function of
+# the inputs and Q (the characteristic equation).
+FF_TYPES: dict[str, tuple[tuple[tuple[str, int], ...], int, Any]] = {
+    "D": ((("D", 1),), 3, lambda v, q: v["D"]),
+    "T": ((("T", 1),), 3, lambda v, q: v["T"] ^ q),
+    "JK": ((("J", 1), ("K", 3)), 2, lambda v, q: (v["J"] & (1 - q)) | ((1 - v["K"]) & q)),
+    "SR": ((("S", 1), ("R", 3)), 2, lambda v, q: v["S"] | ((1 - v["R"]) & q)),
+}
+NEXT_STATE_VARS = 6  # Q⁺ is minimized over at most this many signals
+FB_GAP = 0.35  # from a flip-flop's Q to its feedback run
+FB_TRACK = 0.4  # between feedback runs over the top: room for the rail name
+CLOCK_X = 0.15  # the clock line, in front of the flip-flops' pins
+
 
 @dataclass(eq=False)
 class Arg:
@@ -84,22 +108,94 @@ class Gate:
     def text(self) -> str:
         return boolean.to_text(self.node)
 
+    def anchor(self, k: int, negated: bool) -> str:
+        """Where the wire to input k ends."""
+        return f"({self.tex_name}N{k + 1}.west)" if negated else f"({self.tex_name}.bin {k + 1})"
+
+
+@dataclass(eq=False)
+class FlipFlop(Gate):
+    """A clocked flip-flop: its args drive its input pins (D, T, J and K, S and R)."""
+
+    type: str = "D"
+    exprs: dict[str, boolean.Node] = field(default_factory=dict)
+
+    def height(self, style: str) -> float:
+        return FF_BODY
+
+    def pins(self, style: str) -> list[float]:
+        return [(pin - 2) * FF_PITCH for _, pin in FF_TYPES[self.type][0]]
+
+    @property
+    def clock_row(self) -> float:
+        return self.y + (FF_TYPES[self.type][1] - 2) * FF_PITCH
+
+    @property
+    def q_row(self) -> float:
+        return self.y - FF_PITCH  # pin 6
+
+    def anchor(self, k: int, negated: bool) -> str:
+        return f"({self.tex_name}.pin {FF_TYPES[self.type][0][k][1]})"
+
+    def support(self, names: list[str]) -> list[str]:
+        """The signals its next state depends on, in the order of `names`."""
+        used = {self.name}
+        for e in self.exprs.values():
+            used.update(boolean.variables(e))
+        return [n for n in names if n in used]
+
+    def next_state(self, names: list[str]) -> str | None:
+        """Q⁺ as a minimal sum of products, unless it depends on too many signals."""
+        names = self.support(names)
+        if len(names) > NEXT_STATE_VARS:
+            return None
+        rule = FF_TYPES[self.type][2]
+        ones = []
+        for k, values in enumerate(boolean.rows(names)):
+            pins = {pin: boolean.evaluate(e, values) for pin, e in self.exprs.items()}
+            if rule(pins, values[self.name]):
+                ones.append(k)
+        return _sop_text(boolean.minimize(names, ones, []))
+
+    def forbidden(self, names: list[str]) -> bool:
+        """An SR flip-flop whose S and R can both be 1."""
+        if self.type != "SR" or len(names := self.support(names)) > NEXT_STATE_VARS:
+            return False
+        return any(boolean.evaluate(self.exprs["S"], v) and boolean.evaluate(self.exprs["R"], v)
+                   for v in boolean.rows(names))
+
+
+def _sop_text(terms: list[boolean.Term]) -> str:
+    if not terms:
+        return "0"
+    if terms == [boolean.Term({})]:
+        return "1"
+    return " or ".join(" and ".join(n if bit else f"not {n}" for n, bit in t.literals.items())
+                       for t in terms)
+
 
 class Network:
     """The gates of a spec's outputs, laid out for one symbol style."""
 
     def __init__(self, spec: dict[str, Any], style: str = "iec"):
         self.style = style
-        outputs = spec["outputs"]
+        outputs = spec.get("outputs", {})
         self.nodes = {n: boolean.parse(src, f"outputs.{n}") for n, src in outputs.items()}
+        self.excitation = self._excitation(spec)
+        self.exprs = {f"outputs.{n}": node for n, node in self.nodes.items()}
+        self.exprs.update({f"flipflops.{f}.{pin}": e for f, (_, pins) in self.excitation.items()
+                           for pin, e in pins.items()})
         self.inputs = self._inputs(spec)
+        self.clock = self._clock(spec)
         self.gates: list[Gate] = []
         self.named: dict[str, Gate] = {}
         self._pending: set[str] = set()
-        used = {v for node in self.nodes.values() for v in boolean.variables(node)}
+        used = {v for node in self.exprs.values() for v in boolean.variables(node)}
         self.roots = [self._function(n) for n in outputs if n not in used]
         for n in outputs:  # signals no output reaches form a cycle: report it
             self._function(n)
+        self.flipflops = [self._flipflop(n, t, pins) for n, (t, pins) in self.excitation.items()]
+        self.sinks: list[Gate] = [*self.flipflops, *self.roots]  # top to bottom
         self._columns()
         self._layout()
         self._ids()
@@ -108,28 +204,59 @@ class Network:
 
     # -- building -------------------------------------------------------------
 
+    def _excitation(self, spec: dict[str, Any]) -> dict[str, tuple[str, dict[str, boolean.Node]]]:
+        """Per flip-flop: its type, from the inputs given, and their functions."""
+        out = {}
+        for name, raw in spec.get("flipflops", {}).items():
+            path = f"flipflops.{name}"
+            if name in self.nodes:
+                raise SpecError(f"`{name}` is both a flip-flop and an output", path)
+            kind = next((k for k, (pins, _, _) in FF_TYPES.items()
+                         if set(raw) == {pin for pin, _ in pins}), None)
+            if kind is None:
+                raise SpecError("give D, T, J and K, or S and R", path)
+            out[name] = (kind, {pin: boolean.parse(raw[pin], f"{path}.{pin}")
+                                for pin, _ in FF_TYPES[kind][0]})
+        if not out and not self.nodes:
+            raise SpecError("give `outputs`, `flipflops` or both")
+        return out
+
     def _inputs(self, spec: dict[str, Any]) -> list[str]:
+        """The rails: inputs, then the flip-flops fed back, the last one leftmost so
+        that the feedback wires do not cross."""
         found: list[str] = []
-        for node in self.nodes.values():
+        for node in self.exprs.values():
             boolean.variables(node, found)
-        found = [n for n in found if n not in self.nodes]
+        internal = set(self.nodes) | set(self.excitation)
+        fed_back = [f for f in reversed(self.excitation) if f in found]
         if "inputs" not in spec:
-            if not found:
+            external = [n for n in found if n not in internal]
+            if not external and not self.excitation:
                 raise SpecError("no input names in the expressions", "outputs")
-            return natural(found)
+            return natural(external) + fed_back
         names = list(spec["inputs"])
         if len(set(names)) != len(names):
             raise SpecError("an input is listed twice", "inputs")
-        clash = [n for n in names if n in self.nodes]
+        clash = [n for n in names if n in internal]
         if clash:
-            raise SpecError(f"`{clash[0]}` is both an input and an output", "inputs")
-        for out, node in self.nodes.items():
-            missing = [v for v in boolean.variables(node) if v not in names
-                       and v not in self.nodes]
+            what = "an output" if clash[0] in self.nodes else "a flip-flop"
+            raise SpecError(f"`{clash[0]}` is both an input and {what}", "inputs")
+        for path, node in self.exprs.items():
+            missing = [v for v in boolean.variables(node) if v not in names and v not in internal]
             if missing:
-                raise SpecError(f"`{missing[0]}` is neither an input nor an output "
-                                f"(inputs: {', '.join(names)})", f"outputs.{out}")
-        return names
+                raise SpecError(f"`{missing[0]}` is not an input, output or flip-flop "
+                                f"(inputs: {', '.join(names)})", path)
+        return names + fed_back
+
+    def _clock(self, spec: dict[str, Any]) -> str | None:
+        if not self.excitation:
+            if "clock" in spec:
+                raise SpecError("`clock` goes with `flipflops`", "clock")
+            return None
+        name = spec.get("clock", "clk")
+        if name in self.inputs or name in self.nodes or name in self.excitation:
+            raise SpecError(f"`{name}` is already a signal; name the clock differently", "clock")
+        return name
 
     def _function(self, name: str) -> Gate:
         if name in self.named:
@@ -173,6 +300,26 @@ class Network:
                 return Arg(self._gate(op, [self._arg(a, path) for a in args], node, path))
         raise TypeError(node)
 
+    def _flipflop(self, name: str, kind: str, exprs: dict[str, boolean.Node]) -> FlipFlop:
+        args: list[Arg] = []
+        for pin, _ in FF_TYPES[kind][0]:
+            path = f"flipflops.{name}.{pin}"
+            if args and exprs[pin] == exprs[FF_TYPES[kind][0][0][0]]:  # J = K: one gate, tied
+                args.append(Arg(args[0].source))
+                continue
+            arg = self._arg(exprs[pin], path)
+            if arg.negated:  # an inverter: the pins take no bubbles
+                arg = Arg(self._gate("not", [Arg(arg.source)], exprs[pin], path))
+            args.append(arg)
+        made = sum(isinstance(g, FlipFlop) for g in self.gates)
+        ff = FlipFlop("ff", args, boolean.Var(name), name=name, tex_name=f"F{made}", type=kind,
+                      exprs=exprs)
+        for a in args:
+            if isinstance(a.source, Gate) and ff not in a.source.consumers:
+                a.source.consumers.append(ff)
+        self.gates.append(ff)
+        return ff
+
     def _gate(self, op: str, args: list[Arg], node: boolean.Node, path: str) -> Gate:
         if len(args) > MAX_FAN_IN:
             raise SpecError(f"a gate with {len(args)} inputs (at most {MAX_FAN_IN}): give "
@@ -185,7 +332,8 @@ class Network:
         return gate
 
     def _columns(self) -> None:
-        """Outputs in the last column, every other gate just before its first consumer."""
+        """Outputs in the last gate column, flip-flops in one after it, every other
+        gate just before its first consumer."""
         depth: dict[int, int] = {}
 
         def asap(g: Gate) -> int:
@@ -194,11 +342,15 @@ class Network:
                                         if isinstance(a.source, Gate)), default=0)
             return depth[id(g)]
 
-        last = max(asap(r) for r in self.roots)
+        feeding = [a.source for f in self.flipflops for a in f.args if isinstance(a.source, Gate)]
+        last = max((asap(g) for g in [*self.roots, *feeding]), default=0)
         for g in self.gates:
             g.column = 0
         for r in self.roots:
             r.column = last
+        self.ff_column = last + 1 if self.flipflops else None
+        for f in self.flipflops:
+            f.column = last + 1
 
         def alap(g: Gate) -> int:
             if not g.column:
@@ -207,13 +359,13 @@ class Network:
 
         for g in self.gates:
             alap(g)
-        self.last = last
+        self.last = self.ff_column or last
 
     # -- layout ---------------------------------------------------------------
 
     def _layout(self) -> None:
         y = 0.0
-        for r in self.roots:
+        for r in self.sinks:
             self._lay(r)
             self._place(r, y - r.box[0])
             y += r.box[1] - r.box[0]
@@ -295,10 +447,12 @@ class Network:
         for c in range(1, self.last + 1):
             x += PAD + TRACK0 + max(self.jogs[c] + self.branches[c] - 1, 0) * TRACK
             self.x_in[c] = x
-            x += width
-        for g in self.gates:
-            g.x = self.x_in[g.column] + width
-        self.x_end = x + LEAD
+            x += 2 * FF_HALF if c == self.ff_column else width
+        for g in self.gates:  # the out anchor, a flip-flop's centre
+            g.x = self.x_in[g.column] + (FF_HALF if isinstance(g, FlipFlop) else width)
+        self.fed_back = [f for f in self.flipflops if f.name in self.rail_x]
+        self.x_fb = {f.name: x + FB_GAP + k * TRACK for k, f in enumerate(self.fed_back)}
+        self.x_end = max([x + LEAD, *(xf + LEAD for xf in self.x_fb.values())])
 
     def track_x(self, column: int, index: int) -> float:
         return self.x_in[column] - TRACK0 - index * TRACK
@@ -315,7 +469,21 @@ class Network:
         for n in self.inputs:
             feeds = ", ".join(users[n]) or "nothing"
             out[n] = Info(n, f"input {n} → {feeds}")
+        names = [n for n in self.inputs if n not in self.excitation] + list(self.excitation)
+        for f in self.flipflops:
+            pins = ", ".join(f"{pin} = {boolean.to_text(e)}" for pin, e in f.exprs.items())
+            text = f"{f.type} flip-flop {f.name}: {pins}"
+            if (q := f.next_state(names)) is not None:
+                text += f"; {f.name}⁺ = {q}"
+            if f.forbidden(names):
+                text += "; S = R = 1 can occur, which is not allowed"
+            out[f.name] = Info(f.name, text)
+        if self.clock:
+            out[self.clock] = Info(self.clock, f"clock {self.clock} → "
+                                   f"{', '.join(f.name for f in self.flipflops)} (rising edge)")
         for g in self.gates:
+            if isinstance(g, FlipFlop):
+                continue
             kind = g.op.upper() + " gate"
             if g in self.roots:
                 out[g.id] = Info(g.id, f"output {g.name} = {g.text()} ({kind})")
@@ -405,7 +573,8 @@ class Logic(Component):
 
     def tex(self, spec: dict[str, Any], theme: Theme) -> str:
         net = Network(spec, theme.symbols)
-        gates = [_gate_tex(g, net) for g in net.gates]  # first: wires end at their anchors
+        gates = [_flipflop_tex(g, net) if isinstance(g, FlipFlop) else _gate_tex(g, net)
+                 for g in net.gates]  # first: wires end at their anchors
         taps: dict[str, list[tuple[float, str]]] = {n: [] for n in net.inputs}
         wires: dict[Gate, list[str]] = {g: [] for g in net.gates}
         branches = dict.fromkeys(net.branches, 0)
@@ -433,23 +602,30 @@ class Logic(Component):
                 if a.track is not None:
                     xt = net.track_x(g.column, a.track)
                     route += [_pt(xt, a.row), _pt(xt, pin)]
-                route.append(f"({g.tex_name}N{k + 1}.west)" if a.negated
-                             else f"({g.tex_name}.bin {k + 1})")
+                route.append(g.anchor(k, a.negated))
                 path = "\\draw " + " -- ".join(route) + ";"
                 if isinstance(a.source, str):
                     taps[a.source].append((a.row, path))
                 else:
                     wires[owner].append(path)
 
-        top = min(r.y + r.box[0] for r in net.roots) - 0.25
+        top = min(r.y + r.box[0] for r in net.sinks) - 0.25
         rails = []
         for n in net.inputs:
             x = net.rail_x[n]
             rows = sorted(r for r, _ in taps[n])
             bottom = rows[-1] if rows else top + 0.3
-            rails += [f"\\begin{{scope}}[napkin id={n}]",
-                      f"\\draw {_pt(x, top)} node[above] {{${boolean.name_tex(n)}$}} -- "
-                      f"{_pt(x, bottom)};",
+            if n in net.x_fb:  # a flip-flop's output, fed back over the top
+                k, f = next((k, f) for k, f in enumerate(net.fed_back) if f.name == n)
+                xf, yt = net.x_fb[n], top - (k + 1) * FB_TRACK
+                rail = (f"\\draw ({f.tex_name}.pin 6) -- {_pt(xf, f.q_row)} -- "
+                        f"{_pt(xf, yt)} -- {_pt(x, yt)} -- {_pt(x, bottom)};\n"
+                        f"\\node[below right, inner sep=1pt, font=\\small] at {_pt(x, yt)} "
+                        f"{{${boolean.name_tex(n)}$}};")
+            else:
+                rail = (f"\\draw {_pt(x, top)} node[above] {{${boolean.name_tex(n)}$}} -- "
+                        f"{_pt(x, bottom)};")
+            rails += [f"\\begin{{scope}}[napkin id={n}]", rail,
                       *(path for _, path in taps[n]),
                       *(f"\\fill {_pt(x, r)} circle (1.6pt);" for r in rows[:-1]),
                       "\\end{scope}"]
@@ -460,7 +636,41 @@ class Logic(Component):
         ports = "european ports" if net.style == "iec" else "ieee ports"
         return "\n".join([f"\\begin{{tikzpicture}}[{ports}, no leads]",
                           "\\ctikzset{tripoles/european not symbol=ieee circle}",
-                          *gates, *rails, *nets, "\\end{tikzpicture}"])
+                          *([FF_SETTINGS] if net.flipflops else []),
+                          *gates, *rails, *nets, *_clock_tex(net), "\\end{tikzpicture}"])
+
+
+def _flipflop_tex(f: FlipFlop, net: Network) -> str:
+    """The flip-flop and, unless it is fed back, its output lead."""
+    opts = [f"flipflop {f.type}"] + (["flipflop def={c2=1}"] if f.type == "SR" else [])
+    label = f"${boolean.name_tex(f.name)}$"
+    out = [f"\\begin{{scope}}[napkin id={f.id}]",
+           f"\\node[{', '.join(opts)}] ({f.tex_name}) at {_pt(f.x, f.y)} {{}};"]
+    if f.name in net.x_fb:
+        out.append(f"\\node[above right, inner sep=1pt, font=\\small] at ({f.tex_name}.pin 6) "
+                   f"{{{label}}};")
+    else:
+        out.append(f"\\draw ({f.tex_name}.pin 6) -- {_pt(net.x_end, f.q_row)} "
+                   f"node[right] {{{label}}};")
+    out.append("\\end{scope}")
+    return "\n".join(out)
+
+
+def _clock_tex(net: Network) -> list[str]:
+    """One line from the left, under everything, up in front of the flip-flops."""
+    if not net.clock:
+        return []
+    xc = net.x_in[net.ff_column] - CLOCK_X  # type: ignore[index]
+    yc = max(r.y + r.box[1] for r in net.sinks) + 0.3
+    x0 = min(net.rail_x.values(), default=xc - 1.0) - 0.5
+    rows = sorted(f.clock_row for f in net.flipflops)
+    return [f"\\begin{{scope}}[napkin id={net.clock}]",
+            f"\\draw {_pt(x0, yc)} node[left] {{${boolean.name_tex(net.clock)}$}} -- "
+            f"{_pt(xc, yc)} -- {_pt(xc, rows[0])};",
+            *(f"\\draw {_pt(xc, f.clock_row)} -- ({f.tex_name}.pin {FF_TYPES[f.type][1]});"
+              for f in net.flipflops),
+            *(f"\\fill {_pt(xc, r)} circle (1.6pt);" for r in rows[1:]),
+            "\\end{scope}"]
 
 
 def _pt(x: float, y: float) -> str:

@@ -1,0 +1,9 @@
+kind: logic
+id: detector
+title: Moore machine detecting the input sequence 1, 0
+inputs: [X]
+flipflops:
+  Q0: {D: X or not Q1 and Q0}
+  Q1: {D: not X and not Q1 and Q0}
+outputs:
+  Z: Q1 and Q0

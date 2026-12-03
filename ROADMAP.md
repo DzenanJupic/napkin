@@ -13,13 +13,12 @@
 ## Phase 4: Coverage — every figure in an EE script
 
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
-`pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates), `fsm`;
-`blockdiagram`, `code`, `numberline`, `field`, `geo3d`; transistor stages and
-small-signal models in `circuit`.
+`pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates,
+flip-flops, counters, registers), `fsm`; `blockdiagram`, `code`, `numberline`,
+`field`, `geo3d`; transistor stages and small-signal models in `circuit`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
-| Registers, flip-flops, counters | `logic` (sequential) | circuitikz flip-flop shapes |
 | Signal-flow graphs (Mason), digital filter structures | `blockdiagram` layouts or own kind | computed layout → TikZ |
 | Network graphs, trees | `graph` | TikZ / Graphviz |
 | Band diagrams, pn junctions | `band` | plot |

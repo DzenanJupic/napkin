@@ -9,6 +9,7 @@ import pytest
 from napkin import boolean
 from napkin.blocks import SpecError
 from napkin.components import COMPONENTS
+from napkin.components.logic import Network
 from napkin.theme import Theme
 
 
@@ -94,10 +95,18 @@ async def test_table_rows_and_columns(env):
     ("logic", {"outputs": {"X": "Y and A", "Y": "X or B", "Z": "X"}}, "`X` depends on itself"),
     ("logic", {"outputs": {"Y": "A"}}, "outputs.Y: Y = A needs no gate"),
     ("logic", {"inputs": ["A"], "outputs": {"Y": "A and B"}},
-     "outputs.Y: `B` is neither an input nor an output"),
+     "outputs.Y: `B` is not an input, output or flip-flop"),
     ("logic", {"inputs": ["A", "Y"], "outputs": {"Y": "not A"}}, "`Y` is both an input"),
     ("logic", {"outputs": {"Y": " and ".join(f"x{k}" for k in range(9))}},
      "a gate with 9 inputs (at most 8)"),
+    ("logic", {"flipflops": {"Q": {"D": "A", "T": "B"}}},
+     "flipflops.Q: give D, T, J and K, or S and R"),
+    ("logic", {"flipflops": {"Y": {"D": "A"}}, "outputs": {"Y": "A and B"}},
+     "flipflops.Y: `Y` is both a flip-flop and an output"),
+    ("logic", {"inputs": ["Q"], "flipflops": {"Q": {"D": "A"}}},
+     "inputs: `Q` is both an input and a flip-flop"),
+    ("logic", {"outputs": {"Y": "A and B"}, "clock": "c"}, "clock: `clock` goes with `flipflops`"),
+    ("logic", {"flipflops": {"Q": {"D": "A"}}, "clock": "A"}, "clock: `A` is already a signal"),
 ])
 async def test_errors_name_the_field(env, kind, spec, message):
     with pytest.raises(SpecError, match=re.escape(message)):
@@ -165,8 +174,6 @@ def test_rows_order_matches_minterms():
 
 
 def _network(outputs, style="iec", **spec):
-    from napkin.components.logic import Network
-
     return Network({"outputs": outputs, **spec}, style)
 
 
@@ -232,3 +239,33 @@ async def test_logic_info_and_symbols(env):
     assert "european ports" in logic.tex(spec, Theme())
     ieee = logic.tex(spec, Theme(symbols="ieee"))
     assert "ieee ports" in ieee and ieee.count("notcirc") == 1
+
+
+def test_logic_flipflops_feed_back_without_crossings():
+    net = _network({}, flipflops={"Q0": {"J": "E", "K": "E"}, "Q1": {"J": "E and Q0",
+                                  "K": "E and Q0"}, "Q2": {"D": "Q1"}})
+    assert net.inputs == ["E", "Q1", "Q0"]  # fed back: the topmost flip-flop's rail nearest
+    assert [f.type for f in net.flipflops] == ["JK", "JK", "D"]
+    assert {f.column for f in net.flipflops} == {net.ff_column} == {net.last} == {2}
+    q1 = net.flipflops[1]
+    assert q1.args[0].source is q1.args[1].source  # J = K: one gate, tied to both pins
+    assert [g.op for g in net.gates if g not in net.flipflops] == ["and"]
+    # Each feedback loop nests inside the next one down: rails left, runs right.
+    assert net.rail_x["Q1"] < net.rail_x["Q0"] < net.x_fb["Q0"] < net.x_fb["Q1"]
+    assert "Q2" not in net.x_fb  # not used: an output lead instead
+
+
+async def test_logic_flipflop_info_and_symbols(env):
+    logic = COMPONENTS["logic"](env)
+    spec = logic.normalize({"flipflops": {"Q0": {"T": 1}, "Q1": {"S": "A and Q0", "R": "B"}},
+                            "clock": "C"})
+    info = (await logic.render(spec, Theme())).info
+    assert info["Q0"].summary == "T flip-flop Q0: T = 1; Q0⁺ = not Q0"
+    assert info["Q1"].summary == ("SR flip-flop Q1: S = A and Q0, R = B; Q1⁺ = A and Q0 or "
+                                  "not B and Q1; S = R = 1 can occur, which is not allowed")
+    assert info["C"].summary == "clock C → Q0, Q1 (rising edge)"
+    tex = logic.tex(spec, Theme())
+    assert "flipflop T" in tex and "flipflop SR, flipflop def={c2=1}" in tex
+    # Q⁺ is left out when it would depend on too many signals.
+    wide = logic.normalize({"flipflops": {"Q": {"D": " xor ".join("ABCDEFG")}}})
+    assert "⁺" not in Network(wide).info()["Q"].summary

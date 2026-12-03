@@ -602,3 +602,34 @@ history.
   error naming the line and the length that fits. Values are only parsed
   while drawing, so a bad one (`r_{be}`) now reports its line instead of an
   internal error.
+
+## 2026-12-03: Phase 4: sequential logic
+
+- **A synchronous circuit is its excitation equations.** `flipflops` maps a
+  flip-flop's name to its inputs (`Q1: {J: E and Q0, K: E and Q0}`); the
+  keys pick the type (D, T, JK, clocked SR), and expressions may name the
+  flip-flops, which is the feedback. This is how the course writes a
+  counter or a state machine after the state table, so the agent copies
+  it; `logic` stays one kind and `outputs` keeps working beside it. A click
+  on a flip-flop gives Q⁺ from the characteristic equation, minimized over
+  the signals it depends on (up to six), and warns when S = R = 1 can
+  occur. *Rejected:* structural Verilog with netlistsvg (a new toolchain,
+  and its layout is not a textbook drawing); a separate `sequential` kind
+  (the gates are the same); deriving the circuit from an `fsm` table
+  (encoding and minimization are what the student is meant to do).
+- **The Huffman layout: gates, flip-flops, feedback over the top.** The
+  flip-flops (circuitikz `flipflop` shapes, shrunk) stand in one column
+  after the gates and are laid out like gates whose inputs are their pins,
+  so the band layout carries over. Every flip-flop output that is used
+  returns over the top to a rail left of the inputs; the topmost flip-flop
+  gets the innermost loop, so the loops nest and never cross, and each rail
+  is named under its corner. One clock line comes in under everything.
+  J = K shares one gate tied to both pins. A shift register therefore comes
+  out as a column rather than the usual row; that keeps one layout for
+  every circuit. *Rejected:* a row layout for chains (a second layout for
+  one figure type, and the agent would have to know when it applies).
+- **Small closed shapes take clicks inside.** A flip-flop's scope also
+  holds its output label, so it is not compact and got a band along its
+  outline, which left the box itself dead. A sparse element now gets a box
+  for each closed shape up to 96 pt (a body, a dot, an arrowhead) and
+  bands only for strokes and large shapes.

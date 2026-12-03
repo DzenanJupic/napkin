@@ -115,9 +115,9 @@ function addHalo(el: SVGGraphicsElement): void {
 
 /** What traces an element, in the coordinate system of `space` (the element
  * itself, or its parent for a sibling). A compact element gets its box. A
- * sparse one (a diagonal, a curve, a field line) gets a band along each stroke
- * and a box per glyph, so that its box does not cover its neighbours. Empty if
- * the element is not laid out. */
+ * sparse one (a diagonal, a curve, a field line) gets a band along each stroke,
+ * a box per small closed shape and per glyph, so that its box does not cover
+ * its neighbours. Empty if the element is not laid out. */
 function outline(el: SVGGraphicsElement, space: SVGGraphicsElement,
                  className: string): SVGElement[] {
   const box = bbox(el);
@@ -126,23 +126,39 @@ function outline(el: SVGGraphicsElement, space: SVGGraphicsElement,
   const toSpace = space.getScreenCTM()?.inverse();
   if (!toSpace) return [rect(box, className)];
   const ours = (part: Element) => !part.matches('.nk-hitbox, .nk-halo');
-  const bands = [...el.querySelectorAll<SVGGraphicsElement>(SHAPES)].filter(ours).map((shape) => {
+  const inSpace = (part: Element) => {
+    const r = part.getBoundingClientRect();
+    const a = new DOMPoint(r.left, r.top).matrixTransform(toSpace);
+    const b = new DOMPoint(r.right, r.bottom).matrixTransform(toSpace);
+    return new DOMRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x),
+                       Math.abs(b.y - a.y));
+  };
+  const bands: SVGElement[] = [];
+  const bodies: DOMRect[] = []; // small closed shapes: the user clicks into them
+  for (const shape of el.querySelectorAll<SVGGraphicsElement>(SHAPES)) {
+    if (!ours(shape)) continue;
+    const box = closed(shape) ? inSpace(shape) : null;
+    if (box && Math.max(box.width, box.height) <= 2 * COMPACT) {
+      bodies.push(box);
+      continue;
+    }
     const band = shape.cloneNode(false) as SVGGraphicsElement;
     const m = toSpace.multiply(shape.getScreenCTM() ?? new DOMMatrix());
     band.removeAttribute('style');
     band.removeAttribute('id');
     band.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
     band.setAttribute('class', `${className} nk-band`);
-    return band;
-  });
-  const glyphs = [...el.querySelectorAll<SVGGraphicsElement>(GLYPHS)].filter(ours).map((glyph) => {
-    const r = glyph.getBoundingClientRect();
-    const a = new DOMPoint(r.left, r.top).matrixTransform(toSpace);
-    const b = new DOMPoint(r.right, r.bottom).matrixTransform(toSpace);
-    return new DOMRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x),
-                       Math.abs(b.y - a.y));
-  });
-  return [...bands, ...merged(glyphs, 2).map((box) => rect(box, className, 1))];
+    bands.push(band);
+  }
+  const glyphs = [...el.querySelectorAll(GLYPHS)].filter(ours).map(inSpace);
+  return [...bands, ...bodies.map((box) => rect(box, className)),
+          ...merged(glyphs, 2).map((box) => rect(box, className, 1))];
+}
+
+/** A closed outline (a box, a gate body, a dot) rather than a stroke along a path. */
+export function closed(shape: Element): boolean {
+  if (shape.localName === 'path') return /z\s*$/i.test(shape.getAttribute('d') ?? '');
+  return ['rect', 'polygon', 'circle', 'ellipse'].includes(shape.localName);
 }
 
 /** Boxes, with those closer than `gap` joined: one box per word of a label. */

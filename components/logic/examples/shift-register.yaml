@@ -1,0 +1,8 @@
+kind: logic
+id: shift
+title: 4-bit shift register
+flipflops:
+  Q0: {D: S}
+  Q1: {D: Q0}
+  Q2: {D: Q1}
+  Q3: {D: Q2}

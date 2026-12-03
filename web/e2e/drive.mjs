@@ -2,6 +2,8 @@
 // usage: node drive.mjs URL STEPS_JSON
 // steps: {"wait": sel} {"click": sel} {"ask": text} {"slider": [block, param, fraction]}
 //        {"pause": ms} {"screenshot": path}
+// A click with "force": true skips Playwright's check that the element itself is on
+// top: the mouse still clicks its centre, so whatever is hit there gets the click.
 import { createRequire } from 'module';
 
 const { chromium } = createRequire(import.meta.url)('playwright'); // CJS lookup honours NODE_PATH
@@ -16,7 +18,7 @@ try {
   await page.waitForSelector('.status[data-state="open"]');
   for (const step of steps) {
     if (step.wait) await page.waitForSelector(step.wait);
-    if (step.click) await page.click(step.click);
+    if (step.click) await page.click(step.click, { force: Boolean(step.force) });
     if (step.ask) {
       await page.fill('#question', step.ask);
       await page.click('#ask button');

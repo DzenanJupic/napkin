@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "logic",
-  "description": "Gate diagram drawn from boolean functions.",
+  "description": "Gate diagram drawn from boolean functions; with flip-flops, a synchronous circuit from its excitation equations.",
   "type": "object",
   "properties": {
     "kind": {
@@ -33,10 +33,65 @@
         "errorMessage": "expected a boolean expression like `not A and B or C`",
         "description": "A boolean function of inputs and of other outputs (internal signals)."
       }
+    },
+    "flipflops": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "Flip-flop name (its output Q) → its inputs: {D}, {T}, {J, K} or {S, R}, each a boolean function.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "D": {
+            "$ref": "#/$defs/input"
+          },
+          "T": {
+            "$ref": "#/$defs/input"
+          },
+          "J": {
+            "$ref": "#/$defs/input"
+          },
+          "K": {
+            "$ref": "#/$defs/input"
+          },
+          "S": {
+            "$ref": "#/$defs/input"
+          },
+          "R": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "additionalProperties": false,
+        "errorMessage": "expected {D: …}, {T: …}, {J: …, K: …} or {S: …, R: …}"
+      }
+    },
+    "clock": {
+      "$ref": "napkin:plot#/$defs/name",
+      "description": "The clock's name (default clk)."
     }
   },
-  "required": [
-    "outputs"
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "outputs"
+      ]
+    },
+    {
+      "required": [
+        "flipflops"
+      ]
+    }
   ],
-  "additionalProperties": false
+  "$defs": {
+    "input": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "errorMessage": "expected a boolean expression like `Q0 and not E`, or 0/1"
+    }
+  }
 }

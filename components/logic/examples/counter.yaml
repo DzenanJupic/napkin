@@ -1,0 +1,8 @@
+kind: logic
+id: counter
+title: Synchronous 3-bit counter with enable
+inputs: [E]
+flipflops:
+  Q0: {J: E, K: E}
+  Q1: {J: E and Q0, K: E and Q0}
+  Q2: {J: E and Q0 and Q1, K: E and Q0 and Q1}
