@@ -542,3 +542,33 @@ history.
 - **No sliders.** A field recompiles through TeX in about a second, too slow
   to follow a slider, so params are constants and the agent changes them
   with napkin_update.
+
+## 2026-12-03: Phase 4: 3D geometry and sparse hit areas
+
+- **geo3d projects in Python, draws plain TikZ.** The scene is projected
+  orthographically with tikz-3dplot's view angles (`view: [θ, φ]`, default
+  [65, 115]: x toward the viewer, y right, z up), so specs and figures read
+  like the course scripts. Projecting ourselves instead of loading
+  tikz-3dplot lets napkin place each label by the direction its vector
+  points on paper, dash the hidden edges of a box by its face normals, and
+  draw a cylinder's silhouette and back rim. A point's label goes into the
+  widest gap between the arrows and lines that meet there. *Rejected:*
+  three.js (a second scene description and no static export that matches
+  the print figures; rotation by drag can come later as a renderer option),
+  tikz-3dplot itself (no access to projected positions for labels).
+- **Values are computed, never typed twice.** `cross: [a, b]` and
+  `sum: [a, b]` are vectors, `span: [a, b]` is the parallelogram with area
+  |a × b|, a plane through three points knows its coordinate form, a point
+  given `{cyl: …}` or `{sph: …}` with a `frame` reports its coordinates and
+  draws its local unit vectors. A click returns these as text.
+- **Vector notation is a theme option.** `vectors: arrow | bold | plain`
+  (a⃗, **a**, a), because scripts differ and one course is consistent. A
+  label the agent writes is used as is.
+- **Sparse elements are hit along their ink.** The viewer made the whole
+  box of an element clickable, which is right for a resistor or a pin but
+  wrong for a diagonal vector or a curve: its box covers its neighbours. An
+  element that is wider and taller than 48 pt now gets a 10 px band along
+  each stroke and one box per word of its label, and its selection halo
+  traces the same outline. Compact elements keep their box.
+- **No sliders yet.** Like `field`, a scene compiles through TeX; params are
+  constants.

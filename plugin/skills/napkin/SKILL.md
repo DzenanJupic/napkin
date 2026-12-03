@@ -32,6 +32,9 @@ click, select, drag and move sliders there; you get that back as text.
 - ODE systems and fields: `field`. Phase portraits from x' = P, y' = Q
   (`streamlines: true`; napkin finds and classifies the equilibria), E field
   lines of `charges`, B lines around `currents`.
+- Vectors in space, planes, cross products, cylindrical or spherical
+  coordinates, Gaussian surfaces: `geo3d` (`cross: [a, b]` is computed, a
+  point with `frame: spherical` shows r, θ, φ and its unit vectors).
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

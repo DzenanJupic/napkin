@@ -1,0 +1,12 @@
+kind: geo3d
+id: cross
+view: [60, 115]
+axes: false
+vectors:
+  a: [2, 0.3, 0]
+  b: [0.4, 1.6, 0]
+  n: {cross: [a, b], label: \vec a \times \vec b, color: accent}
+planes:
+  A: {span: [a, b], label: "|\\vec a \\times \\vec b|"}
+angles:
+  phi: {between: [a, b], label: \varphi}

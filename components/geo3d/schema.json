@@ -1,0 +1,1166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "geo3d",
+  "description": "3D geometry: points, vectors (also cross products and sums), lines, planes, angles, solids, coordinate frames.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "geo3d"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected a constant (no sliders)",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "view": {
+      "type": "array",
+      "items": {
+        "$ref": "napkin:plot#/$defs/value"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[θ, φ] in degrees, as tikz-3dplot's \\tdplotsetmaincoords (default [65, 115])"
+    },
+    "axes": {
+      "description": "x, y, z from the origin (default true)",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "length": {
+              "oneOf": [
+                {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "napkin:plot#/$defs/value"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              ]
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "points": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "name → [x, y, z] or {at, label, frame}",
+      "additionalProperties": {
+        "errorMessage": "expected coordinates or {at, label, frame}",
+        "oneOf": [
+          {
+            "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "cyl": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "cyl"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sph": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "sph"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cyl": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "cyl"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "sph": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "sph"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "frame": {
+                "enum": [
+                  "cylindrical",
+                  "spherical"
+                ],
+                "description": "draw its coordinates' construction and local unit vectors"
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "vectors": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "name → [x, y, z] (from the origin) or an object; later vectors may use earlier ones",
+      "additionalProperties": {
+        "errorMessage": "expected [x, y, z] or {from, to | dir | cross | sum, label, color, style, components}",
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cyl": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "cyl"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "sph": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "sph"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "to": {
+                "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cyl": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "cyl"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "sph": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "sph"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "dir": {
+                "description": "[x, y, z] or a vector's name",
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "cross": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "sum": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "color": {
+                "$ref": "napkin:plot#/$defs/color"
+              },
+              "style": {
+                "enum": [
+                  "normal",
+                  "bold",
+                  "thin"
+                ]
+              },
+              "components": {
+                "type": "boolean",
+                "description": "dashed lines to the axes and a_x, a_y, a_z"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "lines": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "segments, polylines and lines r0 + t·u (style helper by default)",
+      "additionalProperties": {
+        "errorMessage": "expected {from, to}, {path: [...]} or {point, dir, t}, with label, color, style",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "cyl": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "cyl"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sph": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "sph"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "to": {
+            "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "cyl": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "cyl"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sph": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "sph"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "napkin:plot#/$defs/value"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cyl": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "cyl"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sph": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "sph"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 2
+          },
+          "point": {
+            "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "cyl": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "cyl"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sph": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "sph"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "dir": {
+            "description": "[x, y, z] or a vector's name",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "t": {
+            "type": "array",
+            "items": {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          },
+          "style": {
+            "enum": [
+              "helper",
+              "solid",
+              "dashed",
+              "bold"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "planes": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "a patch of a plane or a polygon; the info gives its coordinate form",
+      "additionalProperties": {
+        "errorMessage": "expected {point, normal, size}, {through: [P, Q, R]}, {span: [a, b], from} or {corners: [...]}",
+        "type": "object",
+        "properties": {
+          "point": {
+            "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "cyl": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "cyl"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sph": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "sph"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "normal": {
+            "description": "[x, y, z] or a vector's name",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "size": {
+            "oneOf": [
+              {
+                "$ref": "napkin:plot#/$defs/value"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          },
+          "through": {
+            "type": "array",
+            "items": {
+              "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "napkin:plot#/$defs/value"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cyl": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "cyl"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sph": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "sph"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "span": {
+            "type": "array",
+            "items": {
+              "description": "[x, y, z] or a vector's name",
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "napkin:plot#/$defs/value"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "from": {
+            "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "cyl": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "cyl"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "sph": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "sph"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "corners": {
+            "type": "array",
+            "items": {
+              "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "napkin:plot#/$defs/value"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cyl": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "cyl"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sph": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "sph"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 3
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "angles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "the angle between two vectors, at the first one's start",
+      "additionalProperties": {
+        "errorMessage": "expected [a, b] (two vector names) or {between: [a, b], label}",
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "object",
+            "properties": {
+              "between": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              }
+            },
+            "required": [
+              "between"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "solids": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "boxes, cylinders along z (center = base) and spheres; hidden edges dashed",
+      "additionalProperties": {
+        "errorMessage": "expected {box: [corner, corner]}, {cylinder: {center, radius, height}} or {sphere: {center, radius}}",
+        "type": "object",
+        "properties": {
+          "box": {
+            "type": "array",
+            "items": {
+              "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "napkin:plot#/$defs/value"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cyl": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "cyl"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sph": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "napkin:plot#/$defs/value"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "sph"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "cylinder": {
+            "type": "object",
+            "properties": {
+              "center": {
+                "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cyl": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "cyl"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "sph": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "sph"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "radius": {
+                "$ref": "napkin:plot#/$defs/value"
+              },
+              "height": {
+                "$ref": "napkin:plot#/$defs/value"
+              }
+            },
+            "required": [
+              "radius",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "sphere": {
+            "type": "object",
+            "properties": {
+              "center": {
+                "description": "[x, y, z], {cyl: [ρ, φ°, z]}, {sph: [r, θ°, φ°]}, or a point's name (a vector's name: its tip)",
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "napkin:plot#/$defs/value"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cyl": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "cyl"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "sph": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "napkin:plot#/$defs/value"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "required": [
+                      "sph"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "radius": {
+                "$ref": "napkin:plot#/$defs/value"
+              }
+            },
+            "required": [
+              "radius"
+            ],
+            "additionalProperties": false
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

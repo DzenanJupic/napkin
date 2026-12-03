@@ -88,6 +88,26 @@ napkin-view .nk-halo {
   stroke-width: 1;
 }
 
+/* Along the strokes of a sparse element (see outline() in blocks/svg.ts). */
+napkin-view .nk-band {
+  fill: none;
+  stroke-width: 10px;
+  stroke-dasharray: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+napkin-view .nk-hitbox.nk-band {
+  stroke: transparent;
+  pointer-events: stroke;
+}
+
+napkin-view .nk-halo.nk-band {
+  stroke: color-mix(in srgb, var(--nk-accent) 30%, transparent);
+  stroke-width: 7px;
+}
+
 napkin-view .nk-rubber {
   position: absolute;
   border: 1.5px dashed var(--nk-accent);

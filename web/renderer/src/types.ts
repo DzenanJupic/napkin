@@ -6,6 +6,7 @@ export interface Theme {
   decimal: 'point' | 'comma';
   units: 'slash' | 'in';
   axes: 'box' | 'middle';
+  vectors: 'arrow' | 'bold' | 'plain';
   palette: string[];
   accent: string;
   helper: string;

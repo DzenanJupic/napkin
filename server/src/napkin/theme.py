@@ -22,6 +22,7 @@ CHOICES = {
     "decimal": ("point", "comma"),
     "units": ("slash", "in"),  # axis labels `t / ms` (ISO 80000) or `t in ms` (DIN 461)
     "axes": ("box", "middle"),  # plots: framed with a grid, or axes through the origin
+    "vectors": ("arrow", "bold", "plain"),  # vector labels: \vec a, bold a, or a
 }
 
 
@@ -32,6 +33,7 @@ class Theme:
     decimal: str = "point"
     units: str = "slash"
     axes: str = "box"
+    vectors: str = "arrow"
     palette: tuple[str, ...] = OKABE_ITO
     accent: str = "#D55E00"  # agent highlights and emphasis
     helper: str = "#6B7280"  # helper lines, secondary marks

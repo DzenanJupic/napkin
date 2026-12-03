@@ -1,0 +1,4 @@
+kind: geo3d
+id: sph
+points:
+  P: {at: {sph: [2.5, 50, 40]}, frame: spherical}

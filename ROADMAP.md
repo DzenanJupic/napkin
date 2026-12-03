@@ -14,7 +14,7 @@
 
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 `pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates), `fsm`;
-`blockdiagram`, `code`, `numberline`, `field`.
+`blockdiagram`, `code`, `numberline`, `field`, `geo3d`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
@@ -22,7 +22,6 @@ Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 | Registers, flip-flops, counters | `logic` (sequential) | circuitikz flip-flop shapes |
 | Signal-flow graphs (Mason), digital filter structures | `blockdiagram` layouts or own kind | computed layout → TikZ |
 | Network graphs, trees | `graph` | TikZ / Graphviz |
-| 3D geometry, coordinate systems | `geo3d` | three.js / tikz-3dplot |
 | Band diagrams, pn junctions | `band` | plot |
 | Smith chart | `smith` | plot |
 | Pinouts, dev boards | `pinout` | part data |

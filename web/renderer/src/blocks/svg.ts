@@ -7,6 +7,10 @@ import type { BlockContext, BlockItem, BlockRenderer } from '../types';
 const PT = 4 / 3; // px per pt
 const SCALE = 1.25; // figures read better slightly larger than print size
 const DRAG = 6; // px before a press becomes a rectangle
+const COMPACT = 48; // pt: an element at most this wide or tall is outlined by its box
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const SHAPES = 'path, line, polyline, polygon, circle, ellipse, rect';
+const GLYPHS = 'use, text';
 
 export class SvgBlock implements BlockRenderer {
   readonly element: HTMLElement;
@@ -28,9 +32,8 @@ export class SvgBlock implements BlockRenderer {
     svg.removeAttribute('height');
     for (const el of svg.querySelectorAll<SVGGraphicsElement>('[data-napkin-id]')) {
       el.classList.add('nk-hit');
-      // Thin strokes are hard to hit: the whole box of the element counts.
-      const box = boxRect(el, 'nk-hitbox', 2);
-      if (box) el.insertBefore(box, el.firstChild);
+      // Thin strokes are hard to hit: a box or a wide band around the ink counts.
+      el.prepend(...outline(el, el, 'nk-hitbox'));
     }
     this.setSelected(this.selected);
     return null;
@@ -106,27 +109,82 @@ function intersects(a: DOMRect, b: DOMRect): boolean {
 
 /** A highlight behind the element. */
 function addHalo(el: SVGGraphicsElement): void {
-  const halo = boxRect(el, 'nk-halo', 2);
-  if (halo) el.parentNode?.insertBefore(halo, el);
+  const space = el.parentNode as SVGGraphicsElement | null;
+  if (space) el.before(...outline(el, space, 'nk-halo'));
 }
 
-/** A rounded rectangle around the element's box, in its coordinate system
- * (valid inside the element or as its sibling). Null if it is not laid out. */
-function boxRect(el: SVGGraphicsElement, className: string, pad: number): SVGRectElement | null {
+/** What traces an element, in the coordinate system of `space` (the element
+ * itself, or its parent for a sibling). A compact element gets its box. A
+ * sparse one (a diagonal, a curve, a field line) gets a band along each stroke
+ * and a box per glyph, so that its box does not cover its neighbours. Empty if
+ * the element is not laid out. */
+function outline(el: SVGGraphicsElement, space: SVGGraphicsElement,
+                 className: string): SVGElement[] {
+  const box = bbox(el);
+  if (!box) return [];
+  if (Math.min(box.width, box.height) <= COMPACT) return [rect(box, className)];
+  const toSpace = space.getScreenCTM()?.inverse();
+  if (!toSpace) return [rect(box, className)];
+  const ours = (part: Element) => !part.matches('.nk-hitbox, .nk-halo');
+  const bands = [...el.querySelectorAll<SVGGraphicsElement>(SHAPES)].filter(ours).map((shape) => {
+    const band = shape.cloneNode(false) as SVGGraphicsElement;
+    const m = toSpace.multiply(shape.getScreenCTM() ?? new DOMMatrix());
+    band.removeAttribute('style');
+    band.removeAttribute('id');
+    band.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+    band.setAttribute('class', `${className} nk-band`);
+    return band;
+  });
+  const glyphs = [...el.querySelectorAll<SVGGraphicsElement>(GLYPHS)].filter(ours).map((glyph) => {
+    const r = glyph.getBoundingClientRect();
+    const a = new DOMPoint(r.left, r.top).matrixTransform(toSpace);
+    const b = new DOMPoint(r.right, r.bottom).matrixTransform(toSpace);
+    return new DOMRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x),
+                       Math.abs(b.y - a.y));
+  });
+  return [...bands, ...merged(glyphs, 2).map((box) => rect(box, className, 1))];
+}
+
+/** Boxes, with those closer than `gap` joined: one box per word of a label. */
+export function merged(boxes: DOMRect[], gap: number): DOMRect[] {
+  const out: DOMRect[] = [];
+  for (let box of boxes) {
+    for (let k = out.length - 1; k >= 0; k--) {
+      const o = out[k];
+      if (box.left - gap < o.right && o.left - gap < box.right
+          && box.top - gap < o.bottom && o.top - gap < box.bottom) {
+        const left = Math.min(box.left, o.left);
+        const top = Math.min(box.top, o.top);
+        box = new DOMRect(left, top, Math.max(box.right, o.right) - left,
+                          Math.max(box.bottom, o.bottom) - top);
+        out.splice(k, 1);
+        k = out.length; // the grown box may now touch ones already passed
+      }
+    }
+    out.push(box);
+  }
+  return out;
+}
+
+/** The element's box in its own coordinate system, or null if it is not laid out. */
+function bbox(el: SVGGraphicsElement): DOMRect | null {
   if (typeof el.getBBox !== 'function') return null;
-  let box: DOMRect;
   try {
-    box = el.getBBox();
+    const box = el.getBBox();
+    return box.width || box.height ? box : null;
   } catch {
     return null; // not rendered (e.g. display: none)
   }
-  if (!box.width && !box.height) return null;
-  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  rect.setAttribute('class', className);
-  rect.setAttribute('x', String(box.x - pad));
-  rect.setAttribute('y', String(box.y - pad));
-  rect.setAttribute('width', String(box.width + 2 * pad));
-  rect.setAttribute('height', String(box.height + 2 * pad));
-  rect.setAttribute('rx', '3');
-  return rect;
+}
+
+/** A rounded rectangle around a box. */
+function rect(box: DOMRect, className: string, pad = 2): SVGRectElement {
+  const r = document.createElementNS(SVG_NS, 'rect');
+  r.setAttribute('class', className);
+  r.setAttribute('x', String(box.x - pad));
+  r.setAttribute('y', String(box.y - pad));
+  r.setAttribute('width', String(box.width + 2 * pad));
+  r.setAttribute('height', String(box.height + 2 * pad));
+  r.setAttribute('rx', '3');
+  return r;
 }

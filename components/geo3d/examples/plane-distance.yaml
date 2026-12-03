@@ -1,0 +1,16 @@
+kind: geo3d
+id: dist
+axes: false
+view: [62, 118]
+points:
+  P0: {at: [1.5, -0.6, 0], label: "\\vec r_0"}
+  Q: [1.2, 2.2, 2.2]
+  F: {at: [1.2, 2.2, 0], label: F}
+planes:
+  E: {point: P0, normal: [0, 0, 1], size: [4, 5]}
+vectors:
+  n0: {from: P0, dir: [0, 0, 1.1], label: "\\vec n_0", color: accent}
+  r: {from: P0, to: Q, label: "\\vec r_Q - \\vec r_0"}
+lines:
+  foot: {from: P0, to: F}
+  d: {from: F, to: Q, style: bold, color: 1, label: d}

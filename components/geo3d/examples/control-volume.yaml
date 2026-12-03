@@ -1,0 +1,11 @@
+kind: geo3d
+id: gauss
+title: Gaussian cylinder around a line charge
+axes: false
+solids:
+  V: {cylinder: {center: [0, 0, 0], radius: 1, height: 2.4}, label: V}
+lines:
+  wire: {from: [0, 0, -0.6], to: [0, 0, 3], style: bold, color: 1, label: "\\lambda"}
+vectors:
+  E: {from: [0, 1, 1.2], dir: [0, 0.9, 0], label: "\\vec E"}
+  n: {from: [0, 0.5, 2.4], dir: [0, 0, 0.8], label: "\\vec n", color: accent}

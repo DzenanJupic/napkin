@@ -25,6 +25,7 @@ const DEFAULT_THEME: Theme = {
   decimal: 'point',
   units: 'slash',
   axes: 'box',
+  vectors: 'arrow',
   palette: ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00', '#56B4E9', '#000000'],
   accent: '#D55E00',
   helper: '#6B7280',

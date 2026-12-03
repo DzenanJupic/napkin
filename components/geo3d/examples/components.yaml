@@ -1,0 +1,8 @@
+kind: geo3d
+id: basis
+title: Unit vectors and components
+vectors:
+  e_x: {dir: [1, 0, 0], style: bold}
+  e_y: {dir: [0, 1, 0], style: bold}
+  e_z: {dir: [0, 0, 1], style: bold}
+  a: {dir: [2, 3, 2.2], color: accent, components: true}

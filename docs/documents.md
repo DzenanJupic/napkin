@@ -20,6 +20,7 @@ theme: din            # or a mapping: {preset: din, axes: box}
 | `decimal` | `point`, `comma` | point | comma |
 | `units` | axis labels `t / ms` (`slash`) or `t in ms` (`in`) | slash | in |
 | `axes` | plots `box` (framed, grid) or `middle` (through the origin) | box | middle |
+| `vectors` | vector labels `arrow` (a⃗), `bold`, `plain` | arrow | arrow |
 | `palette`, `accent`, `helper` | `#rrggbb` colours (curves, emphasis, helper lines) | Okabe–Ito | black first |
 
 Open one from disk with `napkin_show(path=…)` and save the board with
