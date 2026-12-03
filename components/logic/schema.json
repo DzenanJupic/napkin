@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "logic",
+  "description": "Gate diagram drawn from boolean functions.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "logic"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "minItems": 1,
+      "description": "Input rails, left to right; default: the expressions' names, sorted."
+    },
+    "outputs": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "errorMessage": "expected a boolean expression like `not A and B or C`",
+        "description": "A boolean function of inputs and of other outputs (internal signals)."
+      }
+    }
+  },
+  "required": [
+    "outputs"
+  ],
+  "additionalProperties": false
+}

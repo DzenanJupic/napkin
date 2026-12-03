@@ -47,6 +47,8 @@ EXPECTED_IDS = {
     "timing/spi": {"CS", "SCLK", "MOSI", "MISO", "a-b", *(f"MOSI.{k}" for k in range(8)),
                    *(f"MISO.{k}" for k in range(8))},
     "timing/handshake": {"clk", "addr", "data", "req", "ack", "addr.0", "data.0"},
+    "logic/mux": {"S", "A", "B", "g1", "g2", "Y"},
+    "logic/full-adder": {"A", "B", "Cin", "P", "S", "g1", "g2", "Cout"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
     "tikz/unit-circle": {"P", "cos", "sin"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in

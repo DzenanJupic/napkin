@@ -1,0 +1,5 @@
+kind: logic
+id: mux
+title: 2-to-1 multiplexer
+inputs: [S, A, B]
+outputs: {Y: not S and A or S and B}

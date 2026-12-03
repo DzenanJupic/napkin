@@ -9,6 +9,7 @@ from ..paths import components_dir, docs_dir
 from .base import Component, Env, Info, Rendered
 from .circuit import Circuit
 from .digital import Kmap, Table
+from .logic import Logic
 from .math import Math
 from .pinout import Pinout
 from .plot import Plot
@@ -17,7 +18,8 @@ from .timing import Timing
 from .transfer import Bode, Nyquist, Pz
 
 COMPONENTS: dict[str, type[Component]] = {
-    c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Table, Kmap, Timing)}
+    c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Table, Kmap, Timing,
+                        Logic)}
 KINDS = tuple(COMPONENTS)
 
 

@@ -15,6 +15,7 @@ from . import expr
 from .blocks import SpecError
 
 OPS = ("and", "or", "xor")
+RANK = {"or": 0, "xor": 1, "and": 2, "not": 3}  # binding strength
 
 
 @dataclass(frozen=True)
@@ -191,7 +192,20 @@ def to_tex(node: Node, parent: str | None = None) -> str:
         case Op(op, args):
             joiner = {"and": " \\, ", "or": " + ", "xor": " \\oplus "}[op]
             inner = joiner.join(to_tex(a, op) for a in args)
-            # and binds tighter than xor, xor than or.
-            rank = {"or": 0, "xor": 1, "and": 2}
-            return f"({inner})" if parent is not None and rank[op] < rank[parent] else inner
+            return f"({inner})" if parent is not None and RANK[op] < RANK[parent] else inner
+    raise TypeError(node)
+
+
+def to_text(node: Node, parent: str | None = None) -> str:
+    """Back to the expression syntax, with only the parentheses it needs."""
+    match node:
+        case Var(name):
+            return name
+        case Const(v):
+            return str(v)
+        case Not(arg):
+            return f"not {to_text(arg, 'not')}"
+        case Op(op, args):
+            inner = f" {op} ".join(to_text(a, op) for a in args)
+            return f"({inner})" if parent is not None and RANK[op] < RANK[parent] else inner
     raise TypeError(node)

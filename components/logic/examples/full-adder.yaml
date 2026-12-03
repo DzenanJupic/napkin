@@ -1,0 +1,7 @@
+kind: logic
+id: fa
+inputs: [A, B, Cin]
+outputs:
+  P: A xor B
+  S: P xor Cin
+  Cout: A and B or P and Cin

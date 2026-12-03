@@ -1,8 +1,8 @@
 """Boolean functions (napkin.boolean) and the digital components: table,
-kmap, timing."""
+kmap, timing, logic."""
 
 import re
-from itertools import product
+from itertools import pairwise, product
 
 import pytest
 
@@ -22,6 +22,10 @@ def test_parse_flattens_chains_and_keeps_precedence():
         "\\overline{A + B} \\, C"
     assert boolean.to_tex(boolean.parse("(A or B) and (C xor D)", "f")) == \
         "(A + B) \\, (C \\oplus D)"
+    for src in ["not (A or B) and C", "A xor (B or C)", "not not A", "(A and B) xor C or D"]:
+        text = boolean.to_text(boolean.parse(src, "f"))
+        assert boolean.parse(text, "f") == boolean.parse(src, "f")
+    assert boolean.to_text(boolean.parse("(A and B) or (C)", "f")) == "A and B or C"
 
 
 @pytest.mark.parametrize(("src", "message"), [
@@ -87,6 +91,13 @@ async def test_table_rows_and_columns(env):
      "two signals have the id `a`"),
     ("timing", {"signal": [{"name": "a", "wave": "01", "node": ".x"}], "edge": ["x->y"]},
      "edge[0]: no node `y`"),
+    ("logic", {"outputs": {"X": "Y and A", "Y": "X or B", "Z": "X"}}, "`X` depends on itself"),
+    ("logic", {"outputs": {"Y": "A"}}, "outputs.Y: Y = A needs no gate"),
+    ("logic", {"inputs": ["A"], "outputs": {"Y": "A and B"}},
+     "outputs.Y: `B` is neither an input nor an output"),
+    ("logic", {"inputs": ["A", "Y"], "outputs": {"Y": "not A"}}, "`Y` is both an input"),
+    ("logic", {"outputs": {"Y": " and ".join(f"x{k}" for k in range(9))}},
+     "a gate with 9 inputs (at most 8)"),
 ])
 async def test_errors_name_the_field(env, kind, spec, message):
     with pytest.raises(SpecError, match=re.escape(message)):
@@ -151,3 +162,73 @@ def test_timing_wave_characters_compile(env, wave):
 def test_rows_order_matches_minterms():
     rows = boolean.rows(["A", "B", "C"])
     assert [tuple(r.values()) for r in rows] == list(product((0, 1), repeat=3))
+
+
+def _network(outputs, style="iec", **spec):
+    from napkin.components.logic import Network
+
+    return Network({"outputs": outputs, **spec}, style)
+
+
+def test_logic_maps_operators_to_gates():
+    net = _network({"Y": "not (A and B) or not C and D", "Z": "not not A", "W": "not (A or B)"})
+    ops = {g.id: g.op for g in net.gates}
+    assert ops == {"Y": "or", "g1": "nand", "g2": "and", "Z": "not", "W": "nor"}
+    and_gate = next(g for g in net.gates if g.op == "and")
+    assert [(a.source, a.negated) for a in and_gate.args] == [("C", True), ("D", False)]
+    z = net.named["Z"]
+    assert z.args[0].source == "A" and z.args[0].negated  # an inverter with a negated input
+    assert net.inputs == ["A", "B", "C", "D"]
+
+
+def test_logic_shares_named_signals_and_aligns_outputs():
+    net = _network({"P": "A xor B", "S": "P xor Cin", "Cout": "A and B or P and Cin"})
+    p = net.named["P"]
+    assert [c.id for c in p.consumers] == ["S", "g2"]
+    assert [r.id for r in net.roots] == ["S", "Cout"]
+    assert {r.column for r in net.roots} == {net.last} == {3}  # P → AND → OR
+    assert p.column == 1 and net.named["S"].column == 3
+    local = [a for g in net.gates for a in g.args if a.source is p]
+    assert [a.local for a in local] == [True, False]  # laid out once, fanned out once
+
+
+@pytest.mark.parametrize("style", ["iec", "ieee"])
+@pytest.mark.parametrize("outputs", [
+    {"Y": "not (A and B and C) or not (C or D) or A and B and C and not D"},
+    {"F": "((A or B) and (C or D)) xor (not A and not D)"},
+    {"X": "A and B", "Y": "X or C", "Z": "(X xor D) and not not E and 1"},
+    {"Y": "A and (B or C) and D"},
+])
+def test_logic_layout_has_no_overlaps_or_tiny_jogs(outputs, style):
+    from napkin.components.logic import LEAF, MIN_JOG
+
+    net = _network(outputs, style)
+    for g in net.gates:
+        pins = [g.y + p for p in g.pins(style)]
+        rows = [a.row for a in g.args]
+        for a, pin in zip(g.args, pins):
+            jog = abs(a.row - pin)
+            assert jog < 1e-9 or jog >= MIN_JOG - 1e-9, (g.id, jog)
+            assert (a.track is None) == (jog < 1e-9)
+        # operand bands stay in pin order and apart
+        extents = [(r + a.source.box[0], r + a.source.box[1]) if a.local else
+                   (r - LEAF, r + LEAF) for a, r in zip(g.args, rows)]
+        for (_, bottom), (top, _) in pairwise(extents):
+            assert top >= bottom - 1e-9, g.id
+    # gates in one column never overlap
+    for c in range(1, net.last + 1):
+        column = sorted((g for g in net.gates if g.column == c), key=lambda g: g.y)
+        for upper, lower in pairwise(column):
+            assert lower.y - lower.height(style) / 2 > upper.y + upper.height(style) / 2
+
+
+async def test_logic_info_and_symbols(env):
+    logic = COMPONENTS["logic"](env)
+    spec = logic.normalize({"outputs": {"Y": "not S and A or S and B"}, "inputs": ["S", "A", "B"]})
+    info = (await logic.render(spec, Theme())).info
+    assert info["S"].summary == "input S → g1, g2"
+    assert info["g1"].summary == "AND gate: not S and A"
+    assert info["Y"].summary == "output Y = not S and A or S and B (OR gate)"
+    assert "european ports" in logic.tex(spec, Theme())
+    ieee = logic.tex(spec, Theme(symbols="ieee"))
+    assert "ieee ports" in ieee and ieee.count("notcirc") == 1

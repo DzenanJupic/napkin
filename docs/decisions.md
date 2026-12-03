@@ -318,3 +318,25 @@ history.
   a dimension arrow between two signals (setup time) without a dummy wave.
   *Rejected:* WaveDrom's JS renderer (another SVG pipeline without ids or
   themes, and no TeX for labels) and wavedrom-py (same output, unmaintained).
+- **`logic` draws the expression as written**, one gate per operator, in
+  circuitikz's IEC or IEEE ports per `theme.symbols`. `not (…)` of an
+  operator is its NAND/NOR/XNOR; any other negated operand is an input
+  bubble (DIN EN 60617 and IEEE both draw it that way), so `not` never adds a
+  gate the textbook figure would not have. An output named in another
+  output is an internal signal with a labelled, fanned-out net; that is how
+  a spec shares a gate. Napkin does not merge equal subexpressions itself,
+  so the figure matches the formula the agent explains. *Rejected:* one NOT
+  gate per negated input (twice the gates of the usual figure); automatic
+  sharing (surprising, and a figure the agent cannot predict).
+- **The gate layout is computed, not delegated.** Inputs are rails on the
+  left, outputs line up on the right, and gates sit just before their first
+  consumer. Each gate's operands are stacked in disjoint bands, so a wire
+  only ever crosses rails and other wires' vertical runs, never a gate. A
+  band that cannot line up with its pin jogs on a track in front of the
+  gate. Tracks are ordered so that one gate's wires never cross each other,
+  and no jog is shorter than 1.5 mm, because a shorter one looks like a
+  mistake. Port geometry is measured from circuitikz (`no leads`, so every
+  wire is one stroke of one weight). *Rejected:* Graphviz/ELK (another
+  dependency, orthogonal routing that ignores gate pins), Lcapy (no logic
+  gates), and circuitikz's own relative placement (overlaps as soon as
+  subtrees are taller than a pin pitch).
