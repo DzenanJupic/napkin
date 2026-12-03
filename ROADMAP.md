@@ -14,7 +14,7 @@
 
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 `pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates), `fsm`;
-`blockdiagram`.
+`blockdiagram`, `code`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
@@ -30,7 +30,6 @@ Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 | Smith chart | `smith` | plot |
 | Pinouts, dev boards | `pinout` | part data |
 | PCBs | `pcb` | KiCanvas (KiCad files) |
-| Code with highlighted lines | `code` | Shiki |
 
 ## Phase 5: Embedding and release
 

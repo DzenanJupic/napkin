@@ -1,0 +1,25 @@
+kind: code
+id: cnt
+title: A 4-bit counter with synchronous reset
+lang: vhdl
+highlight: "11-15"
+code: |
+  library ieee;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+
+  entity counter is
+    port (clk, rst : in  std_logic;
+          q        : out unsigned(3 downto 0));
+  end entity;
+
+  architecture rtl of counter is
+    signal n : unsigned(3 downto 0) := (others => '0');
+  begin
+    process (clk) begin
+      if rising_edge(clk) then
+        n <= (others => '0') when rst = '1' else n + 1;
+      end if;
+    end process;
+    q <= n;
+  end architecture;

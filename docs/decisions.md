@@ -459,3 +459,27 @@ history.
   Signal-flow graphs (Mason) and digital filter structures (direct forms,
   a delay column with gains to both sides) need other layouts and stay on
   the roadmap.
+
+## 2026-12-03: Phase 4: code listings
+
+- **Pygments lexes, TikZ typesets, on the server.** The roadmap said Shiki,
+  but Shiki runs in JavaScript and would give the browser view only; the
+  static path (SVG, PNG, PDF documents) needs TeX like every other figure.
+  Pygments is already in the environment (a dependency of the MCP stack),
+  knows every language EE courses use (C, assembly, VHDL, Verilog, Python,
+  MATLAB) and gives tokens we colour ourselves. One TikZ node per line, in a
+  scope `L<n>`: lines are clickable in the viewer like any figure element,
+  and `highlight` is a merge-patch away, so the agent steps through code.
+  *Rejected:* Shiki (no static path), the `listings`/`minted` packages
+  (`minted` needs shell escape; neither gives per-line ids), Pygments'
+  LaTeX formatter (fancyvrb's Verbatim can't carry our id scopes).
+- **Token colours come from the theme palette** (keywords palette 1,
+  numbers 2, strings 3, preprocessor 4; comments grey italic), so listings
+  match the course's figures and stay colour-blind safe, instead of a
+  Pygments style of their own.
+- **Typewriter glyphs by code point, in OT1.** Figures compile in OT1,
+  documents in T1 with Latin Modern; the listing selects OT1 typewriter in
+  both, where every ASCII character is in its slot except the straight quote
+  (13) and the grave (18), and `\ ` is a fixed-width space. Accented Latin-1
+  letters go through inputenc (German comments work); anything else is an
+  error naming the line, rather than a TeX failure.

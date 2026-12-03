@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "code",
+  "description": "A code listing with line numbers and highlighted lines.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "code"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "lang": {
+      "type": "string",
+      "description": "a Pygments language name: c, python, vhdl, verilog, gas, … (default: text)"
+    },
+    "code": {
+      "type": "string"
+    },
+    "highlight": {
+      "description": "lines to highlight, as displayed: [3, \"5-7\"] or \"3, 5-7\"",
+      "type": [
+        "array",
+        "string"
+      ],
+      "items": {
+        "type": [
+          "integer",
+          "string"
+        ]
+      }
+    },
+    "first": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "the first line's number (default 1), for excerpts"
+    },
+    "numbers": {
+      "type": "boolean",
+      "description": "show line numbers (default true)"
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "additionalProperties": false
+}

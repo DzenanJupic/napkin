@@ -25,6 +25,8 @@ click, select, drag and move sliders there; you get that back as text.
   the minimal groups), `logic` for its gate circuit, `timing` for buses and
   protocols (WaveDrom's WaveJSON), `fsm` for a state machine from its state
   table (step through a run with `active`).
+- Firmware, HDL or scripts under discussion: `code`, with the lines you talk
+  about highlighted; move the highlight with `napkin_update` as you go.
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

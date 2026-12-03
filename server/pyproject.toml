@@ -17,6 +17,7 @@ dependencies = [
     "resvg-py>=0.5",
     "websockets>=14",
     "segno>=1.6",
+    "pygments>=2.18",
 ]
 
 [project.scripts]
