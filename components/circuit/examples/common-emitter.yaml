@@ -1,0 +1,28 @@
+kind: circuit
+id: ce
+title: Common-emitter amplifier
+labels: names
+netlist: |
+  Q1 c b e npn; right
+  RC vcc c; down
+  R1 vcc2 b; down
+  R2 b 0_2; down
+  RE e 0_3; down
+  W e e2; right
+  CE e2 0_4; down
+  W vcc2 vcc; right=0.55
+  W vt vcc; down=0.4, vcc, l=$U_B$
+  Cin in b; right
+  Pin in 0_1; down, v=$u_e$
+  W 0_1 0_2; right
+  W 0_2 0_3; right=0.55
+  W 0_3 0_4; right
+  W c c1; right
+  Cout c1 out; right
+  Pout out 0_5; down, v^=$u_a$
+  W 0_4 0_5; right
+notes:
+  R1: with R2, sets the base bias
+  RE: stabilises the operating point (DC feedback)
+  CE: bypasses RE for the signal, so the gain is -g_m R_C
+  Cin: blocks DC from the source

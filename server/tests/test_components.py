@@ -79,6 +79,8 @@ EXPECTED_IDS = {
     "fsm/counter": {"00", "01", "10", "11", "00-11", "00-01", "01-00", "01-10", "10-01", "10-11",
                     "11-10", "11-00"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
+    "circuit/common-emitter": {"Q1", "RC", "R1", "R2", "RE", "CE", "Cin", "Cout", "Pin", "Pout"},
+    "circuit/small-signal": {"P1", "Rbe", "G1", "Rce", "P2"},
     "tikz/unit-circle": {"P", "cos", "sin"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in
                                                         (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21))},
@@ -154,6 +156,51 @@ async def test_circuit_errors_name_the_line(env):
         circuit.normalize({"netlist": "R1 1 2; right\nR2 2 1; right"})
     with pytest.raises(SpecError, match="notes.R9: no part `R9`"):
         circuit.normalize({"netlist": "R1 1 2; right", "notes": {"R9": "x"}})
+    # A transistor fixes its base 0.55 from the collector-emitter line; a wire that
+    # contradicts it used to send Lcapy's layout into an endless loop.
+    with pytest.raises(SpecError, match=r"netlist line 4: `W 0_1 0_2; right` must be 0.55 "
+                                        r"long here.*`right=0.55`"):
+        circuit.normalize({"netlist": "Q1 c b e npn; right\nR1 b 0_1; down\nR2 e 0_2; down\n"
+                                      "W 0_1 0_2; right\nR3 c 0_3; down\nW 0_2 0_3; right"})
+    with pytest.raises(SpecError, match="netlist line 1: the value `r_{be}` is not an expression"):
+        circuit.tex(circuit.normalize({"netlist": "R1 1 0 r_{be}; down"}), Theme())
+
+
+def test_circuit_layout_cycles_stop():
+    """Lcapy follows `next` pointers until they end; a cycle of two must stop."""
+    from napkin.components.circuit import lcapy_schematic
+
+    lcapy_schematic()  # installs the guard
+    from lcapy.schemgraph import Graph
+
+    class Node:
+        next = None
+
+    class Edge:
+        def __init__(self, to):
+            self.to_gnode = to
+
+    a, b = Node(), Node()
+    a.next, b.next = Edge(b), Edge(a)
+    graph = Graph.__new__(Graph)
+    graph.name = "horizontal"
+    with pytest.raises(ValueError, match="horizontal graph has a loop"):
+        graph.makepath(a)
+
+
+async def test_circuit_arrows_follow_din_with_iec_symbols(env):
+    """+ is at a part's first node. DIN arrows point from + to −, so a source,
+    which Lcapy draws from its second node, gets its arrow turned (`v<`)."""
+    circuit = COMPONENTS["circuit"](env)
+    spec = circuit.normalize({"netlist": "V1 1 0_1; down, v=$u$, i=$i$\nR1 1 2; right, v=$u_R$\n"
+                                         "E1 2 0 1 0 2; down\nW 0_1 0; right"})
+    iec = circuit.tex(spec, Theme())
+    assert "voltage dir=EF" in iec and "v_<=$u$" in iec and "i=$i$" in iec
+    assert "v_=$u_R$" in iec or "v^=$u_R$" in iec
+    assert "european controlled voltage source" in iec
+    ieee = circuit.tex(spec, Theme(symbols="ieee"))
+    assert "voltage dir=RP" in ieee and "<=$u$" not in ieee
+    assert "american controlled voltage source" in ieee
 
 
 async def test_circuit_info_and_labels(env):

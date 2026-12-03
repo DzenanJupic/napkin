@@ -572,3 +572,33 @@ history.
   traces the same outline. Compact elements keep their box.
 - **No sliders yet.** Like `field`, a scene compiles through TeX; params are
   constants.
+
+## 2026-12-03: Phase 4: transistor circuits, DIN arrows, Lcapy guards
+
+- **Voltage arrows follow DIN 5489 with IEC symbols.** circuitikz drew them
+  toward + (`voltage dir=RP`), which nobody caught because the examples had
+  one arrow each. With `symbols: iec` napkin now uses `EF` (from + to −).
+  Lcapy draws sources from their second node, which is right under RP but
+  puts + at the wrong end under EF, so a source's voltage arrow gets `<`;
+  circuitikz turns a source's current arrow along with it, which keeps it
+  out of the + terminal as under RP. The rule for agents: + is at a part's
+  first node, `i=` runs from the first node to the second, out of + on a
+  source. Controlled sources use the DIN diamond with IEC symbols (Lcapy
+  always picks the American one, whose ± marks EF would flip). `ieee`
+  keeps RP and the ± marks. *Rejected:* drawing sources from their first
+  node (moves every source's current arrow and label side as well).
+- **Transistor stages and small-signal models are plain netlists.** Lcapy
+  already draws Q, M and the controlled sources, so this row needed
+  examples, a doc that says how they sit (`right` is the upright symbol,
+  base 0.55 to the left) and the fixes below, not a new kind. *Rejected:*
+  a `smallsignal` kind deriving the model from the transistor (the course
+  draws the model by hand to teach it; a netlist is just as short).
+- **Lcapy is guarded where it fails badly.** Its layout follows a graph's
+  longest path and only notices a cycle of one edge, so contradictory hints
+  of a certain kind appended to the path until the process ran out of
+  memory; napkin patches that loop to stop at the first repeated node.
+  What Lcapy prints about a size conflict (a wire that must be 0.55 long
+  because a transistor fixes the distance) is captured and turned into an
+  error naming the line and the length that fits. Values are only parsed
+  while drawing, so a bad one (`r_{be}`) now reports its line instead of an
+  internal error.

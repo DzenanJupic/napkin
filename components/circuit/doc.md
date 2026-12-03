@@ -1,18 +1,18 @@
 # circuit: a schematic from a netlist; click a part, drag to select a region
 
-Fields: `netlist` (Lcapy/SPICE lines), optional `notes` (part → role,
-shown on click), `highlight` (parts in accent colour), `labels`
-(both | names | values | none), `nodes` (label node names), `title`.
+Fields: `netlist` (Lcapy/SPICE lines), `notes` (part → role, on click), `highlight` (parts),
+`labels` (both | names | values | none), `nodes` (label node names), `title`.
 
-- Line: `name node node [value]; hints`. Value takes SI suffixes (`4.7k`,
-  `100n`). Hints: `right` `left` `up` `down` (`right=2` for length),
-  `v=$u_C$`, `i=$i$`, `l=...` label. Nodes are names; `0` is ground.
-- Parts: R C L V I D (diode), Q (`Q1 c b e npn`), M (`M1 d g s nmos`),
-  E opamp (`E1 out 0 opamp in+ in-`), SW, W (wire, no value).
-- Every node needs a consistent position: a closed loop needs one
-  `right` for each `left` and one `up` for each `down`.
-- Use `W` wires with hints to route around; `0_1`, `0_2` are extra
-  ground-net nodes at other positions.
+- Line: `name node node [value]; hints`. Value: SI suffixes (`4.7k`) or a symbol (`r_be`, no
+  braces). Hints: `right` `left` `up` `down` (`right=2`: length), `v=$u_C$`, `i=$i$`, `l=...`.
+  Nodes are names; `0` is ground, `0_1`, `0_2` are more ground-net nodes at other positions.
+- Parts: R C L V I D SW, W (wire), P (port: open terminals), Q (`Q1 c b e npn`), M (`M1 d g s
+  nmos`), opamp (`E1 out 0 opamp in+ in-`), controlled sources `E/G out+ out- ctrl+ ctrl- gain`.
+- V, E: + at the first node. I, G push current into the first node. Arrows: v from + to −,
+  i from the first node to the second, out of + on sources. Show a source's direction with i=.
+- `Q…; right`/`M…; right` is the upright symbol: collector/drain up, base/gate 0.55 to the left.
+- Positions must agree: a closed loop needs one `right` per `left`, one `up` per `down`; two
+  parts down from one node collide (add a `W`). Supply: `W t vcc; down=0.4, vcc, l=$U_B$`.
 
 ```circuit
 id: rc

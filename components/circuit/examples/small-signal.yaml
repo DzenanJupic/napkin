@@ -1,0 +1,20 @@
+kind: circuit
+id: hpi
+title: Small-signal model of the transistor
+netlist: |
+  P1 b1 0_1; down, v=$u_{be}$
+  W b1 b; right
+  Rbe b 0_2 r_be; down
+  W 0_1 0_2; right
+  G1 0_3 c b 0 g_m; up, i=$g_m u_{be}$
+  W 0_2 0_3; right=1.5
+  W c c1; right
+  Rce c1 0_4 r_ce; down
+  W 0_3 0_4; right
+  W c1 c2; right
+  P2 c2 0_5; down, v=$u_{ce}$
+  W 0_4 0_5; right
+notes:
+  Rbe: r_be = U_T / I_B, the input resistance
+  G1: the transconductance g_m = I_C / U_T
+  Rce: r_ce = U_A / I_C, the Early effect

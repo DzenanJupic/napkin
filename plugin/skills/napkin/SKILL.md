@@ -11,7 +11,8 @@ click, select, drag and move sliders there; you get that back as text.
 ## When to draw
 
 - A circuit is being discussed: draw it from a netlist rather than describing
-  the topology in words.
+  the topology in words. For an amplifier, draw the stage and then its
+  small-signal model (controlled sources `G`/`E`) as a second circuit.
 - Behaviour over time or frequency (charging curves, filters, signals): a plot,
   with sliders for the parameters the user is curious about.
 - A transfer function: `bode` (with sliders), `nyquist` for stability, `pz`

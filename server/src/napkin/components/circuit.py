@@ -8,7 +8,9 @@ pipeline. See docs/decisions.md, "Netlist -> schematic".
 
 from __future__ import annotations
 
+import contextlib
 import difflib
+import io
 import re
 import threading
 import warnings
@@ -48,8 +50,28 @@ def lcapy_schematic() -> Any:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 from lcapy import schematic
+            _guard_layout_cycles()
             _lcapy = schematic
     return _lcapy
+
+
+def _guard_layout_cycles() -> None:
+    """Lcapy 1.26 follows a layout graph's longest path until it ends, and only
+    notices a cycle of one edge: a longer one (contradictory hints) appends to
+    the path until memory runs out. Stop at the first node seen twice."""
+    from lcapy.schemgraph import Graph, GraphPath
+
+    def makepath(self: Any, from_gnode: Any) -> Any:
+        path, gnode, seen = GraphPath(), from_gnode, {id(from_gnode)}
+        while gnode.next is not None:
+            path.append(gnode.next)
+            gnode = gnode.next.to_gnode
+            if id(gnode) in seen:
+                raise ValueError(f"the {self.name} graph has a loop")
+            seen.add(id(gnode))
+        return path
+
+    Graph.makepath = makepath
 
 
 @dataclass
@@ -106,12 +128,14 @@ def parse_netlist(netlist: str) -> Schematic:
     if not lines:
         raise SpecError("no components", "netlist")
     sch.debug, sch.dpi, sch.cpt_size, sch.node_spacing, sch.scale = 0, 150, 1.5, 2.5, 1.0
+    said = io.StringIO()  # Lcapy prints what it finds wrong with the layout
     try:
-        with warnings.catch_warnings():
+        with warnings.catch_warnings(), contextlib.redirect_stdout(said):
             warnings.simplefilter("ignore")
             sch._positions_calculate("graph", 0)
     except Exception as e:
-        raise SpecError(_layout_message(e), "netlist") from None
+        raise _size_conflict(said.getvalue(), netlist) or \
+            SpecError(_layout_message(e), "netlist") from None
     parts = {}
     for name, elt in sch.elements.items():
         if getattr(elt, "directive", False) or getattr(elt, "ignore", False):
@@ -128,6 +152,36 @@ def _lcapy_message(e: Exception) -> str:
     text = re.sub(r" (while|when) parsing .*?(Expected format:)", r"; \2", text)
     text = re.sub(r" (while|when) parsing \".*\"$", "", text)
     return text.removeprefix("Syntax error: ")
+
+
+SIZE_CONFLICT = re.compile(r"Component (fixed )?size violation for (?P<line>.+?), "
+                           r"expected (?P<want>[\d.]+)")
+
+
+def _size_conflict(said: str, netlist: str) -> SpecError | None:
+    """The first part whose length contradicts a fixed distance (a transistor's
+    or op-amp's pins, a parallel part), as an error naming its line and the
+    length that fits."""
+    for found in SIZE_CONFLICT.finditer(said):
+        text, want = found["line"].strip(), float(found["want"])
+        for n, raw in enumerate(netlist.splitlines(), 1):
+            if raw.strip() != text:
+                continue
+            direction = re.search(r"\b(right|left|up|down)\b", text)
+            hint = f"`{direction[1]}={want:g}`" if direction else f"a length of {want:g}"
+            return SpecError(f"`{text}` must be {want:g} long here, the distance the parts "
+                             f"beside it fix; write {hint} or connect it elsewhere",
+                             f"netlist line {n}")
+    return None
+
+
+def _draw_message(e: Exception) -> str:
+    found = re.match(r"Invalid expression (.+)", str(e))
+    if found:
+        return (f"the value `{found[1]}` is not an expression: write a number with an SI "
+                "suffix (4.7k) or a symbol like r_be, g_m*u_be (no braces); put LaTeX in "
+                "`l=$...$`")
+    return _lcapy_message(e)
 
 
 def _layout_message(e: Exception) -> str:
@@ -199,14 +253,17 @@ class Circuit(Component):
                       label_nodes="primary" if spec.get("nodes") else False)
         if show_values:
             _add_value_labels(schematic, show_names, theme.decimal)
-        _place_labels(schematic)
-        style = ("european currents, european voltages, european resistors, european inductors"
-                 if theme.symbols == "iec" else "american currents, american voltages")
+        _place_labels(schematic, turn_sources=theme.symbols == "iec")
+        # DIN 5489: the voltage arrow points from + to − (circuitikz EF); American
+        # schematics mark + and −, which both settings place alike.
+        style = ("european currents, european voltages, european resistors, european inductors, "
+                 "voltage dir=EF" if theme.symbols == "iec" else
+                 "american currents, american voltages, voltage dir=RP")
         highlight = set(spec.get("highlight", []))
         out: list[tuple[str, int]] = [
             (tex_color("napkinaccent", theme.accent), 0),
             (f"\\begin{{tikzpicture}}[scale=1, transform shape, /tikz/circuitikz/bipoles/length="
-             f"{sch.cpt_size:.2f}cm, {style}, voltage dir=RP]", 0),
+             f"{sch.cpt_size:.2f}cm, {style}]", 0),
             (sch._write_coordinates().rstrip("\n"), 0),
         ]
         if theme.voltages == "straight":
@@ -219,8 +276,13 @@ class Circuit(Component):
                 if elt.directive:
                     kwargs.update(elt.opts)
                     continue
-                code = elt.draw(**kwargs).rstrip("\n")
                 line = schematic.lines.get(name, 0)
+                try:
+                    code = elt.draw(**kwargs).rstrip("\n")
+                except Exception as e:  # Lcapy parses values only now, for the label
+                    raise SpecError(_draw_message(e), f"netlist line {line}") from None
+                if theme.symbols == "iec":  # Lcapy always picks the American diamond with ±
+                    code = code.replace("american controlled", "european controlled")
                 if name in highlight:
                     code = f"\\begin{{scope}}[color=napkinaccent]\n{code}\n\\end{{scope}}"
                 if not is_anonymous(name):
@@ -274,9 +336,15 @@ def _add_value_labels(schematic: Schematic, show_names: bool, decimal: str) -> N
         labels.label = Label("l", f"{{${text}$}}")  # braces: `=` inside a key value
 
 
-def _place_labels(schematic: Schematic) -> None:
+def _place_labels(schematic: Schematic, turn_sources: bool) -> None:
     """On the circuit's outline, put a part's label outside and its voltage
-    arrow inside, as textbooks do. Explicit sides (`l^`, `v_`) are kept."""
+    arrow inside, as textbooks do. Explicit sides (`l^`, `v_`) are kept.
+
+    Lcapy draws sources from their second node, which puts + at the first
+    under circuitikz's `voltage dir=RP` but not under `EF` (DIN arrows):
+    there (`turn_sources`) a source's voltage arrow is turned around. On a
+    source, circuitikz turns the current arrow with it, which keeps it as
+    under RP: out of the + terminal, the generator convention."""
     nodes = [n for n in schematic.sch.nodes.values() if not getattr(n, "auxiliary", False)]
     if not nodes:
         return
@@ -291,13 +359,18 @@ def _place_labels(schematic: Schematic) -> None:
         if elt.type in _REVERSED:  # Lcapy draws sources from the second node
             start, end = end, start
         side = _outside_side(start, end, box)
-        if side is None:
-            continue
-        inside = "_" if side == "^" else "^"
-        if labels.label is not None and labels.label.key in ("l", "l2"):
-            labels.label.key += side
-        if labels.voltage is not None and labels.voltage.key == "v":
-            labels.voltage.key += inside
+        if side is not None:
+            inside = "_" if side == "^" else "^"
+            if labels.label is not None and labels.label.key in ("l", "l2"):
+                labels.label.key += side
+            if labels.voltage is not None and labels.voltage.key == "v":
+                labels.voltage.key += inside
+        voltage = labels.voltage
+        if turn_sources and elt.type in _REVERSED and voltage is not None \
+                and not {"<", ">"} & set(voltage.key):
+            if not {"^", "_"} & set(voltage.key):  # Lcapy's side, which it would append last
+                voltage.key += "_" if elt.left or elt.down else "^"
+            voltage.key += "<"
 
 
 def _outside_side(p1: Any, p2: Any, box: tuple[float, float, float, float]) -> str | None:
