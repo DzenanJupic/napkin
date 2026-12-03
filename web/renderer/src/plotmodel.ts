@@ -65,6 +65,7 @@ export class PlotModel {
   private lineFns = new Map<string, { panel: number; fns: Fn[] }>();
   private impulseFns = new Map<string, { panel: number; at: Fn; weight: Fn }>();
   private arcFns = new Map<string, { panel: number; fns: Fn[] }>(); // cx, cy, r, from, to
+  private tickFns = new Map<string, Fn>(); // by expression
 
   constructor(readonly data: PlotData) {
     this.sliders = data.params.filter((p) => p.expr === undefined);
@@ -91,6 +92,9 @@ export class PlotModel {
         this.impulseFns.set(d.id, { panel: i, at: compile(d.at), weight: compile(d.weight) });
       }
     });
+    for (const axis of [data.x, ...data.panels.map((p) => p.y)]) {
+      for (const [, , src] of axis.ticks ?? []) if (src !== undefined) this.tickFns.set(src, compile(src));
+    }
     this.refresh();
   }
 
@@ -167,6 +171,13 @@ export class PlotModel {
     const [x, y] = [this.data.x, this.yAxis(panel)];
     const axes = line.kind === 'x' ? [x] : line.kind === 'y' ? [y] : [x, y, x, y];
     return fns.map((fn, i) => toDisplay(axes[i], fn(this.env)));
+  }
+
+  /** An axis' explicit tick positions in display units; a tick at an
+   * expression over the params (`tau`) follows the sliders. */
+  ticks(axis: PlotAxis): number[] {
+    return (axis.ticks ?? []).map(([at, , src]) =>
+      toDisplay(axis, src === undefined ? at * axis.scale : this.tickFns.get(src)!(this.env)));
   }
 
   /** An arc's geometry in SI units. */

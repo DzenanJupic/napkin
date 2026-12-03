@@ -111,7 +111,7 @@ describe('<napkin-view>', () => {
 
 describe('PlotModel', () => {
   const data: PlotData = {
-    x: { var: 't', min: 0, max: 0.005, scale: 1e-3, unit: 's', label: 't', ticks: null },
+    x: { var: 't', min: 0, max: 0.005, scale: 1e-3, unit: 's', label: 't', ticks: [[2, '2'], [1, '\\tau', 'tau']] },
     params: [
       { name: 'R', value: 1000, min: 100, max: 10000, unit: 'Ω' },
       { name: 'C', expr: '1u' },
@@ -150,6 +150,13 @@ describe('PlotModel', () => {
     expect(model.labelAt('u')![0]).toBeCloseTo(1);
     model.set('R', 3000);
     expect(model.line('T')).toEqual([0, 1, expect.closeTo(3), 1]);
+  });
+
+  it('moves a tick at an expression with the sliders, and only that one', () => {
+    const model = new PlotModel(data);
+    expect(model.ticks(data.x)).toEqual([2, expect.closeTo(1)]);
+    model.set('R', 3000);
+    expect(model.ticks(data.x)).toEqual([2, expect.closeTo(3)]);
   });
 });
 

@@ -55,8 +55,9 @@ export interface PlotParam {
   expr?: string;
 }
 
-/** [position in display units, TeX label] */
-export type PlotTick = [number, string];
+/** [position in display units, TeX label], plus the position's expression
+ * (SI units) when it depends on a param, so the tick follows the sliders. */
+export type PlotTick = [number, string] | [number, string, string];
 
 export interface PlotCurve {
   id: string;

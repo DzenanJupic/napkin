@@ -845,3 +845,15 @@ history.
   a scaled or rotated glyph at the picture origin, because pgf transforms
   nodes with raw SVG; with the origin in a corner, every silkscreen label
   grew the page by a line.
+
+## 2026-12-03: Plot ticks follow the sliders
+
+- **A tick at an expression over the params moves with them.** The server
+  sends each tick as `[position, label]` and adds the position's expression
+  (`[1, "\\tau", "tau"]`) where it names a param; the browser evaluates it
+  with the slider values, like points and lines, and moves the tick, its grid
+  line and its label. Labels stay as they are: a symbolic label (`τ`) holds
+  for every value, and a numeric tick has no param to follow. *Rejected:*
+  documenting that ticks stay put, which leaves a `τ` tick beside a moved
+  `x: tau` helper line, and re-rendering the plot on the server per move,
+  which costs a round trip and doesn't work offline.

@@ -468,9 +468,10 @@ class Layout:
             return m.legend
         return len(m.curves) > 1 and not any(c.at for c in m.curves)
 
-    def ticks(self, axis: str, panel: int = 0) -> list[tuple[float, str]] | None:
-        """(position in display units, TeX label) for explicit ticks; decades on
-        a log axis without explicit ticks."""
+    def ticks(self, axis: str, panel: int = 0) -> list[tuple[float, str, str | None]] | None:
+        """(position in display units, TeX label, the position's expression if it
+        depends on a param) for explicit ticks; decades on a log axis without
+        explicit ticks."""
         if axis == "x":
             ticks, scale, log = self.model.xticks, self.xscale, self.model.xlog
             lo, hi = self.model.xmin, self.model.xmax
@@ -479,9 +480,19 @@ class Layout:
             ticks, scale, log = pl.panel.y.ticks, pl.yscale, pl.panel.y.log
             lo, hi = pl.ymin, pl.ymax
         if ticks is None:
-            return decade_ticks(lo, hi) if log else None
-        return [(at := self.model.value(t.at) / scale, t.tex(at, self.theme.decimal))
+            return [(at, label, None) for at, label in decade_ticks(lo, hi)] if log else None
+        params = self.model.env.keys()
+        return [(at := self.model.value(t.at) / scale, t.tex(at, self.theme.decimal),
+                 t.at.src if t.at.names & params else None)
                 for t in ticks]
+
+    def tick_data(self, axis: str, panel: int = 0) -> list[list[Any]] | None:
+        """Ticks for the browser: [position, label], plus the expression (SI
+        units) for one that follows a slider."""
+        ticks = self.ticks(axis, panel)
+        if ticks is None:
+            return None
+        return [[at, label, src] if src else [at, label] for at, label, src in ticks]
 
 
 def auto_range(values: list[np.ndarray]) -> tuple[float, float]:
@@ -648,7 +659,7 @@ class Plot(Component):
                       # An equal-aspect view keeps its range: growing y would distort it.
                       "auto": (panel.y.min is None or panel.y.max is None)
                       and model.aspect != "equal",
-                      "ticks": layout.ticks("y", i)},
+                      "ticks": layout.tick_data("y", i)},
                 "f": curves,
                 "points": [{"id": pt.id, "x": pt.x.src, "y": pt.y.src, "label": pt.label}
                            for pt in panel.points],
@@ -666,7 +677,7 @@ class Plot(Component):
             "title": model.title,
             "x": {"var": model.var, "min": model.xmin, "max": model.xmax,
                   "scale": layout.xscale, "unit": model.xunit, "label": layout.xlabel,
-                  "log": model.xlog, "ticks": layout.ticks("x")},
+                  "log": model.xlog, "ticks": layout.tick_data("x")},
             "params": params, "panels": panels,
             "legend": layout.legend, "axes": model.axes or theme.axes, "aspect": model.aspect,
         }
@@ -792,9 +803,10 @@ class Plot(Component):
             if not ticks:  # pgfplots reads an empty list as the default ticks
                 options.append(f"{axis}tick=\\empty")
                 continue
-            options.append(f"{axis}tick={{{','.join(_num(t) for t, _ in ticks)}}}")
+            at, labels, _ = zip(*ticks, strict=True)
+            options.append(f"{axis}tick={{{','.join(map(_num, at))}}}")
             if axis == "y" or last:
-                options.append(f"{axis}ticklabels={{{','.join(f'${lab}$' for _, lab in ticks)}}}")
+                options.append(f"{axis}ticklabels={{{','.join(f'${lab}$' for lab in labels)}}}")
         if pl.ylabel:
             options.append(f"ylabel={{${pl.ylabel}$}}")
         if model.title and index == 0:

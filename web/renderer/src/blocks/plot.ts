@@ -35,6 +35,7 @@ export class PlotBlock implements BlockRenderer {
   private model: PlotModel | null = null;
   private elements = new Map<string, JXG.GeometryElement[]>();
   private widths = new Map<string, number>(); // unselected stroke width per id
+  private tickUpdates: (() => void)[] = []; // move ticks that follow a slider
   private selected = new Set<string>();
   private lastSent = 0;
   private pending: number | undefined;
@@ -221,7 +222,11 @@ export class PlotBlock implements BlockRenderer {
     if (!ticks) return;
     const grid = edge !== null;
     const axisElement = board.defaultAxes[axis] as unknown as JXG.Line;
-    const at = ticks.map(([v]) => toDisplay(spec, v * (spec.log ? 1 : spec.scale)));
+    // JSXGraph keeps this array and reads it on every update.
+    const at = this.model!.ticks(spec);
+    if (ticks.some((tick) => tick.length > 2)) {
+      this.tickUpdates.push(() => at.splice(0, at.length, ...this.model!.ticks(spec)));
+    }
     const height = grid ? -1 : 8;
     board.create('ticks', [axisElement, at], {
       drawLabels: false, drawZero: true, majorHeight: height, strokeOpacity: grid ? 0.15 : 1,
@@ -396,6 +401,7 @@ export class PlotBlock implements BlockRenderer {
    * and an equal-aspect view to keep its shapes in sight. */
   private redraw(data: PlotData): void {
     if (!this.model) return;
+    for (const update of this.tickUpdates) update();
     this.boards.forEach((board, i) => {
       if (data.aspect === 'equal') {
         const shapes = this.model!.shapes(i);
@@ -444,6 +450,7 @@ export class PlotBlock implements BlockRenderer {
     this.boards = [];
     this.elements.clear();
     this.widths.clear();
+    this.tickUpdates = [];
   }
 
   destroy(): void {

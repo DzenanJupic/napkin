@@ -178,6 +178,16 @@ async def test_plot_slider_and_probe(env):
     assert plot.probe(spec, "u", 0.001) == "t=1ms: u=632mV"
 
 
+async def test_plot_ticks_at_params_carry_their_expression(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({"x": {"var": "x", "min": 0, "max": 5, "ticks": [2, "pi/2", "tau"]},
+                           "params": {"tau": [1, 0.1, 2]}, "f": {"u": "exp(-x/tau)"}})
+    ticks = (await plot.render(spec, Theme())).data["x"]["ticks"]
+    assert ticks == [[2, "2"], [pytest.approx(math.pi / 2), "\\frac{\\pi}{2}"],
+                     [1, "\\tau", "tau"]]  # only the param's tick follows the slider
+    assert "xtick={2,1.5708,1}" in plot.tex(spec, Theme())
+
+
 async def test_plot_panel_size_and_line_label_position(env):
     plot = COMPONENTS["plot"](env)
     spec = plot.normalize({"x": ["t", 0, 1], "panels": [
@@ -302,7 +312,7 @@ async def test_plot_panels_stems_impulses_and_log_axes(env):
     log = plot.normalize({"x": {"var": "f", "min": "10Hz", "max": "1MHz", "log": True},
                           "f": {"g": "1/f"}})
     data = (await plot.render(log, Theme())).data
-    assert data["x"]["ticks"][0] == (10.0, "10^{1}") and data["x"]["scale"] == 1
+    assert data["x"]["ticks"][0] == [10.0, "10^{1}"] and data["x"]["scale"] == 1
 
 
 async def test_plot_arrows_arcs_and_equal_aspect(env):

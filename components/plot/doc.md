@@ -12,8 +12,8 @@ Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
 - `points`: name → `[x, y]`. `lines`: `{x: v}`, `{y: v}` or `{from: [x, y], to: [x, y]}` +
   `label style color side pos` (styles: helper dim solid arrow). `arcs`: `{at, r, from, to}` (rad).
 - `stem: true` (or a spacing like `T`) draws a sequence; `impulses`: name → `[at, weight]`.
-- `ticks: [pi/2, pi]` are typeset; `at: x` labels a curve instead of a legend; `style`: solid
-  dashed dotted thin bold; `axes`: box | middle; `log: true` per axis; `aspect: equal`.
+- `ticks: [pi/2, tau]` are typeset and follow sliders; `at: x` labels a curve instead of a legend;
+  `style`: solid dashed dotted thin bold; `axes`: box | middle; `log: true`; `aspect: equal`.
 
 ```plot
 id: rc

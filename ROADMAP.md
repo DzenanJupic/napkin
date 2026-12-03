@@ -21,6 +21,4 @@
 
 ## Open decisions (not covered by a spike yet)
 
-- Plot ticks at slider-dependent positions (`ticks: [tau]`) are placed once;
-  make them follow the sliders, or document that they don't.
 - Theme fonts (sans-serif figures), once a course needs them.
