@@ -462,10 +462,14 @@ _TEX_FUNCTIONS = {"sin", "cos", "tan", "sinh", "cosh", "tanh", "exp", "log", "ln
                   "arccos", "arctan"}
 
 
-def name_tex(name: str) -> str:
-    """TeX for a name: `tau` -> `\\tau`, `omega0` -> `\\omega_{0}`, `e` -> upright e."""
-    if name == "e":
+def name_tex(name: str, euler: bool = True) -> str:
+    """TeX for a name: `tau` -> `\\tau`, `omega0` -> `\\omega_{0}`, `u_ab` -> `u_{ab}`,
+    `e` -> upright e (unless `euler` is off: a signal named e)."""
+    if name == "e" and euler:
         return "\\mathrm{e}"
+    if "_" in name.strip("_"):
+        base, sub = name.split("_", 1)
+        return f"{name_tex(base, euler)}_{{{sub}}}"
     head = name.rstrip("0123456789")
     tail = name[len(head):]
     if head in GREEK:

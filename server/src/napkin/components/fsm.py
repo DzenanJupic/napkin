@@ -21,8 +21,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..blocks import SpecError
+from ..boolean import name_tex
 from ..theme import Theme, tex_color
-from .base import Component, Info, Rendered, name_tex
+from .base import Component, Info, Rendered
 
 SPACING = 2.8  # cm between neighbouring states
 RADIUS = 0.55  # cm, a state's circle (Moore states are a little larger)

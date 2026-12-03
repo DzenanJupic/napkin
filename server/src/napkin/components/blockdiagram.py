@@ -21,8 +21,9 @@ from itertools import pairwise
 from typing import Any
 
 from ..blocks import SpecError
+from ..expr import name_tex
 from ..theme import Theme
-from .base import Component, Info, Rendered, name_tex
+from .base import Component, Info, Rendered
 
 NAME = re.compile(r"^[A-Za-z0-9_]+$")
 SIGNS = re.compile(r"^[+\-| ]+$")
@@ -143,7 +144,7 @@ class Diagram:
             if s not in self.signals:
                 raise SpecError(f"`{s}` is not a signal (signals: {', '.join(self.signals)})",
                                 f"labels.{s}")
-        self.labels = {s: labels.get(s, name_tex(s)) for s in self.signals}
+        self.labels = {s: labels.get(s, name_tex(s, euler=False)) for s in self.signals}
 
         def driver(name: str) -> str:
             return source.get(name, name)
