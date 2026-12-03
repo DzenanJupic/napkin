@@ -398,3 +398,32 @@ history.
   dvisvgm crops exports to the ink, but in PDF documents figures moved right
   by one space per colour. `tex_color` ends with `%`.
 
+## 2026-12-03: Phase 4: state machines
+
+- **`fsm` takes the state table, not a diagram language.** Courses define a
+  Moore or Mealy machine by its table first (state, input → next state,
+  output), and the agent has it already when it draws: per state, per input,
+  a cell `S1` or `S1/0`. Moore outputs go in `outputs` and are drawn in the
+  lower half of the state; plain cells with `accepting` states draw an
+  automaton. The table gives the info lines (`S2 → S1 on 1/1`) and errors
+  name the cell. *Rejected:* Mermaid `stateDiagram` (no Moore/Mealy outputs,
+  no positions; its edge list is the same information in more tokens), and
+  raw TikZ automata (positions and bends by eye, which the escape hatch
+  already offers).
+- **The layout is computed in Python, TikZ's automata library draws it.**
+  States go on a ring in the order they are reached from the initial state;
+  up to eight states the ring order is searched exhaustively for the least
+  sum of squared ring distances over edges, so connected states sit side by
+  side (a mod-4 counter becomes a square, not a bow tie). `layout: row` and
+  `at` (grid positions) cover hand-made figures. An edge bends only when its
+  reverse exists (15°) or a straight line would pass a state (30°, 45°,
+  60°); a bent edge passing another edge's label bends further. Self loops
+  and the initial arrow take the direction with the most free angle.
+  *Rejected:* Graphviz (not installed in the server image, and its spline
+  routing doesn't map onto TikZ edges with clickable ids), grandalf (GPL)
+  and LuaTeX's graph drawing library (needs LuaLaTeX; napkin compiles with
+  latex → dvisvgm).
+- **Ids are states (`S0`) and edges (`S0-S1`).** All inputs from one state
+  to another share one arrow with a combined label, as in textbooks, so the
+  edge is the clickable unit. `active` fills a state; napkin_update moves it
+  to step through a run.

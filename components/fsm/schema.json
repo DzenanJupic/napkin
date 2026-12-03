@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fsm",
+  "description": "A state diagram (Moore, Mealy or automaton) from its state table.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "fsm"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "transitions": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "state → {input: next state}, or {input: next/output} for Mealy",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected {input: next state} like {0: S0, 1: S1} or {0: S0/0} (Mealy)",
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "description": "Moore: state → output, shown in the state",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "integer"
+        ]
+      }
+    },
+    "initial": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "default: the first state"
+    },
+    "accepting": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "a state name: letters, digits, _ (quote codes like \"01\")"
+      },
+      "description": "states drawn with a double circle"
+    },
+    "active": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "the current state, filled (move it with napkin_update)"
+    },
+    "layout": {
+      "enum": [
+        "ring",
+        "row"
+      ],
+      "description": "ring (default from 3 states) or row"
+    },
+    "at": {
+      "type": "object",
+      "description": "state → [x, y] grid position (1 = one state spacing), for every state",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  },
+  "required": [
+    "transitions"
+  ],
+  "additionalProperties": false
+}

@@ -13,7 +13,7 @@
 ## Phase 4: Coverage — every figure in an EE script
 
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
-`pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates).
+`pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates), `fsm`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
@@ -22,7 +22,6 @@ Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 | Phase portraits, vector fields | `field` | NumPy (RK4, streamlines) → plot |
 | Field lines, equipotentials | `field` | NumPy → SVG |
 | Block diagrams, signal-flow graphs | `blocks` | TikZ templates or D2 (decide) |
-| State machines (Moore/Mealy) | `fsm` | TikZ automata or Mermaid (decide) |
 | Network graphs, trees | `graph` | TikZ / Graphviz |
 | Number lines, intervals | `numberline` | JSXGraph / TikZ |
 | 3D geometry, coordinate systems | `geo3d` | three.js / tikz-3dplot |

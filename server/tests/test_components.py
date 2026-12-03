@@ -55,6 +55,11 @@ EXPECTED_IDS = {
     "phasor/series-rl": {"I", "UR", "UL", "U", "phi"},
     "phasor/series-rlc": {"I", "UR", "UL", "UC", "U", "phi"},
     "logic/full-adder": {"A", "B", "Cin", "P", "S", "g1", "g2", "Cout"},
+    "fsm/sequence-detector": {"S0", "S1", "S2", "S0-S0", "S0-S1", "S1-S1", "S1-S2", "S2-S0",
+                              "S2-S1"},
+    "fsm/traffic-light": {"R", "RY", "G", "Y", "R-RY", "RY-G", "G-Y", "Y-R"},
+    "fsm/counter": {"00", "01", "10", "11", "00-11", "00-01", "01-00", "01-10", "10-01", "10-11",
+                    "11-10", "11-00"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
     "tikz/unit-circle": {"P", "cos", "sin"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in

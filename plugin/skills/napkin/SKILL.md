@@ -21,7 +21,8 @@ click, select, drag and move sliders there; you get that back as text.
   (`U: {sum: [UR, UL]}`) close the polygon, mark φ with `angles`.
 - Digital logic: `table` and `kmap` from a boolean expression (napkin finds
   the minimal groups), `logic` for its gate circuit, `timing` for buses and
-  protocols (WaveDrom's WaveJSON).
+  protocols (WaveDrom's WaveJSON), `fsm` for a state machine from its state
+  table (step through a run with `active`).
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

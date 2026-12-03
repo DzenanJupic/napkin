@@ -1,0 +1,9 @@
+kind: fsm
+id: ampel
+title: Moore traffic light (outputs red, yellow, green; t = timer done)
+transitions:
+  R: {t: RY}
+  RY: {t: G}
+  G: {t: Y}
+  Y: {t: R}
+outputs: {R: 100, RY: 110, G: "001", Y: "010"}
