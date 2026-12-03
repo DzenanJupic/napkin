@@ -495,8 +495,8 @@ def _tex(node: Node, decimal: str) -> str:
             return f"-({inner})" if isinstance(arg, Binary) and arg.op in "+-" else f"-{inner}"
         case Unary(op=op, arg=arg):
             return ("\\lnot " if op == "not" else "") + _tex(arg, decimal)
-        case Binary(op="/", left=Unary(op="-", arg=arg), right=right):  # -pi/2: minus in front
-            return f"-\\frac{{{_tex(arg, decimal)}}}{{{_tex(right, decimal)}}}"
+        case Binary(op="*" | "/") if (positive := _without_minus(node)) is not None:
+            return f"-{_tex(positive, decimal)}"  # -2*pi, -pi/2: the minus in front
         case Binary(op="/", left=left, right=right):
             return f"\\frac{{{_tex(left, decimal)}}}{{{_tex(right, decimal)}}}"
         case Binary(op="*", left=left, right=right):
@@ -526,6 +526,18 @@ def _tex(node: Node, decimal: str) -> str:
         case Ternary():
             return "\\ldots"
     raise AssertionError(node)
+
+
+def _without_minus(node: Node) -> Node | None:
+    """A product or quotient whose leftmost factor is negated, without that
+    minus (-2*pi -> 2*pi); None if it has none."""
+    match node:
+        case Unary(op="-", arg=arg):
+            return arg
+        case Binary(op="*" | "/", left=left, right=right):
+            inner = _without_minus(left)
+            return None if inner is None else Binary(node.pos, node.op, inner, right)
+    return None
 
 
 def _tex_factor(node: Node, decimal: str) -> str:

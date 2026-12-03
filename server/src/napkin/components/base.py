@@ -73,6 +73,10 @@ class Component:
     async def static_svg(self, spec: dict[str, Any], theme: Theme) -> str:
         return await self.env.tex.svg(self.tex(spec, theme))
 
+    async def viewer_svg(self, spec: dict[str, Any], theme: Theme) -> str:
+        """The figure for the viewer, whose block header shows the title (exports keep it)."""
+        return await self.static_svg({k: v for k, v in spec.items() if k != "title"}, theme)
+
     # Interactive hooks, for components with params or probes.
 
     def set_param(self, spec: dict[str, Any], name: str, value: float) -> dict[str, Any]:

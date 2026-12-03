@@ -24,7 +24,7 @@ from ..blocks import SpecError
 from ..theme import Theme
 from ..units import format_si
 from .base import Component, Info, Rendered
-from .plot import ARC_LABEL, Plot, canonical_params, default_label, params_env, sweep
+from .plot import ARC_LABEL, Plot, canonical_params, default_label, params_env, parse_expr, sweep
 
 PAD = 0.14  # of the larger span, around the diagram: room for labels
 ASPECT = (0.6, 2.5)  # the view's width / height is kept in here: room for labels
@@ -49,15 +49,6 @@ class PhasorDef:
     label: str
     color: int | str | None
     unit: str | None
-
-
-def _expr(value: Any, path: str, names: set[str]) -> expr.Expr:
-    try:
-        parsed = expr.parse(value)
-        parsed.check(names)
-    except expr.ExprError as e:
-        raise SpecError(str(e), path) from None
-    return parsed
 
 
 def default_phasor_label(name: str) -> str:
@@ -135,7 +126,7 @@ class Diagram:
                   "color": opts.get("color")}
         if isinstance(p, list) or "re" in opts:
             re_raw, im_raw = p if isinstance(p, list) else (opts["re"], opts["im"])
-            re, im = _expr(re_raw, path, names), _expr(im_raw, path, names)
+            re, im = parse_expr(re_raw, path, names), parse_expr(im_raw, path, names)
             return PhasorDef(name, f"({re.src})", f"({im.src})", None,
                              unit=re.unit or im.unit, **common)
         if "sum" in opts:
@@ -143,8 +134,8 @@ class Diagram:
             return PhasorDef(name, " + ".join(_p(q, "re") for q in parts),
                              " + ".join(_p(q, "im") for q in parts), list(parts), unit=None,
                              **common)
-        mag = _expr(opts["mag"], f"{path}.mag", names)
-        angle = _expr(opts.get("angle", 0), f"{path}.angle", names)
+        mag = parse_expr(opts["mag"], f"{path}.mag", names)
+        angle = parse_expr(opts.get("angle", 0), f"{path}.angle", names)
         rad = f"({angle.src})*pi/180"
         return PhasorDef(name, f"({mag.src})*cos({rad})", f"({mag.src})*sin({rad})", None,
                          unit=mag.unit, **common)
@@ -292,7 +283,7 @@ def _parsed(srcs: dict[str, str], known: set[str]) -> list[tuple[str, expr.Expr]
     """Derived params parsed in order, each over the params and those before it."""
     out: list[tuple[str, expr.Expr]] = []
     for name, src in srcs.items():
-        out.append((name, _expr(src, "phasors", known | {n for n, _ in out})))
+        out.append((name, parse_expr(src, "phasors", known | {n for n, _ in out})))
     return out
 
 

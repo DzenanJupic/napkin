@@ -62,7 +62,7 @@ def unit_label(label: str, units: str, style: str = "slash") -> str:
     return f"{label} \\text{{ in }} {units}" if style == "in" else f"{label} \\;/\\; {units}"
 
 
-def _parse(value: Any, path: str, allowed: set[str]) -> expr.Expr:
+def parse_expr(value: Any, path: str, allowed: set[str]) -> expr.Expr:
     try:
         parsed = expr.parse(value)
         parsed.check(allowed)
@@ -164,6 +164,15 @@ class Tick:
     at: expr.Expr
     label: str | None  # TeX; None: derived from the position
 
+    def tex(self, at: float, decimal: str) -> str:
+        """The label at display position `at`: given, typeset when symbolic
+        (pi/2, tau, -sqrt(2)), else the number."""
+        if self.label is not None:
+            return self.label
+        if not self.at.is_literal:
+            return expr.to_tex(self.at, decimal)
+        return format_number_tex(at, decimal=decimal)
+
 
 @dataclass
 class YAxis:
@@ -229,13 +238,13 @@ class Model:
         return e.value(self.env)
 
 
-def _ticks(raw: list[Any] | None, path: str, names: set[str]) -> list[Tick] | None:
+def parse_ticks(raw: list[Any] | None, path: str, names: set[str]) -> list[Tick] | None:
     if raw is None:
         return None
     ticks = []
     for i, item in enumerate(raw):
         at, label = (item[0], item[1]) if isinstance(item, list) else (item, None)
-        ticks.append(Tick(_parse(at, f"{path}[{i}]", names), label))
+        ticks.append(Tick(parse_expr(at, f"{path}[{i}]", names), label))
     return ticks
 
 
@@ -249,10 +258,10 @@ def _params(spec: dict[str, Any]) -> tuple[list[Param], dict[str, float]]:
         if isinstance(p, dict):
             param = Param(
                 name,
-                _parse(p["value"], f"{path}.value", known),
-                min=_parse(p["min"], f"{path}.min", known),
-                max=_parse(p["max"], f"{path}.max", known),
-                step=_parse(p["step"], f"{path}.step", known) if "step" in p else None,
+                parse_expr(p["value"], f"{path}.value", known),
+                min=parse_expr(p["min"], f"{path}.min", known),
+                max=parse_expr(p["max"], f"{path}.max", known),
+                step=parse_expr(p["step"], f"{path}.step", known) if "step" in p else None,
                 label=p.get("label"),
             )
             value, lo, hi = (e.value(env) for e in (param.value, param.min, param.max))
@@ -263,7 +272,7 @@ def _params(spec: dict[str, Any]) -> tuple[list[Param], dict[str, float]]:
                                 f"[{format_si(lo, param.unit)}, {format_si(hi, param.unit)}]",
                                 path)
         else:
-            param = Param(name, _parse(p, path, known))
+            param = Param(name, parse_expr(p, path, known))
             value = param.value.value(env)
         if not math.isfinite(value):
             raise SpecError("evaluates to a non-finite number", path)
@@ -288,45 +297,45 @@ def params_env(spec: dict[str, Any]) -> dict[str, float]:
 
 def evaluate(value: Any, path: str, env: dict[str, float]) -> float:
     """A value (number, SI literal or expression over params) at the params' values."""
-    return _parse(value, path, set(env)).value(env)
+    return parse_expr(value, path, set(env)).value(env)
 
 
 def _curve(fid: str, f: Any, path: str, names: set[str], var: str) -> Curve:
     if isinstance(f, str):
-        return Curve(fid, _parse(f, path, names | {var}), fid)
+        return Curve(fid, parse_expr(f, path, names | {var}), fid)
     domain = f.get("domain")
     stem = f.get("stem")
     return Curve(
-        fid, _parse(f["expr"], path, names | {var}), f.get("label", fid), f.get("style", "solid"),
-        f.get("color"), _parse(f["at"], f"{path}.at", names) if "at" in f else None,
-        (_parse(domain[0], f"{path}.domain", names), _parse(domain[1], f"{path}.domain", names))
-        if domain else None,
-        _parse(1 if stem is True else stem, f"{path}.stem", names) if stem not in (None, False)
-        else None,
+        fid, parse_expr(f["expr"], path, names | {var}), f.get("label", fid),
+        f.get("style", "solid"), f.get("color"),
+        parse_expr(f["at"], f"{path}.at", names) if "at" in f else None,
+        tuple(parse_expr(v, f"{path}.domain", names) for v in domain) if domain else None,
+        parse_expr(1 if stem is True else stem, f"{path}.stem", names)
+        if stem not in (None, False) else None,
     )
 
 
 def _line(lid: str, ln: dict[str, Any], path: str, names: set[str]) -> Line:
     if "from" in ln:
-        coords = tuple(_parse(v, path, names) for v in (*ln["from"], *ln["to"]))
+        coords = tuple(parse_expr(v, path, names) for v in (*ln["from"], *ln["to"]))
         kind = "segment"
     else:
         kind = "x" if "x" in ln else "y"
-        coords = (_parse(ln[kind], path, names),)
+        coords = (parse_expr(ln[kind], path, names),)
     return Line(lid, kind, coords, ln.get("style", "helper"), ln.get("label"), ln.get("color"),
                 ln.get("side"), ln.get("pos"))
 
 
 def _arc(aid: str, raw: dict[str, Any], path: str, names: set[str]) -> Arc:
-    cx, cy = (_parse(v, f"{path}.at", names) for v in raw["at"])
-    return Arc(aid, (cx, cy), *(_parse(raw[k], f"{path}.{k}", names) for k in ("r", "from", "to")),
-               raw.get("label"))
+    cx, cy = (parse_expr(v, f"{path}.at", names) for v in raw["at"])
+    r, start, end = (parse_expr(raw[k], f"{path}.{k}", names) for k in ("r", "from", "to"))
+    return Arc(aid, (cx, cy), r, start, end, raw.get("label"))
 
 
 def _impulse(iid: str, raw: Any, path: str, names: set[str]) -> Impulse:
     at, weight = raw if isinstance(raw, list) else (raw["at"], raw["weight"])
     label = raw.get("label") if isinstance(raw, dict) else None
-    return Impulse(iid, _parse(at, path, names), _parse(weight, path, names), label)
+    return Impulse(iid, parse_expr(at, path, names), parse_expr(weight, path, names), label)
 
 
 def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, float],
@@ -337,10 +346,10 @@ def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, flo
         px, py = pt if isinstance(pt, list) else (pt["x"], pt["y"])
         label = pt.get("label", default_label(pid)) if isinstance(pt, dict) else default_label(pid)
         path = f"{prefix}points.{pid}"
-        points.append(Point(pid, _parse(px, path, names), _parse(py, path, names), label))
+        points.append(Point(pid, parse_expr(px, path, names), parse_expr(py, path, names), label))
     ys = raw.get("y", {})
-    ymin = _parse(ys["min"], f"{prefix}y.min", names).value(env) if "min" in ys else None
-    ymax = _parse(ys["max"], f"{prefix}y.max", names).value(env) if "max" in ys else None
+    ymin = parse_expr(ys["min"], f"{prefix}y.min", names).value(env) if "min" in ys else None
+    ymax = parse_expr(ys["max"], f"{prefix}y.max", names).value(env) if "max" in ys else None
     if ymin is not None and ymax is not None and not ymin < ymax:
         raise SpecError(f"min must be below max (got {ymin:g} … {ymax:g})", f"{prefix}y")
     log = bool(ys.get("log"))
@@ -354,7 +363,7 @@ def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, flo
               for fid, f in raw.get("f", {}).items()]
     return Panel(
         YAxis(ymin, ymax, ys.get("unit"), ys.get("label", ""),
-              _ticks(ys.get("ticks"), f"{prefix}y.ticks", names), log),
+              parse_ticks(ys.get("ticks"), f"{prefix}y.ticks", names), log),
         curves, points,
         [_line(lid, ln, f"{prefix}lines.{lid}", names) for lid, ln in raw.get("lines", {}).items()],
         [_arc(aid, a, f"{prefix}arcs.{aid}", names) for aid, a in raw.get("arcs", {}).items()],
@@ -385,7 +394,7 @@ def build_model(spec: dict[str, Any]) -> Model:
         raise SpecError(f"`{var}` is both the x variable and a param", f"params.{var}")
     params, env = _params(spec)
     names = set(env)
-    lo_e, hi_e = _parse(xs["min"], "x.min", names), _parse(xs["max"], "x.max", names)
+    lo_e, hi_e = parse_expr(xs["min"], "x.min", names), parse_expr(xs["max"], "x.max", names)
     xmin, xmax = lo_e.value(env), hi_e.value(env)
     if not xmin < xmax:
         raise SpecError(f"min must be below max (got {xmin:g} … {xmax:g})", "x")
@@ -411,7 +420,7 @@ def build_model(spec: dict[str, Any]) -> Model:
     model = Model(
         var=var, xmin=xmin, xmax=xmax, xunit=xs.get("unit") or lo_e.unit or hi_e.unit,
         xlabel=xs.get("label") or default_label(var),
-        xticks=_ticks(xs.get("ticks"), "x.ticks", names), xlog=xlog, params=params, env=env,
+        xticks=parse_ticks(xs.get("ticks"), "x.ticks", names), xlog=xlog, params=params, env=env,
         panels=panels, legend=spec.get("legend"), axes=spec.get("axes"), title=spec.get("title"),
         aspect=aspect,
     )
@@ -470,17 +479,8 @@ class Layout:
             lo, hi = pl.ymin, pl.ymax
         if ticks is None:
             return decade_ticks(lo, hi) if log else None
-        out = []
-        for t in ticks:
-            at = self.model.value(t.at) / scale
-            if t.label is not None:
-                label = t.label
-            elif not t.at.is_literal:  # a symbolic position is typeset: pi/2, tau, -sqrt(2)
-                label = expr.to_tex(t.at, self.theme.decimal)
-            else:
-                label = format_number_tex(at, decimal=self.theme.decimal)
-            out.append((at, label))
-        return out
+        return [(at := self.model.value(t.at) / scale, t.tex(at, self.theme.decimal))
+                for t in ticks]
 
 
 def auto_range(values: list[np.ndarray]) -> tuple[float, float]:

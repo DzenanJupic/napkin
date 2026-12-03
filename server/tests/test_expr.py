@@ -67,6 +67,7 @@ def test_format_si(value, unit, text):
     ("-sqrt(2)", r"-\sqrt{2}"), ("2*pi*f*t", r"2 \pi f t"), ("omega0", r"\omega_{0}"),
     ("2*3", r"2 \cdot 3"), ("exp(-t/tau)", r"\mathrm{e}^{-\frac{t}{\tau}}"),
     ("(a + b)*c", r"\left(a + b\right) c"), ("x^2", r"{x}^{2}"),
+    ("-2*pi", r"-2 \pi"), ("-3*pi/2", r"-\frac{3 \pi}{2}"), ("2*-pi", r"2 \left(-\pi\right)"),
 ])
 def test_to_tex(src, tex):
     assert expr.to_tex(expr.parse(src)) == tex

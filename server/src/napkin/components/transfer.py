@@ -216,11 +216,6 @@ def _plane(x: tuple[float, float], y: tuple[float, float], xlabel: str, ylabel: 
     return "\\begin{axis}[" + ",\n  ".join(options) + "]"
 
 
-async def _viewer_svg(component: Component, spec: dict[str, Any], theme: Theme) -> str:
-    """The figure for the viewer, whose block header shows the title (exports keep it)."""
-    return await component.static_svg({k: v for k, v in spec.items() if k != "title"}, theme)
-
-
 def _coords(h: np.ndarray) -> str:
     return " ".join(f"({v.real:.6g},{v.imag:.6g})" if np.isfinite(v) else "(nan,nan)" for v in h)
 
@@ -247,7 +242,7 @@ class Nyquist(Component):
         info = {"crit": Info("crit", "critical point −1")}
         for name, t in _functions(spec).items():
             info[name] = Info(name, f"locus of {name}(jω), {name}(s) = {t.src}")
-        return Rendered(info=info, svg=await _viewer_svg(self, spec, theme))
+        return Rendered(info=info, svg=await self.viewer_svg(spec, theme))
 
     def tex(self, spec: dict[str, Any], theme: Theme) -> str:
         loci = self._loci(spec)
@@ -376,7 +371,7 @@ class Pz(Component):
             what = "pole" if mid[0] == "p" else "zero"
             info[mid] = Info(mid, f"{what}{f' ({n}-fold)' if n > 1 else ''} at "
                                   f"{_root_text(r, t.var)}")
-        return Rendered(info=info, svg=await _viewer_svg(self, spec, theme))
+        return Rendered(info=info, svg=await self.viewer_svg(spec, theme))
 
     def tex(self, spec: dict[str, Any], theme: Theme) -> str:
         t, marks = self._marks(spec)
@@ -610,7 +605,7 @@ class Rlocus(Component):
             verdict = "stable" if locus.stable(roots) else "unstable"
             info[f"K{i + 1}"] = Info(f"K{i + 1}", f"K = {k:.4g}: closed-loop poles {poles} "
                                                   f"({verdict})")
-        return Rendered(info=info, svg=await _viewer_svg(self, spec, theme))
+        return Rendered(info=info, svg=await self.viewer_svg(spec, theme))
 
     def tex(self, spec: dict[str, Any], theme: Theme) -> str:
         locus = self._locus(spec)
