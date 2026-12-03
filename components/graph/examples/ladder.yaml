@@ -1,0 +1,11 @@
+kind: graph
+id: ladder
+netlist: |
+  V1 1 0_1 ; down
+  R1 1 2 ; right
+  C1 2 0 ; down
+  W 0_1 0 ; right
+  R2 2 3 ; right
+  L1 3 0_2 ; down
+  W 0 0_2 ; right
+loop: L1

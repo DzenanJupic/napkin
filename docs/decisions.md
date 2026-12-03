@@ -681,3 +681,41 @@ history.
   wire, so a click on an adder gives `w[n] = x[n] - a1*w[n-1] - …`, on a
   delay what it holds, on the output the difference equation and H(z).
   That is the step students get wrong when they read a structure.
+
+## 2026-12-03: Phase 4: network graphs
+
+- **`graph` reads the circuit's own netlist.** Every two-terminal part is a
+  branch from its first node to its second (the reference direction of its
+  current and voltage), wires and Lcapy's aliases (`0_1` is node 0) merge
+  into one node, and that node is drawn at the centre of its positions in
+  the schematic, so the graph looks like the circuit it came from. E and G
+  count by their output pair; transistors are refused with a pointer to
+  their equivalent circuit, since the graph of a three-terminal part is a
+  modelling choice. `branches: {R1: [1, 2]}` gives a graph without a
+  circuit. *Rejected:* Graphviz (a second layout engine, and its output
+  does not resemble the schematic); a new edge-list syntax for netlists.
+- **The layout of a bare graph is searched, not guessed.** Kamada–Kawai
+  and, for a planar graph, a Tutte embedding with each face as the outer
+  one; the candidate with the fewest crossings and nodes on branches wins,
+  then the evenest branch lengths. A merged schematic node that lands on a
+  branch triggers the same search. Kamada–Kawai alone drew the
+  Wheatstone bridge with crossing diagonals.
+- **Parallel branches arc into free space.** Of two, one stays straight and
+  the other bends to the side with the wider angle at both ends (half that
+  angle, 15° to 45°), so it neither leaves along a neighbour nor fills a
+  face another pair bends into. Three or more fan out, and the drawing is
+  stretched until there is room for their labels. Labels go where the
+  measured room (to branches as drawn, arcs and their labels) is largest.
+- **The default tree is a normal tree.** Voltage sources, capacitors,
+  resistors, inductors, current sources last, as state-variable and
+  modified-nodal methods want it; `tree` overrides it. A click gives a
+  node's KCL, a tree branch's fundamental cut set as KCL, a link's
+  fundamental loop as KVL (u or v by the theme), each with the clicked
+  branch positive, and the counts n − 1 and b − n + 1. Tests check B·Qᵀ = 0
+  for the loop and cut set matrices.
+- **Slanted strokes are hit along their ink, however small.** A diagonal
+  branch under 48 pt counted as compact, so its box, the whole square it
+  spans, took clicks from its neighbours. An element is now compact only if
+  none of its open strokes slants (thicker than 12 pt both ways) or is a
+  long, shallow arc (over 48 pt, bending more than 3 pt). A closed path
+  that dvisvgm ends with a stray moveto counts as closed.

@@ -15,6 +15,7 @@ from .field import Field
 from .filter import Filter
 from .fsm import Fsm
 from .geo3d import Geo3d
+from .graph import Graph
 from .logic import Logic
 from .math import Math
 from .numberline import NumberLine
@@ -29,7 +30,7 @@ from .transfer import Bode, Nyquist, Pz, Rlocus
 COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
                         Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine,
-                        Field, Geo3d, SignalFlowGraph, Filter)}
+                        Field, Geo3d, SignalFlowGraph, Filter, Graph)}
 KINDS = tuple(COMPONENTS)
 
 

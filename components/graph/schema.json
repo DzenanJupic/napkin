@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "graph",
+  "description": "The graph of a network: oriented branches between nodes, a tree, fundamental loops and cut sets.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "graph"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "netlist": {
+      "type": "string",
+      "description": "the circuit's SPICE netlist with Lcapy hints, as in circuit: every two-terminal part becomes a branch, wires join nodes"
+    },
+    "branches": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "a graph without a circuit: branch → [from node, to node]",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "errorMessage": "expected [from, to], e.g. [1, 0]"
+      }
+    },
+    "tree": {
+      "type": "array",
+      "description": "the tree branches (default: a normal tree, voltage sources and capacitors first)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "loop": {
+      "type": "string",
+      "description": "a link whose fundamental loop is drawn in the accent colour"
+    },
+    "cutset": {
+      "type": "string",
+      "description": "a tree branch whose fundamental cut set is drawn in the accent colour"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "netlist"
+      ]
+    },
+    {
+      "required": [
+        "branches"
+      ]
+    }
+  ],
+  "additionalProperties": false
+}

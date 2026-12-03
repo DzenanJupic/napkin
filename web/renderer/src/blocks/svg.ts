@@ -7,7 +7,9 @@ import type { BlockContext, BlockItem, BlockRenderer } from '../types';
 const PT = 4 / 3; // px per pt
 const SCALE = 1.25; // figures read better slightly larger than print size
 const DRAG = 6; // px before a press becomes a rectangle
-const COMPACT = 48; // pt: an element at most this wide or tall is outlined by its box
+const COMPACT = 48; // pt: an element at most this wide or tall is outlined by its box,
+const THIN = 12; // pt: unless a stroke of it slants (is thicker than this both ways)
+const FLAT = 3; // pt: or is longer than COMPACT and bends by more than this
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SHAPES = 'path, line, polyline, polygon, circle, ellipse, rect';
 const GLYPHS = 'use, text';
@@ -115,14 +117,14 @@ function addHalo(el: SVGGraphicsElement): void {
 
 /** What traces an element, in the coordinate system of `space` (the element
  * itself, or its parent for a sibling). A compact element gets its box. A
- * sparse one (a diagonal, a curve, a field line) gets a band along each stroke,
+ * sparse or slanted one (a diagonal, a curve, a field line) gets a band along each stroke,
  * a box per small closed shape and per glyph, so that its box does not cover
  * its neighbours. Empty if the element is not laid out. */
 function outline(el: SVGGraphicsElement, space: SVGGraphicsElement,
                  className: string): SVGElement[] {
   const box = bbox(el);
   if (!box) return [];
-  if (Math.min(box.width, box.height) <= COMPACT) return [rect(box, className)];
+  if (Math.min(box.width, box.height) <= COMPACT && !slanted(el)) return [rect(box, className)];
   const toSpace = space.getScreenCTM()?.inverse();
   if (!toSpace) return [rect(box, className)];
   const ours = (part: Element) => !part.matches('.nk-hitbox, .nk-halo');
@@ -155,9 +157,23 @@ function outline(el: SVGGraphicsElement, space: SVGGraphicsElement,
           ...merged(glyphs, 2).map((box) => rect(box, className, 1))];
 }
 
+/** Whether a stroke of the element slants or bends along its length: the
+ * element's box would cover its neighbours (a diagonal branch, a long arc). */
+export function slanted(el: Element): boolean {
+  return [...el.querySelectorAll<SVGGraphicsElement>(SHAPES)].some((shape) => {
+    if (closed(shape) || shape.matches('.nk-hitbox, .nk-halo')) return false;
+    const box = bbox(shape);
+    if (!box) return false;
+    const thick = Math.min(box.width, box.height);
+    return thick > THIN || (Math.max(box.width, box.height) > COMPACT && thick > FLAT);
+  });
+}
+
 /** A closed outline (a box, a gate body, a dot) rather than a stroke along a path. */
 export function closed(shape: Element): boolean {
-  if (shape.localName === 'path') return /z\s*$/i.test(shape.getAttribute('d') ?? '');
+  if (shape.localName === 'path') { // dvisvgm may end one with a stray moveto
+    return /z\s*(m[\d\s.,+-]*)?$/i.test(shape.getAttribute('d') ?? '');
+  }
   return ['rect', 'polygon', 'circle', 'ellipse'].includes(shape.localName);
 }
 
