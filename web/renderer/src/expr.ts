@@ -36,7 +36,7 @@ export const FUNCTIONS: Record<string, [number, number | null, Fn]> = {
 
 export const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 
-const KEYWORDS = new Set(['and', 'or', 'not']);
+const KEYWORDS = new Set(['and', 'or', 'xor', 'not']);
 
 export type Node =
   | { t: 'num'; pos: number; value: number; unit: string | null }
@@ -110,10 +110,10 @@ export function tokenize(src: string): Token[] {
 }
 
 const INFIX: Record<string, number> = {
-  or: 1, and: 2, '<': 3, '<=': 3, '>': 3, '>=': 3, '==': 3, '!=': 3,
-  '+': 4, '-': 4, '*': 5, '/': 5, '^': 7,
+  or: 1, xor: 2, and: 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '==': 4, '!=': 4,
+  '+': 5, '-': 5, '*': 6, '/': 6, '^': 8,
 };
-const PREFIX_POWER = 6; // unary minus binds weaker than ^ (-2^2 = -4)
+const PREFIX_POWER = 7; // unary minus binds weaker than ^ (-2^2 = -4)
 
 const describe = (tok: Token) => (tok.kind === 'end' ? 'end of expression' : `\`${tok.text}\``);
 
@@ -266,6 +266,7 @@ const BINARY: Record<string, (a: number, b: number) => number> = {
   '^': (a, b) => a ** b, '<': (a, b) => +(a < b), '<=': (a, b) => +(a <= b),
   '>': (a, b) => +(a > b), '>=': (a, b) => +(a >= b), '==': (a, b) => +(a === b),
   '!=': (a, b) => +(a !== b), and: (a, b) => +(a !== 0 && b !== 0), or: (a, b) => +(a !== 0 || b !== 0),
+  xor: (a, b) => +((a !== 0) !== (b !== 0)),
 };
 
 export type Env = Record<string, number>;

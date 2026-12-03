@@ -41,6 +41,12 @@ EXPECTED_IDS = {
     "nyquist/third-order": {"H", "crit"},
     "pz/second-order": {"p1", "p2", "p3", "z1"},
     "pz/discrete": {"p1", "p2", "z1"},
+    "table/full-adder": {"A", "B", "Cin", "S", "Cout", *(f"m{k}" for k in range(8))},
+    "kmap/four-inputs": {*(f"m{k}" for k in range(16)), "g1", "g2"},
+    "kmap/bcd-segment": {*(f"m{k}" for k in range(16)), "g1", "g2"},
+    "timing/spi": {"CS", "SCLK", "MOSI", "MISO", "a-b", *(f"MOSI.{k}" for k in range(8)),
+                   *(f"MISO.{k}" for k in range(8))},
+    "timing/handshake": {"clk", "addr", "data", "req", "ack", "addr.0", "data.0"},
     "circuit/rc-lowpass": {"V1", "R1", "C1"},
     "tikz/unit-circle": {"P", "cos", "sin"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in

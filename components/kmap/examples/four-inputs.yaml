@@ -1,0 +1,4 @@
+kind: kmap
+id: km
+f: not B and not D or A and C
+dontcare: [7]

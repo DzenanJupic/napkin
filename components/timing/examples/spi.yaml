@@ -1,0 +1,12 @@
+kind: timing
+id: spi
+title: SPI mode 0, one byte
+signal:
+  - {name: CS, wave: '10........1'}
+  - {name: SCLK, wave: 'l.pppppppp.'}
+  - {name: MOSI, wave: 'x.3=======x', data: [D7, D6, D5, D4, D3, D2, D1, D0], phase: 0.5}
+  - {node: '...ab', period: 0.5}
+  - {name: MISO, wave: 'z.4=======z', data: [Q7, Q6, Q5, Q4, Q3, Q2, Q1, Q0], phase: 0.5}
+edge: ['a<->b $t_{su}$']
+head: {tick: 0}
+config: {hscale: 2}

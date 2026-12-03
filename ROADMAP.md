@@ -12,6 +12,9 @@
 
 ## Phase 4: Coverage — every figure in an EE script
 
+Done: plot panels, log axes and sequences; `bode`, `nyquist`, `pz`; `table`,
+`kmap`, `timing`.
+
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
 | Schematics, transistor circuits, equivalent circuits | `circuit` | Lcapy → circuitikz |
@@ -23,8 +26,6 @@
 | Block diagrams, signal-flow graphs | `blocks` | TikZ templates or D2 (decide) |
 | State machines (Moore/Mealy) | `fsm` | TikZ automata or Mermaid (decide) |
 | Network graphs, trees | `graph` | TikZ / Graphviz |
-| Truth tables, K-maps | `table` `kmap` | generated |
-| Timing diagrams | `timing` | WaveDrom |
 | Number lines, intervals | `numberline` | JSXGraph / TikZ |
 | 3D geometry, coordinate systems | `geo3d` | three.js / tikz-3dplot |
 | Band diagrams, pn junctions | `band` | plot |

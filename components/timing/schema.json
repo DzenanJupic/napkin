@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "timing",
+  "description": "Timing diagram in WaveDrom's WaveJSON.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "timing"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "signal": {
+      "$ref": "#/$defs/entries"
+    },
+    "edge": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Arrows between nodes: `a~>b label`, `a<->b`, `a-|>b`."
+    },
+    "head": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "tick": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "foot": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "tock": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "hscale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "signal"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "entry": {
+      "errorMessage": "expected a signal {name, wave, …}, {} or a group [label, signals…]",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "One signal; {} is an empty row.",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+              "description": "The napkin id; default: the name, when it is a valid id."
+            },
+            "wave": {
+              "type": "string",
+              "errorMessage": "expected a quoted string like '01.x=' (YAML reads 01 as a number)",
+              "description": "One character per cycle: 0 1 x z . | = 2-9 p n P N h l H L"
+            },
+            "data": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                }
+              ],
+              "description": "Labels of the data segments (= and 2-9), in order."
+            },
+            "node": {
+              "type": "string",
+              "description": "Letters mark points for `edge`, one character per cycle."
+            },
+            "period": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "phase": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/entry"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

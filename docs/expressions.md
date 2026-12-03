@@ -22,7 +22,7 @@ plain numbers in SI base units.
 
 ## Operators
 
-From weakest to strongest binding: `a ? b : c`, `or`, `and`,
+From weakest to strongest binding: `a ? b : c`, `or`, `xor`, `and`,
 `< <= > >= == !=`, `+ -`, `* /`, unary `- + not`, `^` (right-associative, so
 `2^3^2 = 512`, and `-2^2 = -4`). Comparisons and logic give 1 or 0.
 Write `*` explicitly: `2*pi`, not `2pi`.

@@ -94,7 +94,7 @@ FUNCTIONS: dict[str, tuple[int, int | None, Callable[..., Value]]] = {
 
 CONSTANTS: dict[str, float] = {"pi": float(np.pi), "e": float(np.e)}
 
-KEYWORDS = {"and", "or", "not"}
+KEYWORDS = {"and", "or", "xor", "not"}
 
 # --- syntax tree ------------------------------------------------------------
 
@@ -205,13 +205,14 @@ def tokenize(src: str) -> list[Token]:
 # Binding powers for infix operators.
 _INFIX = {
     "or": 1,
-    "and": 2,
-    "<": 3, "<=": 3, ">": 3, ">=": 3, "==": 3, "!=": 3,
-    "+": 4, "-": 4,
-    "*": 5, "/": 5,
-    "^": 7,
+    "xor": 2,
+    "and": 3,
+    "<": 4, "<=": 4, ">": 4, ">=": 4, "==": 4, "!=": 4,
+    "+": 5, "-": 5,
+    "*": 6, "/": 6,
+    "^": 8,
 }
-_PREFIX_POWER = 6  # unary minus binds weaker than ^ (-2^2 = -4)
+_PREFIX_POWER = 7  # unary minus binds weaker than ^ (-2^2 = -4)
 _TERNARY_POWER = 0
 
 
@@ -414,6 +415,7 @@ _BINARY: dict[str, Callable[[Value, Value], Value]] = {
     "!=": lambda a, b: _as_float(np.not_equal(a, b)),
     "and": lambda a, b: _as_float(_truth(a) & _truth(b)),
     "or": lambda a, b: _as_float(_truth(a) | _truth(b)),
+    "xor": lambda a, b: _as_float(_truth(a) ^ _truth(b)),
 }
 
 
@@ -505,7 +507,7 @@ def _tex(node: Node, decimal: str) -> str:
             return f"{{{base}}}^{{{_tex(right, decimal)}}}"
         case Binary(op=op, left=left, right=right):
             symbol = {"<=": "\\le", ">=": "\\ge", "!=": "\\ne", "==": "=",
-                      "and": "\\land", "or": "\\lor"}.get(op, op)
+                      "and": "\\land", "or": "\\lor", "xor": "\\oplus"}.get(op, op)
             return f"{_tex(left, decimal)} {symbol} {_tex(right, decimal)}"
         case Call(name="sqrt", args=(arg,)):
             return f"\\sqrt{{{_tex(arg, decimal)}}}"

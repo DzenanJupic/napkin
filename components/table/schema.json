@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "table",
+  "description": "Truth table generated from boolean functions.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "table"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "minItems": 1,
+      "description": "Input names, most significant first; default: the expressions' names, sorted."
+    },
+    "outputs": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected a boolean expression or a list of 0, 1 and x",
+        "oneOf": [
+          {
+            "type": "string",
+            "description": "A boolean function: names, 0, 1, not, and, xor, or, parentheses."
+          },
+          {
+            "type": "array",
+            "description": "The output's values, minterm 0 first: 0, 1 or x (don't care).",
+            "items": {
+              "enum": [
+                0,
+                1,
+                "x",
+                "X",
+                "-"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "outputs"
+  ],
+  "additionalProperties": false
+}

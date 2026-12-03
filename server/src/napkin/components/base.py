@@ -88,3 +88,11 @@ def tex_escape(text: str) -> str:
              "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}",
              "^": r"\textasciicircum{}"}
     return "".join(table.get(c, c) for c in text)
+
+
+def tex_text(text: str) -> str:
+    """Plain text for LaTeX, with `$…$` spans kept as math (`t$_{su}$`)."""
+    parts = text.split("$")
+    if len(parts) % 2 == 0:  # an unpaired $ is a dollar sign
+        return tex_escape(text)
+    return "".join(f"${p}$" if i % 2 else tex_escape(p) for i, p in enumerate(parts))

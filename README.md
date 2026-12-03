@@ -19,8 +19,8 @@ part: esp32-c3-supermini
 That is the whole spec for an interactive, datasheet-checked board pinout.
 
 **Status:** early. The components `math`, `plot` (with stacked panels, log
-axes, sequences and Diracs), `circuit`, `pinout`, `bode`, `nyquist` and `pz`
-work end to end, with raw `tikz` as the escape hatch. Whole documents
+axes, sequences and Diracs), `circuit`, `pinout`, `bode`, `nyquist`, `pz`,
+`table`, `kmap` and `timing` work end to end, with raw `tikz` as the escape hatch. Whole documents
 (Markdown with blocks and a theme for a course's drawing conventions) show
 live and export to SVG, PNG, self-contained HTML and PDF.
 [examples/trigonometrie.md](examples/trigonometrie.md) rebuilds a lecture

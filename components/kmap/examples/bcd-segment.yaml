@@ -1,0 +1,8 @@
+kind: kmap
+id: seg
+title: Segment e of a BCD display, as a product of sums
+vars: [A, B, C, D]
+minterms: [0, 2, 6, 8]
+dontcare: [10, 11, 12, 13, 14, 15]
+name: e
+form: pos

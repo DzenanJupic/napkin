@@ -1,0 +1,7 @@
+kind: table
+id: adder
+title: Full adder
+inputs: [A, B, Cin]
+outputs:
+  S: A xor B xor Cin
+  Cout: A and B or Cin and (A xor B)

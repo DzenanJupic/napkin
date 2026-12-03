@@ -291,3 +291,30 @@ history.
   references (`{"$ref": "napkin:plot#/$defs/params"}`), resolved by a
   `referencing` registry. *Rejected:* copying the params schema into every
   component that has sliders.
+
+## 2026-12-03: Phase 4: digital figures
+
+- **Boolean functions use the expression language**: `not A and B or C`,
+  `A xor B`. It gained `xor` (between `or` and `and`, as in math.js) and
+  nothing else, so `table`, `kmap` and `logic` parse the same grammar as
+  plot formulas, and the browser could evaluate them. Chains flatten into
+  one n-ary node (`A and B and C` is one 3-input gate). Output is textbook
+  notation: juxtaposition for AND, `+`, `\oplus`, overbars. *Rejected:*
+  `&`, `|` and `!` (a second spelling of the same operators) and
+  `A'`/`/A` (ambiguous with the plot grammar).
+- **`table` and `kmap` are computed, not typed.** An output is an
+  expression or a column of 0/1/x; rows are minterms with the first input
+  as the most significant bit, the textbook convention. A K-map's groups
+  are SymPy's minimal SOP or POS (Quine-McCluskey, with don't cares). Each
+  group is one id that marks both its cells and its term in the result, so
+  a click on either names the other. Groups that wrap around the map's edge
+  are drawn as open-ended pieces, as in lecture scripts. *Rejected:*
+  agent-written groups (the agent would have to get the minimisation
+  right, which is the thing being taught).
+- **`timing` takes WaveJSON unchanged** and compiles it to TikZ, so figures
+  are themed and exported like every other block and a WaveDrom figure from
+  a datasheet pastes in. Signals, data segments (`<id>.<k>`) and edges
+  (`a-b`) are ids. A row with only `node` is an annotation row, which puts
+  a dimension arrow between two signals (setup time) without a dummy wave.
+  *Rejected:* WaveDrom's JS renderer (another SVG pipeline without ids or
+  themes, and no TeX for labels) and wavedrom-py (same output, unmaintained).

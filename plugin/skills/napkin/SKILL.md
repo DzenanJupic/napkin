@@ -16,6 +16,8 @@ click, select, drag and move sliders there; you get that back as text.
   with sliders for the parameters the user is curious about.
 - A transfer function: `bode` (with sliders), `nyquist` for stability, `pz`
   for its poles and zeros. Write H(s) and let napkin compute the curves.
+- Digital logic: `table` and `kmap` from a boolean expression (napkin finds
+  the minimal groups), `timing` for buses and protocols (WaveDrom's WaveJSON).
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

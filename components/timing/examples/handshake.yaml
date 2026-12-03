@@ -1,0 +1,9 @@
+kind: timing
+id: hs
+signal:
+  - {name: clk, wave: 'P......'}
+  - ['bus', {name: addr, wave: 'x3.x...', data: A1}, {name: data, wave: 'x..5x..', data: D1}]
+  - {}
+  - {name: req, wave: '01.0...'}
+  - {name: ack, wave: '0.1.0|.'}
+foot: {text: 'request, then acknowledge'}
