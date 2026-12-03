@@ -25,6 +25,8 @@
     {"expr": "1F", "value": 1, "unit": "F"},
     {"expr": "1MHz", "value": 1e6, "unit": "Hz"},
     {"expr": "1mHz", "value": 0.001, "unit": "Hz"},
+    {"expr": "300K", "value": 300, "unit": "K"},
+    {"expr": "asinh(0) + acosh(1) + atanh(0)", "value": 0},
     {"expr": "2meg", "value": 2e6},
     {"expr": "2Meg", "value": 2e6},
     {"expr": "1.5kOhm", "value": 1500, "unit": "Ω"},

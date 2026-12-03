@@ -1,0 +1,34 @@
+# Semiconductor data at 300 K. Source: Ioffe Institute, NSM Archive,
+# "Physical Properties of Semiconductors", pages Basic Parameters and Band
+# structure (http://www.ioffe.ru/SVA/NSM/Semicond/<material>/). The band gap
+# follows Varshni, Eg(T) = a - b*T^2/(T + c), shifted to match eg at 300 K.
+Si:
+  name: silicon
+  eg: 1.12        # eV
+  ni: 1.0e+10      # cm^-3
+  nc: 3.2e+19      # cm^-3, effective density of states, conduction band
+  nv: 1.8e+19      # cm^-3, valence band
+  eps_r: 11.7
+  chi: 4.05       # eV, electron affinity
+  varshni: [1.17, 4.73e-4, 636]
+  source: http://www.ioffe.ru/SVA/NSM/Semicond/Si/
+Ge:
+  name: germanium
+  eg: 0.661
+  ni: 2.0e+13
+  nc: 1.0e+19
+  nv: 5.0e+18
+  eps_r: 16.2
+  chi: 4.0
+  varshni: [0.742, 4.8e-4, 235]
+  source: http://www.ioffe.ru/SVA/NSM/Semicond/Ge/
+GaAs:
+  name: gallium arsenide
+  eg: 1.424
+  ni: 2.1e+6
+  nc: 4.7e+17
+  nv: 9.0e+18
+  eps_r: 12.9
+  chi: 4.07
+  varshni: [1.519, 5.405e-4, 204]
+  source: http://www.ioffe.ru/SVA/NSM/Semicond/GaAs/

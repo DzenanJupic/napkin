@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "band",
+  "description": "Energy band diagram of a doped semiconductor or an abrupt pn junction, computed in the depletion approximation.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "band"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "material": {
+      "enum": ["Si", "Ge", "GaAs"],
+      "description": "default Si; data at 300 K from the Ioffe NSM archive"
+    },
+    "n": {
+      "type": ["number", "string"],
+      "description": "donor density N_D in cm^-3; with `p` the n side (right) of a junction"
+    },
+    "p": {
+      "type": ["number", "string"],
+      "description": "acceptor density N_A in cm^-3; with `n` the p side (left) of a junction"
+    },
+    "bias": {
+      "$ref": "#/$defs/slider",
+      "description": "U in V, p against n (forward > 0); [value, min, max] is a slider"
+    },
+    "T": {
+      "$ref": "#/$defs/slider",
+      "description": "temperature in K (default 300); [value, min, max] is a slider"
+    },
+    "panels": {
+      "type": "array",
+      "description": "drawn above the bands, top to bottom",
+      "items": {
+        "enum": ["charge", "field", "potential"]
+      },
+      "uniqueItems": true
+    },
+    "L": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "diffusion length in µm over which the quasi-Fermi levels merge (default: a third of the widest depletion region)"
+    }
+  },
+  "anyOf": [
+    {
+      "required": ["n"]
+    },
+    {
+      "required": ["p"]
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "slider": {
+      "oneOf": [
+        {
+          "type": ["number", "string"]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": ["number", "string"]
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {"type": ["number", "string"]},
+            "min": {"type": ["number", "string"]},
+            "max": {"type": ["number", "string"]}
+          },
+          "required": ["value", "min", "max"],
+          "additionalProperties": false
+        }
+      ],
+      "errorMessage": "expected a number or a slider [value, min, max]"
+    }
+  }
+}

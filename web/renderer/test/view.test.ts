@@ -58,6 +58,18 @@ describe('<napkin-view>', () => {
     expect(selected.at(-1)).toEqual({ ids: [] });
   });
 
+  it('draws plot data with JSXGraph whatever the kind, the rest as SVG', () => {
+    const data = { x: { var: 'x', min: 0, max: 1 }, params: [], panels: [] };
+    v.load({
+      items: [
+        { id: 'b', kind: 'band', rev: 1, data, info: {} },
+        { id: 'p', kind: 'pinout', rev: 1, svg: SVG, data: { part: 'x' }, info: {} },
+      ],
+    });
+    expect(v.querySelector('[data-block="b"] .nk-figure')!.className).toBe('nk-figure nk-plot');
+    expect(v.querySelector('[data-block="p"] .nk-figure')!.className).toBe('nk-figure nk-svg');
+  });
+
   it('turns KaTeX \\htmlId into clickable data-napkin-id', () => {
     const selected = events(v, 'napkin-select');
     v.load({ items: [{ id: 'm', kind: 'math', rev: 1, data: { tex: '\\htmlId{tau}{\\tau} = RC' }, info: {} }] });

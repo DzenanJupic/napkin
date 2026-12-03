@@ -70,6 +70,8 @@ EXPECTED_IDS = {
     "graph/ladder": {"0", "1", "2", "3", "V1", "R1", "C1", "R2", "L1"},
     "graph/bridge": {"0", "1", "2", "3", "V1", "R1", "R2", "R3", "R4", "R5"},
     "graph/parallel": {"0", "1", "2", "3", "V1", "R1", "C1", "R2", "L1", "R3", "C2"},
+    "band/pn-junction": {"Ec", "Ev", "Ei", "EFn", "EFp", "xp", "xn", "rho", "field", "phi"},
+    "band/n-type": {"Ec", "Ev", "Ei", "EF"},
     "field/damped-oscillator": {"streamlines", "A", "eq1"},
     "field/pendulum": {"streamlines", "nullclines", *(f"eq{k}" for k in range(1, 6))},
     "field/rotation": {"arrows", "eq1"},
@@ -159,6 +161,18 @@ async def test_plot_slider_and_probe(env):
     assert moved["params"]["tau"]["value"] == "1.5ms"
     assert plot.set_param(spec, "tau", 1.0)["params"]["tau"]["value"] == "2ms"  # clamped
     assert plot.probe(spec, "u", 0.001) == "t=1ms: u=632mV"
+
+
+async def test_plot_panel_size_and_line_label_position(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({"x": ["t", 0, 1], "panels": [
+        {"f": {"a": "t"}},
+        {"y": {"size": 2}, "f": {"b": "t"}, "lines": {"T": {"x": 0.5, "label": "T", "pos": 0.1}}}]})
+    tex = plot.tex(spec, Theme())
+    assert "height=4.2cm" in tex and "height=8.4cm" in tex
+    data = (await plot.render(spec, Theme())).data
+    assert [p["y"]["size"] for p in data["panels"]] == [1, 2]
+    assert data["panels"][1]["lines"][0]["pos"] == 0.1
 
 
 async def test_circuit_errors_name_the_line(env):

@@ -6,7 +6,8 @@ export const PREFIXES: Record<string, number> = {
   meg: 1e6, Meg: 1e6, MEG: 1e6, G: 1e9, T: 1e12,
 };
 
-export const UNITS = new Set(['s', 'Hz', 'V', 'A', 'Ω', 'Ohm', 'F', 'H', 'W', 'S', 'C', 'J']);
+export const UNITS = new Set(['s', 'Hz', 'V', 'A', 'Ω', 'Ohm', 'F', 'H', 'W', 'S', 'C', 'J',
+  'K']);
 
 const PREFIX_ORDER = Object.keys(PREFIXES).sort((a, b) => b.length - a.length);
 

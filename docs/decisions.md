@@ -719,3 +719,40 @@ history.
   none of its open strokes slants (thicker than 12 pt both ways) or is a
   long, shallow arc (over 48 pt, bending more than 3 pt). A closed path
   that dvisvgm ends with a stray moveto counts as closed.
+
+## 2026-12-03: Phase 4: band diagrams
+
+- **`band` compiles to a `plot` whose params are the physics.** n_i(T),
+  E_g(T) (Varshni), V_bi, w, x_p, x_n are plot params in formula order, the
+  band edges, quasi-Fermi levels, ρ, E and φ are plot curves. The browser
+  recomputes all of it as the bias or temperature slider moves, and the
+  static figure samples the same expressions, so there is one model.
+  *Rejected:* a TikZ drawing from numbers computed once (sliders would need
+  a server round trip per step); a device simulator (Poisson–drift–diffusion
+  is far beyond what a lecture figure shows, and slow).
+- **Textbook model, stated in the doc and refused outside it.** Boltzmann
+  statistics, full ionization, an abrupt junction in the depletion
+  approximation, low injection. Dopings at or above N_C/N_V (degenerate) and
+  forward bias within 4·kT of V_bi (high injection, where w → 0) are errors
+  naming the limit, checked at the slider's extremes. The Fermi level of a
+  neutral region is kT·arsinh(N/2n_i), exact for any N, also near intrinsic.
+- **Material data from one cited source.** Si, Ge, GaAs from the Ioffe NSM
+  archive at 300 K (E_g, n_i, N_C, N_V, ε_r, χ, Varshni). Positions are
+  relative to W_i with the tabulated n_i, so n·p = n_i² holds exactly; the
+  tabulated n_i and √(N_C N_V)·e^(−E_g/2kT) differ by about 6 %, which moves
+  W_C − W_F by under 2 meV. *Rejected:* computing n_i from N_C, N_V, E_g (a
+  second, slightly different n_i than the one students look up).
+- **The quasi-Fermi levels merge over a drawn diffusion length.** Real
+  diffusion lengths are 10 to 1000 times the depletion width; drawn to scale
+  the merge would be off the figure. The default L is a sixteenth of the
+  widest depletion region, `L` overrides it, and the click text says so. The
+  minority density is written as e^(U/U_T + s) + 1 − e^s, which stays
+  positive at −2 V where 1 + (e^(U/U_T) − 1)·e^s cancels to zero.
+- **Plot gained what band needed, for every plot.** `y.size` scales a
+  panel's height (the bands are taller than the panels above them), `pos`
+  places the label of a full-height line, `asinh`, `acosh`, `atanh` and the
+  unit K are in both expression engines (conformance cases added).
+- **The renderer picks JSXGraph by the data, not the kind.** A block whose
+  data has `panels` is a plot, whatever its kind; the hardcoded list
+  (`plot`, `bode`, `phasor`) left `band` blank in the viewer. Also, JSXGraph's
+  dash 1 looked solid at 2.5 px, so `dotted` curves now use its round dots.

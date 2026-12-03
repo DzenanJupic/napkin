@@ -15,12 +15,11 @@
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 `pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates,
 flip-flops, counters, registers), `fsm`; `blockdiagram`, `code`, `numberline`,
-`field`, `geo3d`, `sfg`, `filter`, `graph`; transistor stages and small-signal models in
-`circuit`.
+`field`, `geo3d`, `sfg`, `filter`, `graph`, `band`; transistor stages and small-signal
+models in `circuit`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
-| Band diagrams, pn junctions | `band` | plot |
 | Smith chart | `smith` | plot |
 | Pinouts, dev boards | `pinout` | part data |
 | PCBs | `pcb` | KiCanvas (KiCad files) |

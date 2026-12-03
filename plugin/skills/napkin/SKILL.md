@@ -43,6 +43,9 @@ click, select, drag and move sliders there; you get that back as text.
 - Vectors in space, planes, cross products, cylindrical or spherical
   coordinates, Gaussian surfaces: `geo3d` (`cross: [a, b]` is computed, a
   point with `frame: spherical` shows r, θ, φ and its unit vectors).
+- Semiconductors: `band` for the band diagram of a doped crystal or a pn
+  junction from its dopings (`p`, `n` in cm⁻³), with a `bias` or `T` slider
+  and `panels` for charge, field and potential; napkin computes V_bi and w.
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

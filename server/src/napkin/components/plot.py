@@ -122,7 +122,7 @@ class Line:
     label: str | None
     color: int | str | None = None  # palette index, accent or helper; None: by style
     side: str | None = None  # left | right of a segment, seen along it; None: above or right
-    pos: float | None = None  # where along a segment its label sits (0 to 1); None: middle
+    pos: float | None = None  # where along the line its label sits (0 to 1); None: middle
 
 
 @dataclass
@@ -182,6 +182,7 @@ class YAxis:
     label: str
     ticks: list[Tick] | None
     log: bool
+    size: float = 1.0  # the panel's height relative to a plain one
 
 
 @dataclass
@@ -363,7 +364,7 @@ def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, flo
               for fid, f in raw.get("f", {}).items()]
     return Panel(
         YAxis(ymin, ymax, ys.get("unit"), ys.get("label", ""),
-              parse_ticks(ys.get("ticks"), f"{prefix}y.ticks", names), log),
+              parse_ticks(ys.get("ticks"), f"{prefix}y.ticks", names), log, ys.get("size", 1.0)),
         curves, points,
         [_line(lid, ln, f"{prefix}lines.{lid}", names) for lid, ln in raw.get("lines", {}).items()],
         [_arc(aid, a, f"{prefix}arcs.{aid}", names) for aid, a in raw.get("arcs", {}).items()],
@@ -643,7 +644,7 @@ class Plot(Component):
                                             f"weight {imp.weight.src}")
             panels.append({
                 "y": {"min": pl.ymin, "max": pl.ymax, "scale": pl.yscale, "unit": panel.y.unit,
-                      "label": pl.ylabel, "log": panel.y.log,
+                      "label": pl.ylabel, "log": panel.y.log, "size": panel.y.size,
                       # An equal-aspect view keeps its range: growing y would distort it.
                       "auto": (panel.y.min is None or panel.y.max is None)
                       and model.aspect != "equal",
@@ -754,7 +755,8 @@ class Plot(Component):
         y0, y1 = pl.ymin / pl.yscale, pl.ymax / pl.yscale
         options = [
             # Each curve is clipped to the axis; labels and annotations are not.
-            "width=9cm", f"height={'4.2cm' if stacked else '5.6cm'}", "clip mode=individual",
+            "width=9cm", f"height={(4.2 if stacked else 5.6) * pl.panel.y.size:.3g}cm",
+            "clip mode=individual",
             "unbounded coords=jump", "label style={font=\\small}",
             "tick label style={font=\\small}", "legend style={draw=none,font=\\small}",
             "legend pos=outer north east", "legend cell align=left",

@@ -111,7 +111,7 @@ export interface PlotAxis {
 }
 
 export interface PlotPanel {
-  y: PlotAxis & { auto: boolean };
+  y: PlotAxis & { auto: boolean; size?: number };
   f: PlotCurve[];
   points: { id: string; x: string; y: string; label: string }[];
   lines: PlotLine[];

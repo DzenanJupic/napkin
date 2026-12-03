@@ -21,7 +21,8 @@ const LABEL_GAP = 4; // px between a segment and its label
 const CURVE_STYLES = {
   solid: { strokeWidth: 2.5, dash: 0 },
   dashed: { strokeWidth: 2.5, dash: 2 },
-  dotted: { strokeWidth: 2.5, dash: 1 },
+  // JSXGraph's dots: zero-length dashes with round caps, spaced by the stroke width
+  dotted: { strokeWidth: 2.5, dash: 7, lineCap: 'round', dashScale: true },
   thin: { strokeWidth: 1.2, dash: 0 },
   bold: { strokeWidth: 4, dash: 0 },
 } as const;
@@ -58,6 +59,9 @@ export class PlotBlock implements BlockRenderer {
       const ylabel = div('nk-axis-label nk-ylabel', panel.y.label ? renderTex(panel.y.label) : '');
       const host = div('nk-board');
       host.id = `nk-board-${++boards}`;
+      if (panel.y.size && panel.y.size !== 1) { // as the CSS has it, a plain panel is 16 : 10
+        host.style.aspectRatio = `16 / ${(stacked ? 6.5 : 10) * panel.y.size}`;
+      }
       if (data.aspect === 'equal') {
         host.classList.add('nk-equal');
         const ratio = span(data.x) / span(panel.y);
@@ -299,9 +303,13 @@ export class PlotBlock implements BlockRenderer {
         ...label, anchorX: vertical ? 'left' : 'middle', anchorY: vertical ? 'middle' : 'bottom',
       });
     } else {
-      // Beside the line, halfway along the view (as in the static figure).
-      const mid = (i: number) => () => { const b = board.getBoundingBox(); return (b[i] + b[i + 2]) / 2; };
-      const at: [() => number, () => number] = line.kind === 'x' ? [c(0), mid(1)] : [mid(0), c(0)];
+      // Beside the line, at `pos` of the view from its bottom or left (default
+      // halfway), as in the static figure. The box is [left, top, right, bottom].
+      const along = (i: number) => () => {
+        const b = board.getBoundingBox();
+        return i === 1 ? b[3] + (line.pos ?? 0.5) * (b[1] - b[3]) : b[0] + (line.pos ?? 0.5) * (b[2] - b[0]);
+      };
+      const at: [() => number, () => number] = line.kind === 'x' ? [c(0), along(1)] : [along(0), c(0)];
       board.create('text', [...at, renderTex(line.label)], {
         ...label, anchorX: line.kind === 'x' ? 'left' : 'middle', anchorY: line.kind === 'x' ? 'middle' : 'bottom',
       });

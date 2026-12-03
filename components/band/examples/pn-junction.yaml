@@ -1,0 +1,6 @@
+kind: band
+id: pn
+p: 1e16
+n: 1e17
+bias: [0.3, -1, 0.6]
+panels: [charge, field, potential]

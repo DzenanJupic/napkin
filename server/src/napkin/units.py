@@ -27,7 +27,7 @@ PREFIXES: dict[str, float] = {
 }
 
 UNITS: frozenset[str] = frozenset(
-    {"s", "Hz", "V", "A", "Ω", "Ohm", "F", "H", "W", "S", "C", "J"}
+    {"s", "Hz", "V", "A", "Ω", "Ohm", "F", "H", "W", "S", "C", "J", "K"}
 )
 
 # Longest prefixes first so `meg` wins over `m`.

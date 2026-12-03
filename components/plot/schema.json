@@ -81,6 +81,12 @@
         "log": {
           "type": "boolean",
           "description": "logarithmic axis"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4,
+          "description": "the panel's height relative to a plain one (default 1)"
         }
       },
       "additionalProperties": false
@@ -226,7 +232,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1,
-            "description": "where along a segment its label sits (0 = from, 1 = to; default 0.5)"
+            "description": "where along the line its label sits: 0 = from (or the bottom or left of the view), 1 = to; default 0.5"
           }
         },
         "oneOf": [
