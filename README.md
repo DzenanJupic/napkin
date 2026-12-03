@@ -68,6 +68,11 @@ OAuth, the viewer, TeX). Add it as a custom connector in claude.ai.
 [docs/hosts.md](docs/hosts.md) covers the setup, other clients, and a
 bridge for headless Claude Code.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup and how to add a component or
+a part.
+
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or

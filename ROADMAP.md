@@ -16,7 +16,6 @@
 
 - [ ] Android WebView embedding with a bundled renderer and pre-compiled
       blocks, so it works offline.
-- [ ] Contributor guide: how to add a component or a part.
 - [ ] Publish to PyPI and npm (package names to pick, since `napkin` is taken
       on both) and make the repo public.
 
