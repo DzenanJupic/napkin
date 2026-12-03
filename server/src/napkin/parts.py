@@ -49,12 +49,22 @@ def _load(path: Path, _mtime: int) -> dict[str, Any]:
 
 
 def check_part(data: dict[str, Any], name: str) -> None:
-    """What the schema cannot say: rows name real pins, notes cite real sources."""
+    """What the schema cannot say: rows place every pin once, numbered rows are
+    equally long, notes cite real sources."""
     pins = data["pins"]
-    for side, row in data["board"]["rows"].items():
+    board = data["board"]
+    placed: list[str] = []
+    for side, row in board["rows"].items():
         for pin in row:
             if pin not in pins:
                 raise ValueError(f"{name}: board.rows.{side}: unknown pin `{pin}`")
+        placed += row
+    if missing := [p for p in pins if p not in placed]:
+        raise ValueError(f"{name}: pins not in any row: {', '.join(missing)}")
+    if twice := sorted({p for p in placed if placed.count(p) > 1}):
+        raise ValueError(f"{name}: pins in more than one place: {', '.join(twice)}")
+    if numbered(board) and len({len(row) for row in board["rows"].values()}) > 1:
+        raise ValueError(f"{name}: numbered rows (a dip, or `numbers`) must be equally long")
     notes = [*data.get("io_limits", [])]
     for pin in pins.values():
         notes += pin.get("notes", [])
@@ -64,3 +74,12 @@ def check_part(data: dict[str, Any], name: str) -> None:
             key = segment.split()[0]
             if key.isalpha() and key.islower() and key not in data["sources"]:
                 raise ValueError(f"{name}: note cites unknown source `{key}`: {note['text']}")
+
+
+def numbered(board: dict[str, Any]) -> bool:
+    return board.get("style") == "dip" or board.get("numbers", False)
+
+
+def pin_number(side: str, index: int, per_row: int) -> int:
+    """Counter-clockwise from the top left, as on a DIP: left 1…n down, right n+1…2n up."""
+    return index + 1 if side == "left" else 2 * per_row - index

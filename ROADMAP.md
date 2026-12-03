@@ -16,11 +16,11 @@ Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 `pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates,
 flip-flops, counters, registers), `fsm`; `blockdiagram`, `code`, `numberline`,
 `field`, `geo3d`, `sfg`, `filter`, `graph`, `band`, `smith`; transistor stages and
-small-signal models in `circuit`.
+small-signal models in `circuit`; DIP ICs (555, LM358, 74HC00) and the Pico in
+`pinout`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
-| Pinouts, dev boards | `pinout` | part data |
 | PCBs | `pcb` | KiCanvas (KiCad files) |
 
 ## Phase 5: Embedding and release

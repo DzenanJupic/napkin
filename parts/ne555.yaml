@@ -1,0 +1,84 @@
+# NE555 precision timer, 8-pin DIP (P package), top view. Every fact cites the
+# TI datasheet below; section and table numbers refer to that revision.
+name: NE555
+summary: "555 timer: monostable and astable timing from an RC, 4.5–16 V supply, ±200 mA output"
+sources:
+  ds:
+    title: TI NA555, NE555, SA555, SE555 Precision Timers datasheet (SLFS022K, March 2026)
+    url: https://www.ti.com/lit/ds/symlink/ne555.pdf
+
+# Rows list pins from the top; numbering runs counter-clockwise from pin 1.
+board:
+  style: dip
+  label: [NE555]
+  rows:
+    left: [GND, TRIG, OUT, RESET]
+    right: [VCC, DISCH, THRES, CONT]
+
+pins:
+  GND:
+    type: gnd
+    summary: ground, the reference of every pin voltage
+    notes:
+      - text: "All voltage values are with respect to GND"
+        src: ds §5.1
+  TRIG:
+    type: io
+    summary: "trigger: TRIG < ½ CONT (VCC/3) starts timing, sets OUT high and opens DISCH"
+    notes:
+      - text: "Start of timing input. TRIG < ½ CONT sets output high and discharge open"
+        src: ds Table 4-1
+      - text: "RESET can override TRIG, which can override THRES"
+        src: ds §6.4
+      - text: "Input voltage at most VCC (absolute maximum)"
+        src: ds §5.1
+  OUT:
+    type: io
+    summary: "output: high while timing, sources or sinks up to 200 mA"
+    notes:
+      - text: "High current timer output signal"
+        src: ds Table 4-1
+      - text: "Output current ±200 mA recommended, ±225 mA absolute maximum"
+        src: ds §5.3, §5.1
+      - text: "Monostable: tw ≈ 1.1·RA·C. Astable: tH ≈ 0.693·(RA + RB)·C, tL ≈ 0.693·RB·C"
+        src: ds §6.3.1, §6.3.2
+  RESET:
+    type: io
+    summary: "active-low reset: forces OUT and DISCH low; connect to VCC when unused"
+    notes:
+      - text: "Active low reset input forces output and discharge low"
+        src: ds Table 4-1
+      - text: "To prevent false triggering, when RESET is not used, connect RESET to VCC"
+        src: ds §6.3.2
+      - text: "Input voltage at most VCC (absolute maximum)"
+        src: ds §5.1
+  CONT:
+    type: io
+    summary: "control voltage: 2/3 VCC from the internal divider sets both thresholds"
+    notes:
+      - text: "Controls comparator thresholds, outputs 2/3 × VCC, allows bypass capacitor connection"
+        src: ds Table 4-1
+      - text: "Decoupling CONT to ground with a capacitor can improve operation"
+        src: ds Figure 6-5
+  THRES:
+    type: io
+    summary: "threshold: THRES > CONT (2/3 VCC) ends timing, sets OUT and DISCH low"
+    notes:
+      - text: "End of timing input. THRES > CONT sets output low and discharge low"
+        src: ds Table 4-1
+      - text: "Input voltage at most VCC (absolute maximum)"
+        src: ds §5.1
+  DISCH:
+    type: io
+    summary: "discharge: open collector, low with OUT, empties the timing capacitor"
+    notes:
+      - text: "Open collector output to discharge timing capacitor"
+        src: ds Table 4-1
+  VCC:
+    type: power
+    summary: "supply, 4.5 V to 16 V"
+    notes:
+      - text: "Input supply voltage 4.5 V to 16 V (NE555)"
+        src: ds Table 4-1, §5.3
+      - text: "18 V absolute maximum"
+        src: ds §5.1

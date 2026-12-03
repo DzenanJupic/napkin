@@ -1,0 +1,4 @@
+kind: pinout
+id: pico
+part: raspberry-pi-pico
+labels: [adc, uart, i2c]

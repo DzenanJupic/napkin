@@ -102,6 +102,10 @@ EXPECTED_IDS = {
     "circuit/common-emitter": {"Q1", "RC", "R1", "R2", "RE", "CE", "Cin", "Cout", "Pin", "Pout"},
     "circuit/small-signal": {"P1", "Rbe", "G1", "Rce", "P2"},
     "tikz/unit-circle": {"P", "cos", "sin"},
+    "pinout/ne555": {"GND", "TRIG", "OUT", "RESET", "CONT", "THRES", "DISCH", "VCC"},
+    "pinout/raspberry-pi-pico": {*(f"GP{i}" for i in (*range(23), 26, 27, 28)),
+                                 *(f"GND{i}" for i in (3, 8, 13, 18, 23, 28, 38)), "AGND",
+                                 "VBUS", "VSYS", "3V3_EN", "3V3", "ADC_VREF", "RUN"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in
                                                         (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21))},
 }
@@ -263,6 +267,19 @@ async def test_pinout_strapping_info(env):
     assert {r["label"] for r in info["GPIO9"].refs} >= {"ds", "sch"}
     assert "not 5 V tolerant" in " ".join(info["GPIO3"].lines)
     assert not any("5 V tolerant" in line for line in info["5V"].lines)
+
+
+async def test_pinout_numbers_and_datasheet_names(env):
+    pinout = COMPONENTS["pinout"](env)
+    timer = pinout.info(env.parts.get("ne555"))
+    assert (timer["TRIG"].title, timer["THRES"].title) == ("TRIG (pin 2)", "THRES (pin 6)")
+    pico = pinout.info(env.parts.get("raspberry-pi-pico"))
+    assert [pico[p].title for p in ("VBUS", "GP16", "GND13")] == [
+        "VBUS (pin 40)", "GP16 (pin 21)", "GND (pin 13)"]
+    opamp = env.parts.get("lm358")
+    assert pinout.info(opamp)["IN1N"].title == "IN1− (pin 2)"
+    tex = pinout.tex({"part": "lm358"}, Theme())
+    assert r"\napkinbegin{IN1N}" in tex and r"IN1\textminus{}" in tex
 
 
 async def test_plot_panels_stems_impulses_and_log_axes(env):

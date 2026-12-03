@@ -30,7 +30,10 @@
     "board": {
       "type": "object",
       "properties": {
-        "size": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "style": {"enum": ["board", "dip"], "description": "A development board (default) or an IC in a dual in-line package."},
+        "size": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
+                 "description": "mm, width x height; a dip's follows from its pins."},
+        "numbers": {"type": "boolean", "description": "Print pin numbers, counter-clockwise from the top left (always on a dip)."},
         "connector": {"enum": ["usb-c", "micro-usb", "none"]},
         "label": {"type": "array", "items": {"type": "string"}},
         "rows": {
@@ -42,7 +45,9 @@
           "additionalProperties": false
         }
       },
-      "required": ["size", "rows"],
+      "required": ["rows"],
+      "if": {"properties": {"style": {"const": "dip"}}, "required": ["style"]},
+      "else": {"required": ["size"]},
       "additionalProperties": false
     },
     "io_limits": {"type": "array", "items": {"$ref": "#/$defs/note"}},
@@ -53,6 +58,7 @@
       "additionalProperties": {
         "type": "object",
         "properties": {
+          "name": {"type": "string", "description": "The printed name, when the id differs (GND3 -> GND, IN1N -> IN1−)."},
           "silk": {"type": "string"},
           "type": {"enum": ["io", "power", "gnd", "nc", "other"]},
           "summary": {"type": "string"},

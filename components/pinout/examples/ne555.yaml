@@ -1,0 +1,4 @@
+kind: pinout
+id: timer
+part: ne555
+highlight: [TRIG, THRES]

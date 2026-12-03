@@ -1,0 +1,297 @@
+# Raspberry Pi Pico (RP2040), top view, micro-USB at the top. Pin map from the
+# Pico datasheet's Figure 2 (functions marked default there are the SDK's
+# defaults); GPIO limits from the RP2040 datasheet at IOVDD = 3.3 V.
+name: Raspberry Pi Pico
+summary: "RP2040 board (dual Cortex-M0+), 26 GPIO of which 3 ADC, 3.3 V logic, 40 pins"
+sources:
+  ds:
+    title: Raspberry Pi Pico Datasheet (build 2024, Figure 2 pinout)
+    url: https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf
+  rp:
+    title: RP2040 Datasheet
+    url: https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf
+
+# Rows list pins from the top; numbering runs counter-clockwise from pin 1.
+board:
+  size: [21.0, 51.0]  # mm [ds §2]
+  connector: micro-usb
+  label: [Raspberry Pi, Pico]
+  numbers: true
+  rows:
+    left: [GP0, GP1, GND3, GP2, GP3, GP4, GP5, GND8, GP6, GP7, GP8, GP9, GND13, GP10, GP11, GP12, GP13, GND18, GP14, GP15]
+    right: [VBUS, VSYS, GND38, 3V3_EN, 3V3, ADC_VREF, GP28, AGND, GP27, GP26, RUN, GP22, GND28, GP21, GP20, GP19, GP18, GND23, GP17, GP16]
+
+# Applies to every pin of type io.
+io_limits:
+  - text: "3.3 V logic, not 5 V tolerant: pin voltage at most IOVDD + 0.5 V = 3.8 V (absolute maximum)"
+    src: ds §4.2, rp Table 643
+  - text: "Input: VIH ≥ 2 V, VIL ≤ 0.8 V; output: VOH ≥ 2.62 V, VOL ≤ 0.5 V at the selected drive (2, 4, 8 or 12 mA; 4 mA default)"
+    src: rp Table 646
+  - text: "Pull-up and pull-down 50–80 kΩ; all GPIO together source or sink at most 50 mA"
+    src: rp Table 646
+
+pins:
+  GP0:
+    type: io
+    summary: "GPIO0: UART0 TX (default), I2C0 SDA, SPI0 RX"
+    fn: {"UART0 TX": uart, "I2C0 SDA": i2c, "SPI0 RX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP1:
+    type: io
+    summary: "GPIO1: UART0 RX (default), I2C0 SCL, SPI0 CSn"
+    fn: {"UART0 RX": uart, "I2C0 SCL": i2c, "SPI0 CSn": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GND3:
+    name: GND
+    type: gnd
+    summary: ground
+  GP2:
+    type: io
+    summary: "GPIO2: I2C1 SDA, SPI0 SCK"
+    fn: {"I2C1 SDA": i2c, "SPI0 SCK": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP3:
+    type: io
+    summary: "GPIO3: I2C1 SCL, SPI0 TX"
+    fn: {"I2C1 SCL": i2c, "SPI0 TX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP4:
+    type: io
+    summary: "GPIO4: UART1 TX, I2C0 SDA (default), SPI0 RX"
+    fn: {"UART1 TX": uart, "I2C0 SDA": i2c, "SPI0 RX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP5:
+    type: io
+    summary: "GPIO5: UART1 RX, I2C0 SCL (default), SPI0 CSn"
+    fn: {"UART1 RX": uart, "I2C0 SCL": i2c, "SPI0 CSn": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GND8:
+    name: GND
+    type: gnd
+    summary: ground
+  GP6:
+    type: io
+    summary: "GPIO6: I2C1 SDA, SPI0 SCK"
+    fn: {"I2C1 SDA": i2c, "SPI0 SCK": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP7:
+    type: io
+    summary: "GPIO7: I2C1 SCL, SPI0 TX"
+    fn: {"I2C1 SCL": i2c, "SPI0 TX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP8:
+    type: io
+    summary: "GPIO8: UART1 TX, I2C0 SDA, SPI1 RX"
+    fn: {"UART1 TX": uart, "I2C0 SDA": i2c, "SPI1 RX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP9:
+    type: io
+    summary: "GPIO9: UART1 RX, I2C0 SCL, SPI1 CSn"
+    fn: {"UART1 RX": uart, "I2C0 SCL": i2c, "SPI1 CSn": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GND13:
+    name: GND
+    type: gnd
+    summary: ground
+  GP10:
+    type: io
+    summary: "GPIO10: I2C1 SDA, SPI1 SCK"
+    fn: {"I2C1 SDA": i2c, "SPI1 SCK": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP11:
+    type: io
+    summary: "GPIO11: I2C1 SCL, SPI1 TX"
+    fn: {"I2C1 SCL": i2c, "SPI1 TX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP12:
+    type: io
+    summary: "GPIO12: UART0 TX, I2C0 SDA, SPI1 RX"
+    fn: {"UART0 TX": uart, "I2C0 SDA": i2c, "SPI1 RX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP13:
+    type: io
+    summary: "GPIO13: UART0 RX, I2C0 SCL, SPI1 CSn"
+    fn: {"UART0 RX": uart, "I2C0 SCL": i2c, "SPI1 CSn": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GND18:
+    name: GND
+    type: gnd
+    summary: ground
+  GP14:
+    type: io
+    summary: "GPIO14: I2C1 SDA, SPI1 SCK"
+    fn: {"I2C1 SDA": i2c, "SPI1 SCK": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP15:
+    type: io
+    summary: "GPIO15: I2C1 SCL, SPI1 TX"
+    fn: {"I2C1 SCL": i2c, "SPI1 TX": spi}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  VBUS:
+    type: power
+    summary: "USB 5 V input (0 V without USB), through a Schottky diode to VSYS"
+    notes:
+      - text: "VBUS is the micro-USB input voltage, nominally 5 V (or 0 V if USB is not connected)"
+        src: ds §2.1
+      - text: "Feeds VSYS through a Schottky diode (D1), so other supplies can be ORed into VSYS"
+        src: ds §4.4
+      - text: "GPIO24 senses VBUS: high if present"
+        src: ds §2.1
+  VSYS:
+    type: power
+    summary: "main input, 1.8 V to 5.5 V, feeds the 3.3 V buck-boost regulator"
+    notes:
+      - text: "VSYS is the main system input voltage, allowed range 1.8 V to 5.5 V"
+        src: ds §2.1, §2.3
+      - text: "GPIO29 measures VSYS/3 with ADC3"
+        src: ds §2.1
+  GND38:
+    name: GND
+    type: gnd
+    summary: ground
+  3V3_EN:
+    type: other
+    summary: "regulator enable, pulled up to VSYS: short to ground to switch off 3.3 V"
+    notes:
+      - text: "Connects to the SMPS enable pin, pulled high (to VSYS) via 100 kΩ; short low to disable 3.3 V (and the RP2040)"
+        src: ds §2.1
+  3V3:
+    name: 3V3(OUT)
+    type: power
+    summary: "3.3 V output of the on-board regulator; keep the load under 300 mA"
+    notes:
+      - text: "Main 3.3 V supply to RP2040 and its I/O; recommended to keep the load on this pin less than 300 mA"
+        src: ds §2.1
+  ADC_VREF:
+    type: power
+    summary: "ADC supply and reference: the 3.3 V rail, R-C filtered"
+    notes:
+      - text: "Generated by filtering the 3.3 V supply (201 Ω into 2.2 µF); can take an external reference"
+        src: ds §2.1, §4.3
+  GP28:
+    type: io
+    summary: "GPIO28: ADC2"
+    fn: {"ADC2": adc}
+    notes:
+      - text: "ADC input or digital GPIO (software selectable); 12-bit, 500 ksps ADC referenced to ADC_VREF"
+        src: ds §1, §4.2, §4.3
+      - text: "Has a reverse diode to 3V3: input at most 3V3 + about 300 mV, and no voltage while the RP2040 is unpowered"
+        src: ds §4.2
+  AGND:
+    type: gnd
+    summary: "analog ground for GPIO26–29 (the ADC inputs)"
+    notes:
+      - text: "Ground reference for GPIO26-29, with a separate analog ground plane; can be connected to digital ground"
+        src: ds §2.1
+  GP27:
+    type: io
+    summary: "GPIO27: ADC1, I2C1 SCL"
+    fn: {"ADC1": adc, "I2C1 SCL": i2c}
+    notes:
+      - text: "ADC input or digital GPIO (software selectable); 12-bit, 500 ksps ADC referenced to ADC_VREF"
+        src: ds §1, §4.2, §4.3
+      - text: "Has a reverse diode to 3V3: input at most 3V3 + about 300 mV, and no voltage while the RP2040 is unpowered"
+        src: ds §4.2
+  GP26:
+    type: io
+    summary: "GPIO26: ADC0, I2C1 SDA"
+    fn: {"ADC0": adc, "I2C1 SDA": i2c}
+    notes:
+      - text: "ADC input or digital GPIO (software selectable); 12-bit, 500 ksps ADC referenced to ADC_VREF"
+        src: ds §1, §4.2, §4.3
+      - text: "Has a reverse diode to 3V3: input at most 3V3 + about 300 mV, and no voltage while the RP2040 is unpowered"
+        src: ds §4.2
+  RUN:
+    type: other
+    summary: "RP2040 enable, pulled up to 3.3 V: short to ground to reset"
+    notes:
+      - text: "Internal pull-up to 3.3 V of about 50 kΩ; to reset RP2040, short this pin low"
+        src: ds §2.1
+  GP22:
+    type: io
+    summary: "GPIO22, digital only"
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GND28:
+    name: GND
+    type: gnd
+    summary: ground
+  GP21:
+    type: io
+    summary: "GPIO21: I2C0 SCL"
+    fn: {"I2C0 SCL": i2c}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP20:
+    type: io
+    summary: "GPIO20: I2C0 SDA"
+    fn: {"I2C0 SDA": i2c}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP19:
+    type: io
+    summary: "GPIO19: SPI0 TX (default), I2C1 SCL"
+    fn: {"SPI0 TX": spi, "I2C1 SCL": i2c}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP18:
+    type: io
+    summary: "GPIO18: SPI0 SCK (default), I2C1 SDA"
+    fn: {"SPI0 SCK": spi, "I2C1 SDA": i2c}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GND23:
+    name: GND
+    type: gnd
+    summary: ground
+  GP17:
+    type: io
+    summary: "GPIO17: SPI0 CSn (default), I2C0 SCL, UART0 RX"
+    fn: {"SPI0 CSn": spi, "I2C0 SCL": i2c, "UART0 RX": uart}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2
+  GP16:
+    type: io
+    summary: "GPIO16: SPI0 RX (default), I2C0 SDA, UART0 TX"
+    fn: {"SPI0 RX": spi, "I2C0 SDA": i2c, "UART0 TX": uart}
+    notes:
+      - text: "Functions as in the datasheet pinout"
+        src: ds Figure 2

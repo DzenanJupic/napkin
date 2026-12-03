@@ -51,7 +51,8 @@ click, select, drag and move sliders there; you get that back as text.
   move and says when it is matched.
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
-- "Which pin…" questions about a supported board: the pinout.
+- "Which pin…" questions about a supported board or IC (the catalog lists them):
+  the pinout.
 
 Don't draw for a one-line fact, and don't draw the same figure twice: change
 it with `napkin_update` (highlight a pin, move a slider, add a curve).

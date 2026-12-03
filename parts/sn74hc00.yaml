@@ -1,0 +1,49 @@
+# SN74HC00 quad 2-input NAND gate, 14-pin DIP (N package), top view. Every
+# fact cites the TI datasheet below; values at VCC = 4.5 V, −40 to 85 °C.
+name: SN74HC00
+summary: "four 2-input NAND gates, Y = ¬(A·B), CMOS for 2–6 V"
+sources:
+  ds:
+    title: TI SN74HC00, SN54HC00 Quadruple 2-Input NAND Gates datasheet (SCLS181H, August 2021)
+    url: https://www.ti.com/lit/ds/symlink/sn74hc00.pdf
+
+board:
+  style: dip
+  label: [74HC00]
+  rows:
+    left: [1A, 1B, 1Y, 2A, 2B, 2Y, GND]
+    right: [VCC, 4B, 4A, 4Y, 3B, 3A, 3Y]
+
+# Applies to every pin of type io.
+io_limits:
+  - text: "Input: VIH ≥ 3.15 V, VIL ≤ 1.35 V; output: VOH ≥ 3.84 V at −4 mA, VOL ≤ 0.33 V at 4 mA (VCC = 4.5 V)"
+    src: ds §6.3, §6.5
+  - text: "Propagation delay A or B to Y: 18 ns max at 25 °C, 23 ns max at −40 to 85 °C (VCC = 4.5 V)"
+    src: ds §6.7
+  - text: "Continuous output current ±25 mA, ±50 mA through VCC or GND (absolute maximum)"
+    src: ds §6.1
+
+pins:
+  1A: {type: io, summary: "gate 1, input A", fn: {"NAND 1": board}}
+  1B: {type: io, summary: "gate 1, input B", fn: {"NAND 1": board}}
+  1Y: {type: io, summary: "gate 1, output Y = ¬(1A·1B)", fn: {"NAND 1": board}}
+  2A: {type: io, summary: "gate 2, input A", fn: {"NAND 2": board}}
+  2B: {type: io, summary: "gate 2, input B", fn: {"NAND 2": board}}
+  2Y: {type: io, summary: "gate 2, output Y = ¬(2A·2B)", fn: {"NAND 2": board}}
+  GND:
+    type: gnd
+    summary: ground
+  3Y: {type: io, summary: "gate 3, output Y = ¬(3A·3B)", fn: {"NAND 3": board}}
+  3A: {type: io, summary: "gate 3, input A", fn: {"NAND 3": board}}
+  3B: {type: io, summary: "gate 3, input B", fn: {"NAND 3": board}}
+  4Y: {type: io, summary: "gate 4, output Y = ¬(4A·4B)", fn: {"NAND 4": board}}
+  4A: {type: io, summary: "gate 4, input A", fn: {"NAND 4": board}}
+  4B: {type: io, summary: "gate 4, input B", fn: {"NAND 4": board}}
+  VCC:
+    type: power
+    summary: "supply, 2 V to 6 V (5 V nominal)"
+    notes:
+      - text: "Supply voltage 2 V to 6 V, 5 V nominal"
+        src: ds §6.3
+      - text: "7 V absolute maximum"
+        src: ds §6.1

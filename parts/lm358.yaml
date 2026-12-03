@@ -1,0 +1,78 @@
+# LM358 dual operational amplifier, 8-pin DIP (P package), top view. Every
+# fact cites the TI datasheet below; values are for the LM358 (not the B
+# versions) unless stated.
+name: LM358
+summary: "dual op amp for single supplies: 3–30 V, inputs and output swing down to V−"
+sources:
+  ds:
+    title: TI LMx58, LMx58x, LM2904x Industry-Standard Dual Operational Amplifiers datasheet (SLOS068AB, October 2024)
+    url: https://www.ti.com/lit/ds/symlink/lm358.pdf
+
+board:
+  style: dip
+  label: [LM358]
+  rows:
+    left: [OUT1, IN1N, IN1P, GND]
+    right: [VCC, OUT2, IN2N, IN2P]
+
+pins:
+  OUT1:
+    type: io
+    summary: output of amplifier 1
+    notes:
+      - text: "Output"
+        src: ds Table 4-1
+      - text: "A short to ground is allowed indefinitely (one amplifier, TA ≤ 25 °C); a short to V+ can destroy it"
+        src: ds §5.1
+  IN1N:
+    name: IN1−
+    type: io
+    summary: inverting input of amplifier 1
+    notes:
+      - text: "Common-mode range V− to V+ − 2 V"
+        src: ds §5.3
+  IN1P:
+    name: IN1+
+    type: io
+    summary: non-inverting input of amplifier 1
+    notes:
+      - text: "Common-mode range V− to V+ − 2 V"
+        src: ds §5.3
+  GND:
+    name: V−
+    type: gnd
+    summary: "negative (lowest) supply, or ground for single-supply operation"
+    notes:
+      - text: "Negative (lowest) supply or ground (for single-supply operation)"
+        src: ds Table 4-1
+  IN2P:
+    name: IN2+
+    type: io
+    summary: non-inverting input of amplifier 2
+    notes:
+      - text: "Common-mode range V− to V+ − 2 V"
+        src: ds §5.3
+  IN2N:
+    name: IN2−
+    type: io
+    summary: inverting input of amplifier 2
+    notes:
+      - text: "Common-mode range V− to V+ − 2 V"
+        src: ds §5.3
+  OUT2:
+    type: io
+    summary: output of amplifier 2
+    notes:
+      - text: "Output"
+        src: ds Table 4-1
+  VCC:
+    name: V+
+    type: power
+    summary: "positive (highest) supply: V+ − V− = 3 V to 30 V"
+    notes:
+      - text: "Supply voltage VS = (V+) − (V−): 3 V to 30 V for the LM358 and LM358A (36 V for the LM358B)"
+        src: ds §5.3
+      - text: "32 V (±16 V) absolute maximum; either input −0.3 V to 32 V"
+        src: ds §5.1
+      - text: "Gain-bandwidth product 0.7 MHz, slew rate 0.3 V/µs (LM358B: 1.2 MHz, 0.5 V/µs)"
+        src: ds §5.7, §5.5

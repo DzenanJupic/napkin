@@ -90,7 +90,7 @@ def tex_escape(text: str) -> str:
     """Escape plain text for LaTeX."""
     table = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#",
              "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}",
-             "^": r"\textasciicircum{}"}
+             "^": r"\textasciicircum{}", "−": r"\textminus{}"}
     return "".join(table.get(c, c) for c in text)
 
 

@@ -786,3 +786,26 @@ history.
 - **Labels avoid the real axis.** A step's label sits on the outside of its
   bulge, at the first of 50 %, 40 %, 60 %, … along it that is clear of the
   real axis, where the chart's tick labels are.
+
+## 2026-12-03: Phase 4: IC packages and more boards in `pinout`
+
+- **An IC is a part with `board.style: dip`.** The same part file and schema
+  as a dev board; the renderer draws a 300 mil DIP top view (notch up, pin-1
+  dot, leads, numbers inside the body) whose size follows from the pin count,
+  so a DIP part gives `rows` and no `size`. Pins are numbered counter-
+  clockwise from pin 1 (left row down, right row up), as every datasheet does;
+  boards opt in with `numbers: true` (the Pico prints its 1–40).
+  `check_part` now insists that every pin is in exactly one row and that
+  numbered rows are equally long, so a missing or doubled pin fails at load.
+  *Rejected:* a separate `ic` component (same data, same clicks, same
+  groups); SOIC/QFN outlines (lecture scripts show the DIP top view; another
+  package is a `style` value away when one is needed).
+- **A pin's id is for addressing, its `name` for printing.** Ids must be
+  plain (`IN1N`, `GND13`), datasheet names need not be (`IN1−`, `3V3(OUT)`,
+  seven `GND`s on the Pico); `name` defaults to the id. The click title adds
+  the pin number. `tex_escape` maps U+2212 to `\textminus` for such names.
+- **New parts: NE555, LM358, SN74HC00, Raspberry Pi Pico.** The DIP parts
+  cite TI's current datasheets by section and table; the Pico's pin map is
+  read from the image of Figure 2 in its datasheet (the text layer has no
+  pin map), its GPIO limits from the RP2040 datasheet. Functions the SDK uses
+  by default are marked as such in the summaries, not as separate groups.
