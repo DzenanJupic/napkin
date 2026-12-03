@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -80,6 +81,16 @@ class Component:
 
     def probe(self, spec: dict[str, Any], element: str, x: float) -> str:
         raise ValueError(f"{self.kind} cannot be probed")
+
+
+def name_tex(name: str) -> str:
+    """A name from a spec as TeX math: `S0` -> `S_{0}`, `u_c` -> `u_{c}`, `01` -> `01`,
+    `idle` -> `\\mathrm{idle}`."""
+    if m := re.fullmatch(r"([A-Za-z])_?(\d+)|([A-Za-z])_([A-Za-z0-9]+)", name):
+        return f"{m[1] or m[3]}_{{{m[2] or m[4]}}}"
+    if re.fullmatch(r"[A-Za-z]|\d+", name):
+        return name
+    return f"\\mathrm{{{name.replace('_', '\\_')}}}"
 
 
 def tex_escape(text: str) -> str:

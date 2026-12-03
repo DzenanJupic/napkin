@@ -1,0 +1,13 @@
+kind: blockdiagram
+id: am
+title: Amplitude modulation and coherent demodulation
+blocks:
+  m1: mul
+  ch: H_K(j\omega)
+  m2: mul
+  lp: \text{TP}
+paths:
+  - x -> m1 -> s -> ch -> m2 -> lp -> y
+  - c1 -> m1
+  - c2 -> m2
+labels: {x: x(t), s: s(t), y: y(t), c1: \cos\omega_0 t, c2: 2\cos\omega_0 t}

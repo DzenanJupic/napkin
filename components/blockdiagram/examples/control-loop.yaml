@@ -1,0 +1,11 @@
+kind: blockdiagram
+id: loop
+title: Control loop with a sensor
+blocks:
+  e: {sum: "+-"}
+  C: K_P
+  G: \frac{1}{s(1 + sT)}
+  H: \frac{1}{1 + sT_m}
+paths:
+  - r -> e -> C -> u -> G -> y
+  - y -> H -> e

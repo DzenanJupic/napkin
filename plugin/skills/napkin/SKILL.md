@@ -17,6 +17,8 @@ click, select, drag and move sliders there; you get that back as text.
 - A transfer function: `bode` (with sliders), `nyquist` for stability, `pz`
   for its poles and zeros, `rlocus` for a gain sweep. Write H(s) and let
   napkin compute the curves.
+- A control loop or signal chain: `blockdiagram`. Name the blocks, list the
+  paths (`r -> e -> C -> G -> y`, `y -> e`); napkin lays it out.
 - AC circuits: `phasor` for the phasor diagram. Give the parts, let sums
   (`U: {sum: [UR, UL]}`) close the polygon, mark φ with `angles`.
 - Digital logic: `table` and `kmap` from a boolean expression (napkin finds

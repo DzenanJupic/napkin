@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "blockdiagram",
+  "description": "A block diagram (control loop, signal chain) from named blocks and paths.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "blockdiagram"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "blocks": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "name → TeX in a box, `sum`, {sum: \"+-\"} or `mul`",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected TeX like \\frac{1}{s}, `sum`, {sum: \"+-\"} or `mul`",
+        "anyOf": [
+          {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sum": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sum"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "description": "edge chains like `r -> e -> G -> y`; the first is the main line",
+      "items": {
+        "type": "string"
+      }
+    },
+    "labels": {
+      "type": "object",
+      "description": "signal → TeX label (default: the name, `x1` as x_1)",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    }
+  },
+  "required": [
+    "blocks",
+    "paths"
+  ],
+  "additionalProperties": false
+}

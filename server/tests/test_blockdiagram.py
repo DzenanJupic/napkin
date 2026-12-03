@@ -1,0 +1,115 @@
+"""blockdiagram: paths, signals, loops, layout and errors."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+from napkin.blocks import SpecError
+from napkin.components import COMPONENTS
+from napkin.components.blockdiagram import Diagram
+from napkin.paths import components_dir
+from napkin.theme import Theme
+
+LOOP = {"blocks": {"e": {"sum": "+-"}, "G": "G(s)"}, "paths": ["r -> e -> G -> y", "y -> e"]}
+
+
+def example(name: str) -> dict:
+    spec = yaml.safe_load(Path(components_dir() / "blockdiagram" / "examples" / f"{name}.yaml")
+                          .read_text())
+    spec.pop("kind")
+    return spec
+
+
+def test_signals_are_inputs_outputs_or_wire_names():
+    d = Diagram(example("control-loop"))
+    assert d.signals == ["r", "u", "y"]
+    assert d.nodes["r"].kind == "input" and "u" not in d.nodes and "y" not in d.nodes
+    assert d.nets["C"].name == "u" and d.nets["G"].name == "y" and d.nets["G"].output
+    assert d.edges == [("r", "e"), ("e", "C"), ("C", "G"), ("G", "H"), ("H", "e")]
+    assert d.labels["r"] == "r"
+
+
+def test_loops_close_with_back_edges_and_feedback_runs_below():
+    d = Diagram(example("control-loop"))
+    assert d.back == [("H", "e")]
+    assert d.nodes["H"].feedback and d.nodes["H"].row == 1
+    assert [d.nodes[n].col for n in ("e", "C", "G", "H")] == [0, 1, 2, 1]
+    assert all(d.nodes[n].row == 0 for n in d.main if d.nodes[n].kind != "input")
+
+
+def test_nested_loops_stack_inner_first():
+    d = Diagram(example("cascade"))
+    inner, outer = d.feedback
+    assert inner.bare == ("G1", "e2") and inner.row == 1
+    assert outer.bare == ("G2", "e1") and outer.row == 2
+    assert d.side[("z", "s")] == "north" and d.side[("G1", "e2")] == "south"
+
+
+def test_parallel_branches_go_above_and_below():
+    d = Diagram(example("pid"))
+    assert (d.nodes["I"].row, d.nodes["D"].row) == (-1, 1)
+    assert d.nodes["I"].col == d.nodes["P"].col == 0 and d.nodes["s"].col == 1
+    assert d.side[("I", "s")] == "north" and d.side[("D", "s")] == "south"
+
+
+def test_a_feedback_path_stretches_the_main_line_to_fit():
+    d = Diagram({"blocks": {"e": {"sum": "+-"}, "G": "G", "H1": "H_1", "H2": "H_2"},
+                 "paths": ["r -> e -> G -> y", "y -> H1 -> H2 -> e"]})
+    assert [d.nodes[n].col for n in ("e", "G", "H1", "H2")] == [0, 3, 2, 1]
+
+
+def test_a_branch_below_only_where_no_feedback_runs():
+    d = Diagram({"blocks": {"e": {"sum": "+-"}, "C": "C", "s": "sum", "G": "G", "F": "F",
+                            "F2": "F_2"},
+                 "paths": ["r -> e -> C -> s -> G -> y", "r -> F -> s", "r -> F2 -> s",
+                           "y -> e"]})
+    assert d.nodes["F"].row < 0 and d.nodes["F2"].row < 0
+
+
+def test_info():
+    d = Diagram(example("control-loop"))
+    info = d.info()
+    assert info["e"].summary == "sum e = r - H"
+    assert info["G"].summary == "block G = \\frac{1}{s(1 + sT)}: u → y"
+    assert info["H"].summary == "block H = \\frac{1}{1 + sT_m}: y → H, feedback"
+    assert info["y"].summary == "output y from G → H"
+    assert info["u"].summary == "signal u from C → G"
+    assert info["r"].summary == "input r → e"
+    assert Diagram(example("am")).info()["m1"].summary == "product m1 = x · c1"
+
+
+def test_tex():
+    tex = COMPONENTS["blockdiagram"](None).tex(example("control-loop"), Theme())
+    assert "\\matrix (napkin-m)" in tex and "napkin id=G" in tex
+    assert "\\fill (t-G-0) circle" in tex  # the take-off to the sensor
+    assert "(t-G-0) |- (b-H)" in tex and "(b-H.west) -| (b-e)" in tex
+    assert "{$-$}" in tex and "node[left] {$r$}" in tex
+
+
+@pytest.mark.parametrize("spec,message", [
+    ({"blocks": {"G": "G"}, "paths": ["r - G"]}, "paths.0: expected names joined by ->"),
+    ({"blocks": {"G": "G"}, "paths": ["G"]}, "paths.0: expected names joined by ->"),
+    ({"blocks": {"G": "G"}, "paths": ["r -> x -> G"]}, "`r -> x`: two signals in a row"),
+    ({"blocks": {"G": "G", "H": "H"}, "paths": ["r -> G -> y", "r -> H -> y"]},
+     "paths.1: `y` has two sources (G and H); add a sum"),
+    ({"blocks": {"G": "G"}, "paths": ["r -> G -> y", "G -> z"]},
+     "`G` drives both `y` and `z`"),
+    ({"blocks": {"G": "G", "H": "H"}, "paths": ["r -> G", "z -> H -> G"]},
+     "blocks.G: `G` has 2 inputs (r, H); only a sum or mul takes more"),
+    ({"blocks": {"e": {"sum": "+-+"}, "G": "G"}, "paths": ["r -> e -> G -> y", "y -> e"]},
+     "blocks.e.sum: 3 signs for 2 inputs (r, y), in the order they appear in `paths`"),
+    ({"blocks": {"e": {"sum": "+x"}, "G": "G"}, "paths": ["r -> e -> G"]},
+     "blocks.e.sum: signs are + and -"),
+    ({"blocks": {"G": "G", "H": "H"}, "paths": ["r -> G -> y"]}, "blocks.H: `H` is in no path"),
+    ({"blocks": {"s": "sum"}, "paths": ["r -> s -> s"]}, "`s` feeds itself"),
+    ({"blocks": {"G": "G", "H": "H"}, "paths": ["r -> G -> y", "x -> H -> z"]},
+     "paths: `H` is not connected to the first path"),
+    ({**LOOP, "labels": {"q": "q"}}, "labels.q: `q` is not a signal (signals: r, y)"),
+])
+def test_errors(spec, message):
+    with pytest.raises(SpecError, match=re.escape(message)):
+        COMPONENTS["blockdiagram"](None).normalize(spec)

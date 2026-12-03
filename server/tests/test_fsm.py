@@ -10,6 +10,7 @@ import yaml
 
 from napkin.blocks import SpecError
 from napkin.components import COMPONENTS
+from napkin.components.base import name_tex
 from napkin.components.fsm import (
     LABEL_CLEAR,
     Machine,
@@ -17,7 +18,6 @@ from napkin.components.fsm import (
     _label_anchor,
     _ring_order,
     layout,
-    state_tex,
 )
 from napkin.paths import components_dir
 from napkin.theme import Theme
@@ -32,10 +32,10 @@ def example(name: str) -> dict:
     return spec
 
 
-def test_state_names_are_typeset():
-    assert state_tex("S0") == "S_{0}"
-    assert state_tex("01") == "01" and state_tex("G") == "G"
-    assert state_tex("idle_2") == "\\mathrm{idle\\_2}"
+def test_names_are_typeset():
+    assert name_tex("S0") == "S_{0}" and name_tex("u_c") == "u_{c}" and name_tex("x_12") == "x_{12}"
+    assert name_tex("01") == "01" and name_tex("G") == "G"
+    assert name_tex("idle_2") == "\\mathrm{idle\\_2}"
 
 
 def test_machine_kinds():

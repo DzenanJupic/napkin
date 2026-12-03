@@ -7,6 +7,7 @@ from functools import cache
 
 from ..paths import components_dir, docs_dir
 from .base import Component, Env, Info, Rendered
+from .blockdiagram import BlockDiagram
 from .circuit import Circuit
 from .digital import Kmap, Table
 from .fsm import Fsm
@@ -21,7 +22,7 @@ from .transfer import Bode, Nyquist, Pz, Rlocus
 
 COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
-                        Table, Kmap, Timing, Logic, Fsm)}
+                        Table, Kmap, Timing, Logic, Fsm, BlockDiagram)}
 KINDS = tuple(COMPONENTS)
 
 

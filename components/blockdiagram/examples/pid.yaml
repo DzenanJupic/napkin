@@ -1,0 +1,12 @@
+kind: blockdiagram
+id: pid
+title: PID controller, parallel form
+blocks:
+  P: K_P
+  I: \frac{K_I}{s}
+  D: K_D s
+  s: sum
+paths:
+  - e -> P -> s -> u
+  - e -> I -> s
+  - e -> D -> s

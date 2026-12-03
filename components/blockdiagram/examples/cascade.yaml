@@ -1,0 +1,16 @@
+kind: blockdiagram
+id: cascade
+title: Cascade control with a disturbance
+blocks:
+  e1: {sum: "+-"}
+  C1: K_1
+  e2: {sum: "+-"}
+  C2: K_2
+  G1: \frac{1}{1 + sT_1}
+  s: sum
+  G2: \frac{1}{sT_2}
+paths:
+  - w -> e1 -> C1 -> e2 -> C2 -> G1 -> x -> s -> G2 -> y
+  - z -> s
+  - x -> e2
+  - y -> e1

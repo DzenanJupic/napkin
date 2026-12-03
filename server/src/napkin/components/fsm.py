@@ -22,7 +22,7 @@ from typing import Any
 
 from ..blocks import SpecError
 from ..theme import Theme, tex_color
-from .base import Component, Info, Rendered
+from .base import Component, Info, Rendered, name_tex
 
 SPACING = 2.8  # cm between neighbouring states
 RADIUS = 0.55  # cm, a state's circle (Moore states are a little larger)
@@ -46,15 +46,6 @@ class Edge:
     @property
     def id(self) -> str:
         return f"{self.src}-{self.dst}"
-
-
-def state_tex(name: str) -> str:
-    """`S0` -> `S_{0}`, `00` -> `00`, `idle` -> `\\mathrm{idle}`."""
-    if m := re.fullmatch(r"([A-Za-z])(\d+)", name):
-        return f"{m[1]}_{{{m[2]}}}"
-    if re.fullmatch(r"[A-Za-z]|\d+", name):
-        return name
-    return f"\\mathrm{{{name.replace('_', '\\_')}}}"
 
 
 class Machine:
@@ -315,7 +306,7 @@ class Fsm(Component):
                 opts.append("accepting")
             if m.active is not None and s == str(m.active):
                 opts.append("fill=napkinaccent!25")
-            text = f"${state_tex(s)}$"
+            text = f"${name_tex(s)}$"
             if moore:
                 text += f" \\nodepart{{lower}} ${m.outputs[s]}$"
             p = lay.pos[s]

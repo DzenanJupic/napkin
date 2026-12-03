@@ -427,3 +427,35 @@ history.
   to another share one arrow with a combined label, as in textbooks, so the
   edge is the clickable unit. `active` fills a state; napkin_update moves it
   to step through a run.
+
+## 2026-12-03: Phase 4: block diagrams
+
+- **The kind is `blockdiagram`, not `blocks`.** A block is napkin's own unit
+  of content (`napkin_show` adds blocks); a kind with the same name would
+  blur tool descriptions and errors. The spec's field is still `blocks`.
+- **The spec is named blocks plus DOT edge chains.** `blocks` maps a name to
+  TeX in a box, `sum` or `mul`; `paths` are Graphviz-style chains
+  `r -> e -> C -> G -> y`. Names that aren't blocks are signals: inputs,
+  outputs (ending a path) or wire names. A sum's signs are Simulink's list of
+  signs (`"+-"`), in the order its inputs appear. That is all an agent
+  knows when it explains a loop, and the smallest way to say it.
+  *Rejected:* Mermaid flowcharts and D2 (no summing junctions or signs, and
+  their layouts don't follow block diagram conventions), Simulink/Xcos files
+  (verbose XML), raw TikZ (positions by hand: the escape hatch).
+- **The layout follows textbook convention, computed in Python.** The first
+  path is the main line, left to right. Back edges (found by a depth-first
+  search that follows the main line first) close loops; nodes that only
+  lead back are feedback blocks, drawn right to left in rows below, nested
+  loops outside inner ones (narrow spans stack first). Other forward paths
+  are branches in rows above, a second one below where no feedback runs, so
+  a parallel PID gets I above and D below. Columns are a TikZ matrix, so
+  they fit the block contents; a feedback path's blocks take columns between
+  its target and its take-off, and the main line stretches when there are
+  too few. Wires are orthogonal (`|-`, `-|`), take-off points are dots.
+  *Rejected:* interpolating feedback blocks between take-off and target
+  (blocks overlapped: Python doesn't know their widths), ELK (elkjs needs
+  Node at compile time), Graphviz (not installed; spline routing).
+- **Scope: SISO blocks.** A box takes one input; sums and muls take more.
+  Signal-flow graphs (Mason) and digital filter structures (direct forms,
+  a delay column with gains to both sides) need other layouts and stay on
+  the roadmap.

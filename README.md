@@ -20,10 +20,10 @@ That is the whole spec for an interactive, datasheet-checked board pinout.
 
 **Status:** early. The components `math`, `plot` (with stacked panels, log
 axes, sequences and Diracs), `circuit`, `pinout`, `bode`, `nyquist`, `pz`,
-`rlocus`, `phasor`, `table`, `kmap`, `logic`, `timing` and `fsm` work end to end,
-with raw `tikz` as the escape hatch. Whole documents (Markdown with blocks and a theme
-for a course's drawing conventions) show live and export to SVG, PNG,
-self-contained HTML and PDF.
+`rlocus`, `phasor`, `blockdiagram`, `table`, `kmap`, `logic`, `timing` and
+`fsm` work end to end, with raw `tikz` as the escape hatch. Whole documents
+(Markdown with blocks and a theme for a course's drawing conventions) show
+live and export to SVG, PNG, self-contained HTML and PDF.
 [examples/trigonometrie.md](examples/trigonometrie.md) rebuilds a lecture
 chapter's figures. It runs locally beside Claude Code (as a plugin) or any MCP
 client, and as a self-hosted server for claude.ai, where figures render inline
