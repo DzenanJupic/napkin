@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from .app import DEFAULT_PORT, configure_logging, make_runtime, serve, serve_remote
+from .app import DEFAULT_PORT, configure_logging, make_env, make_runtime, serve, serve_remote
 from .export import FORMATS
 from .pairing import LOCAL_ONLY, pick, qr_text, running
 
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 async def _load(path: Path):
-    runtime = make_runtime(url="", token="cli")
+    runtime = make_runtime(url="", token="cli", env=make_env(files=path.resolve().parent))
     result = (await runtime.session.show(path.read_text(), clear=True)).text
     errors = [line for line in result.splitlines() if line.startswith("error")]
     return runtime, errors

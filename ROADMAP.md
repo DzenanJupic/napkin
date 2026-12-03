@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase: 4, Coverage.**
+**Current phase: 5, Embedding and release.**
 
 ## Phase 0: Spikes. Done: see the 2026-12-02 entries in [docs/decisions.md](docs/decisions.md).
 
@@ -10,18 +10,7 @@
 
 ## Phase 3: Every host. Done: remote server with OAuth, MCP App, plugin, pairing, bridge, Docker; see [docs/hosts.md](docs/hosts.md).
 
-## Phase 4: Coverage — every figure in an EE script
-
-Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
-`pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates,
-flip-flops, counters, registers), `fsm`; `blockdiagram`, `code`, `numberline`,
-`field`, `geo3d`, `sfg`, `filter`, `graph`, `band`, `smith`; transistor stages and
-small-signal models in `circuit`; DIP ICs (555, LM358, 74HC00) and the Pico in
-`pinout`.
-
-| Figure type | Component | Engine (to confirm per component) |
-|---|---|---|
-| PCBs | `pcb` | KiCanvas (KiCad files) |
+## Phase 4: Coverage. Done: a component for every figure type of an EE script, up to `smith`, DIP pinouts and `pcb` (KiCad boards); see the 2026-12-03 entries in [docs/decisions.md](docs/decisions.md).
 
 ## Phase 5: Embedding and release
 

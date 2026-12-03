@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from ..theme import Theme
@@ -17,6 +18,9 @@ if TYPE_CHECKING:
 class Env:
     tex: TexEngine
     parts: PartLibrary
+    # Where a relative path in a spec (pcb `file`) starts; None: this server
+    # reads no files (a remote one), so such specs fail with a short error.
+    files: Path | None = None
 
 
 @dataclass

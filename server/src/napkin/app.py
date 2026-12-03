@@ -11,6 +11,7 @@ import secrets
 import socket
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import anyio
@@ -56,8 +57,9 @@ def configure_logging(level: int = logging.INFO) -> None:
     logging.getLogger("napkin").setLevel(level)
 
 
-def make_env() -> Env:
-    return Env(TexEngine(paths.cache_dir() / "tex"), PartLibrary())
+def make_env(files: Path | None = None) -> Env:
+    """`files`: where relative paths in specs start; None (remote) reads no files."""
+    return Env(TexEngine(paths.cache_dir() / "tex"), PartLibrary(), files)
 
 
 def stable_token() -> str:
@@ -138,7 +140,7 @@ async def serve(host: str, port: int, stdio: bool, token: str | None = None) -> 
     port = sock.getsockname()[1]
     token = token or stable_token()
     url = viewer_url(host, port, token)
-    runtime = make_runtime(url, token)
+    runtime = make_runtime(url, token, make_env(files=Path.cwd()))
     view = AppView(paths.renderer_dir(), url.split("#")[0])
     app = create_app(runtime.hub, paths.viewer_dir(), runtime.exporter.files_dir,
                      routes=[*view.routes(), *pair_routes(runtime.hub, host not in LOOPBACK)])

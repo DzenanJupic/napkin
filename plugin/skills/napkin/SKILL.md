@@ -53,6 +53,9 @@ click, select, drag and move sliders there; you get that back as text.
   on the parts you will talk about.
 - "Which pin…" questions about a supported board or IC (the catalog lists them):
   the pinout.
+- A KiCad board the user works on: `pcb` with its `.kicad_pcb` `file` (napkin
+  on their machine only); `highlight` the nets or parts you talk about, `focus`
+  to crop to them. The user's clicks name footprints, pads (`U1.8`) and nets.
 
 Don't draw for a one-line fact, and don't draw the same figure twice: change
 it with `napkin_update` (highlight a pin, move a slider, add a curve).

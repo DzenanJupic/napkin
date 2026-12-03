@@ -20,6 +20,7 @@ from .graph import Graph
 from .logic import Logic
 from .math import Math
 from .numberline import NumberLine
+from .pcb import Pcb
 from .phasor import Phasor
 from .pinout import Pinout
 from .plot import Plot
@@ -32,7 +33,7 @@ from .transfer import Bode, Nyquist, Pz, Rlocus
 COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
                         Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine,
-                        Field, Geo3d, SignalFlowGraph, Filter, Graph, Band, Smith)}
+                        Field, Geo3d, SignalFlowGraph, Filter, Graph, Band, Smith, Pcb)}
 KINDS = tuple(COMPONENTS)
 
 

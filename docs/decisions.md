@@ -809,3 +809,39 @@ history.
   read from the image of Figure 2 in its datasheet (the text layer has no
   pin map), its GPIO limits from the RP2040 datasheet. Functions the SDK uses
   by default are marked as such in the summaries, not as separate groups.
+
+## 2026-12-03: Phase 4: PCBs from KiCad files
+
+- **napkin reads `.kicad_pcb` itself and draws it with TikZ.** A small reader
+  (`server/src/napkin/kicad.py`) turns the KiCad 6+ S-expressions into
+  absolute geometry: footprints with pads (rect, roundrect, oval, circle,
+  trapezoid, chamfer, custom), tracks and arcs, vias, filled zones, board
+  graphics and text. The figure is then like every other server figure:
+  static, exportable, with `data-napkin-id` groups. *Rejected:* KiCanvas
+  (WebGL only, so no static figure; not on npm; no hook for semantic ids or
+  click events) and `kicad-cli` as a runtime dependency (hundreds of MB, and
+  its SVG carries no ids). KiCad 5 files get a hint to save them in KiCad 6.
+- **Checked against KiCad itself.** The example board is built by KiCad 7's
+  Python API from library footprints (`components/pcb/examples/
+  make-blinker.py`), passes DRC with no unconnected pads, and its pad
+  positions, angles and nets as napkin reads them equal pcbnew's; the drawing
+  was compared with `kicad-cli pcb export svg`.
+- **A board is a file, read only where the user's files are.** `file` is a
+  path, relative to `Env.files`: the working directory for `napkin serve`,
+  the document's directory for `napkin render`, and None on a remote server,
+  which answers with an error. *Rejected:* boards inline in the spec (8 parts
+  are 40 KB, against principle 2).
+- **Ids are KiCad's names.** Footprints by reference (`U1`), pads as `U1.8`,
+  nets by name with only TeX- or XML-unsafe characters replaced and a leading
+  `/` dropped (`+5V`, `VIN`). One id labels several groups where an element
+  spans layers (a net's pour, tracks and vias each at their layer's depth).
+- **Drawn as seen from the top, in KiCad's coordinates.** Millimetres with
+  y down via the picture's axis vectors (`x=s cm, y=-s cm`), the board fitted
+  to 12 cm. Front copper in KiCad's red, back copper paler blue, pours
+  translucent, pads gold as in `pinout`; `highlight` gives palette colours and
+  greys the rest. The silkscreen goes under the pads (on a board it never
+  covers them), so a pad inside a footprint's outline stays clickable.
+- **The origin sits at the frame's centre.** dvisvgm (`--exact-bbox`) counts
+  a scaled or rotated glyph at the picture origin, because pgf transforms
+  nodes with raw SVG; with the origin in a corner, every silkscreen label
+  grew the page by a line.

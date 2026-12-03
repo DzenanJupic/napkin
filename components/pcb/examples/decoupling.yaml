@@ -1,0 +1,5 @@
+kind: pcb
+id: decoupling
+file: blinker.kicad_pcb
+highlight: [VCC, GND, C2]
+focus: [U1, C2]

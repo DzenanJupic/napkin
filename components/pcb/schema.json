@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pcb",
+  "description": "A KiCad board drawn from its .kicad_pcb file; footprints, pads and nets are clickable.",
+  "type": "object",
+  "properties": {
+    "kind": {"const": "pcb"},
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "title": {"type": "string"},
+    "file": {
+      "type": "string",
+      "pattern": "\\.kicad_pcb$",
+      "errorMessage": "expected a KiCad board file, `….kicad_pcb`",
+      "description": "The board file (KiCad 6 or later): absolute, or relative to the document (napkin render) or to where napkin runs."
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string"},
+      "description": "KiCad layer names to draw, e.g. [F.Cu, F.SilkS] (default: every copper layer and F.SilkS; the outline is always drawn)."
+    },
+    "highlight": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string"},
+      "description": "Nets (GND), footprints (U1) or pads (U1.8), each in its own colour; the rest turns grey."
+    },
+    "focus": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string"},
+      "description": "Crop to these footprints, pads or nets."
+    }
+  },
+  "required": ["file"],
+  "additionalProperties": false
+}

@@ -7,6 +7,7 @@ render them to PNG and look at them."""
 import math
 import os
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -106,6 +107,13 @@ EXPECTED_IDS = {
     "pinout/raspberry-pi-pico": {*(f"GP{i}" for i in (*range(23), 26, 27, 28)),
                                  *(f"GND{i}" for i in (3, 8, 13, 18, 23, 28, 38)), "AGND",
                                  "VBUS", "VSYS", "3V3_EN", "3V3", "ADC_VREF", "RUN"},
+    "pcb/blinker": {"U1", "R1", "R2", "R3", "C1", "C2", "D1", "J1",
+                    *(f"U1.{n}" for n in range(1, 9)), "J1.1", "J1.2",
+                    *(f"{r}.{n}" for r in ("R1", "R2", "R3", "C1", "C2", "D1") for n in (1, 2)),
+                    "VCC", "GND", "DIS", "THR", "OUT", "LED"},
+    "pcb/decoupling": {"U1", "C1", "C2", "R1", "R2", *(f"U1.{n}" for n in range(1, 9)),
+                       *(f"{r}.{n}" for r in ("R1", "R2", "C1", "C2") for n in (1, 2)),
+                       "VCC", "GND", "DIS", "THR", "OUT"},
     "pinout/esp32-c3-supermini": {"5V", "GND", "3V3", *(f"GPIO{i}" for i in
                                                         (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21))},
 }
@@ -114,7 +122,7 @@ EXPECTED_IDS = {
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: f"{p.parts[-3]}/{p.stem}")
 async def test_example(path, env):
     kind, spec = load(path)
-    component = COMPONENTS[kind](env)
+    component = COMPONENTS[kind](replace(env, files=path.parent))  # files next to the example
     spec = component.normalize({k: v for k, v in spec.items() if k != "id"})
     rendered = await component.render(spec, Theme())
     svg = await component.static_svg(spec, Theme())
