@@ -658,3 +658,26 @@ history.
   it, while a trapezoid keeps a flat run a label's height above the next
   and leaves its node more steeply the higher it is, so arcs meeting at a
   node part. A node's name goes to a side no arc leaves from.
+
+## 2026-12-03: Phase 4: digital filter structures
+
+- **Its own kind, `filter`, computed from H(z) or the coefficients.** `H` in
+  z (as `bode` takes it) or the lists `b` and `a`, and a `form`. napkin
+  writes H in z⁻¹, normalizes a0 to 1, and builds the structure; the agent
+  never places a delay or an adder. *Rejected:* drawing structures as
+  `sfg` (the lectures draw them in block style with adders, triangles and
+  z⁻¹ boxes, and a structure is fixed by the form, so placement need not
+  be searched); as `blockdiagram` (its layout is a main line with loops,
+  not a delay column with gains to both sides).
+- **Five forms, the ones a DSP course draws.** FIR: the tapped delay line
+  and its transposed form, horizontal. IIR: direct form II (the default,
+  one delay column), direct form I (a delay column for x and one for y)
+  and direct form II transposed, vertical, one row per delay. Feedback
+  gains show −a_k, or the number itself. A zero coefficient has no gain
+  and an adder with one input is left out, so `(1 + z^-2)/…` draws what
+  the textbook draws. Cascade and parallel forms (second-order sections
+  from the poles) are left for when a course needs them; up to 8 delays.
+- **Every adder knows its sum.** The structures track what flows on each
+  wire, so a click on an adder gives `w[n] = x[n] - a1*w[n-1] - …`, on a
+  delay what it holds, on the output the difference equation and H(z).
+  That is the step students get wrong when they read a structure.

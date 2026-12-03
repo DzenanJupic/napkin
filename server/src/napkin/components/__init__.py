@@ -12,6 +12,7 @@ from .circuit import Circuit
 from .code import Code
 from .digital import Kmap, Table
 from .field import Field
+from .filter import Filter
 from .fsm import Fsm
 from .geo3d import Geo3d
 from .logic import Logic
@@ -28,7 +29,7 @@ from .transfer import Bode, Nyquist, Pz, Rlocus
 COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
                         Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine,
-                        Field, Geo3d, SignalFlowGraph)}
+                        Field, Geo3d, SignalFlowGraph, Filter)}
 KINDS = tuple(COMPONENTS)
 
 

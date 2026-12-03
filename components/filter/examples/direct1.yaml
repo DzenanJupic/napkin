@@ -1,0 +1,5 @@
+kind: filter
+id: df1
+title: First-order IIR in direct form I
+H: (1 - z^-1)/(1 - 0.8*z^-1)
+form: direct1

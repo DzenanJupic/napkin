@@ -1,0 +1,5 @@
+kind: filter
+id: resonator
+title: Notch-resonator, direct form II transposed
+H: (1 + z^-2)/(1 - 0.9*z^-1 + 0.81*z^-2)
+form: transposed

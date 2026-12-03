@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "filter",
+  "description": "A digital filter structure (FIR, direct forms, transposed) computed from H(z) or its coefficients.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "filter"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "H": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "H(z) in expression syntax, e.g. (1 + z^-1)/(1 - 0.5*z^-1)."
+    },
+    "b": {
+      "type": "array",
+      "minItems": 1,
+      "description": "numerator coefficients b0, b1, … (of z^0, z^-1, …): numbers or names",
+      "items": {
+        "$ref": "#/$defs/coefficient"
+      }
+    },
+    "a": {
+      "type": "array",
+      "minItems": 1,
+      "description": "denominator coefficients 1, a1, a2, …; absent for FIR",
+      "items": {
+        "$ref": "#/$defs/coefficient"
+      }
+    },
+    "form": {
+      "enum": [
+        "direct",
+        "direct1",
+        "direct2",
+        "transposed"
+      ],
+      "description": "FIR: direct (default) or transposed; IIR: direct2 (default), direct1 or transposed"
+    },
+    "input": {
+      "$ref": "napkin:plot#/$defs/name",
+      "description": "the input signal's name (default x)"
+    },
+    "output": {
+      "$ref": "napkin:plot#/$defs/name",
+      "description": "the output signal's name (default y)"
+    }
+  },
+  "$defs": {
+    "coefficient": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "errorMessage": "expected a number or an expression like `b1` or `-0.5`"
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "H"
+      ]
+    },
+    {
+      "required": [
+        "b"
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@ That is the whole spec for an interactive, datasheet-checked board pinout.
 **Status:** early. The components `math`, `plot` (with stacked panels, log
 axes, sequences and Diracs), `circuit`, `pinout`, `bode`, `nyquist`, `pz`,
 `rlocus`, `phasor`, `blockdiagram`, `table`, `kmap`, `logic`, `timing`,
-`fsm`, `code`, `numberline`, `field`, `geo3d` and `sfg` work end to end, with raw `tikz` as
+`fsm`, `code`, `numberline`, `field`, `geo3d`, `sfg` and `filter` work end to end, with raw `tikz` as
 the escape hatch. Whole documents (Markdown with blocks and a theme for a course's
 drawing conventions) show live and export to SVG, PNG, self-contained HTML
 and PDF.
