@@ -1,0 +1,6 @@
+kind: field
+id: rot
+x: [x, -2, 2]
+y: [y, -2, 2]
+f: [-y, x]
+axes: middle

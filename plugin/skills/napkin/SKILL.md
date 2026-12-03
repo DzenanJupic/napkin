@@ -29,6 +29,9 @@ click, select, drag and move sliders there; you get that back as text.
   about highlighted; move the highlight with `napkin_update` as you go.
 - Inequalities, domains, solution sets: `numberline` in interval notation
   (`"(-inf, -1) ∪ [2, inf)"`); show A, B and the result as rows.
+- ODE systems and fields: `field`. Phase portraits from x' = P, y' = Q
+  (`streamlines: true`; napkin finds and classifies the equilibria), E field
+  lines of `charges`, B lines around `currents`.
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

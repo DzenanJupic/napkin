@@ -1,0 +1,10 @@
+kind: field
+id: osc
+title: Damped oscillator
+params: {d: 0.25}
+x: [x, -3, 3]
+y: [v, -3, 3]
+f: [v, -x - 2*d*v]
+streamlines: true
+through:
+  A: {at: [2.5, 0], label: A}

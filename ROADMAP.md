@@ -14,14 +14,12 @@
 
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 `pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates), `fsm`;
-`blockdiagram`, `code`, `numberline`.
+`blockdiagram`, `code`, `numberline`, `field`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
 | Schematics, transistor circuits, equivalent circuits | `circuit` | Lcapy → circuitikz |
 | Registers, flip-flops, counters | `logic` (sequential) | circuitikz flip-flop shapes |
-| Phase portraits, vector fields | `field` | NumPy (RK4, streamlines) → plot |
-| Field lines, equipotentials | `field` | NumPy → SVG |
 | Signal-flow graphs (Mason), digital filter structures | `blockdiagram` layouts or own kind | computed layout → TikZ |
 | Network graphs, trees | `graph` | TikZ / Graphviz |
 | 3D geometry, coordinate systems | `geo3d` | three.js / tikz-3dplot |

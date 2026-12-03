@@ -1,0 +1,5 @@
+kind: field
+id: wires
+currents:
+  I1: {at: [-1, 0], i: 1}
+  I2: {at: [1, 0], i: -1}

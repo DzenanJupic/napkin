@@ -1,0 +1,5 @@
+kind: field
+id: dipole
+charges:
+  Q1: {at: [-1, 0], q: 1}
+  Q2: {at: [1, 0], q: -1}

@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "field",
+  "description": "Vector fields and phase portraits from x' = P(x, y), y' = Q(x, y); field lines and equipotentials of point charges; B lines around currents.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "field"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "x": {
+      "errorMessage": "expected [var, min, max] like [x, -3, 3], [min, max], or {var, min, max, label, unit, ticks}",
+      "oneOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "napkin:plot#/$defs/name"
+            },
+            {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            {
+              "$ref": "napkin:plot#/$defs/value"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "napkin:plot#/$defs/value"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "type": "object",
+          "properties": {
+            "var": {
+              "$ref": "napkin:plot#/$defs/name"
+            },
+            "min": {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            "max": {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            "label": {
+              "$ref": "napkin:plot#/$defs/label"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "ticks": {
+              "$ref": "napkin:plot#/$defs/ticks"
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "y": {
+      "errorMessage": "expected [var, min, max] like [x, -3, 3], [min, max], or {var, min, max, label, unit, ticks}",
+      "oneOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "napkin:plot#/$defs/name"
+            },
+            {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            {
+              "$ref": "napkin:plot#/$defs/value"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "napkin:plot#/$defs/value"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "type": "object",
+          "properties": {
+            "var": {
+              "$ref": "napkin:plot#/$defs/name"
+            },
+            "min": {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            "max": {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            "label": {
+              "$ref": "napkin:plot#/$defs/label"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "ticks": {
+              "$ref": "napkin:plot#/$defs/ticks"
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "params": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected a constant like 0.5 or an expression of earlier params (no sliders)",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "f": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "number"
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[P, Q]: x' = P, y' = Q, expressions of the axis variables and params"
+    },
+    "through": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "name → [x, y] or {at, label, color}: the trajectory through that point",
+      "additionalProperties": {
+        "errorMessage": "expected [x, y] or {at: [x, y], label, color}",
+        "oneOf": [
+          {
+            "$ref": "napkin:plot#/$defs/point"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "at": {
+                "$ref": "napkin:plot#/$defs/point"
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "color": {
+                "$ref": "napkin:plot#/$defs/color"
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "streamlines": {
+      "description": "evenly spaced trajectories; a number is the density (1 = default)",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4
+        }
+      ]
+    },
+    "arrows": {
+      "enum": [
+        "scaled",
+        "unit",
+        "none"
+      ],
+      "description": "an arrow grid: vectors to scale, a direction field, or none"
+    },
+    "equilibria": {
+      "type": "boolean",
+      "description": "mark and classify equilibria (default true)"
+    },
+    "nullclines": {
+      "type": "boolean",
+      "description": "draw x' = 0 and y' = 0 dashed"
+    },
+    "charges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "name → {at: [x, y], q, label}; point charges",
+      "additionalProperties": {
+        "errorMessage": "expected {at: [x, y], q: value} with optional label",
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "napkin:plot#/$defs/point"
+          },
+          "q": {
+            "$ref": "napkin:plot#/$defs/value"
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          }
+        },
+        "required": [
+          "at",
+          "q"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "currents": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "name → {at: [x, y], i, label}; straight currents across the plane; i > 0 flows out of it (⊙)",
+      "additionalProperties": {
+        "errorMessage": "expected {at: [x, y], i: value} with optional label",
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "napkin:plot#/$defs/point"
+          },
+          "i": {
+            "$ref": "napkin:plot#/$defs/value"
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          }
+        },
+        "required": [
+          "at",
+          "i"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lines": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "description": "field lines from the largest charge (16) or around the strongest wire (8)"
+    },
+    "equipotentials": {
+      "description": "equipotentials per sign (6); false hides them",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      ]
+    },
+    "axes": {
+      "enum": [
+        "box",
+        "middle",
+        "none"
+      ]
+    },
+    "aspect": {
+      "enum": [
+        "equal",
+        "auto"
+      ],
+      "description": "equal: one scale for both axes (default when the spans differ by at most 2x)"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

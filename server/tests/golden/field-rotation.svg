@@ -1,0 +1,3018 @@
+<svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='250.171pt' height='248.121pt' viewBox='-73.993 -73.993 250.171 248.121'>
+<defs>
+<path id='n6f87a2da-g3-120' d='M3.328-3.009C3.387-3.268 3.616-4.184 4.314-4.184C4.364-4.184 4.603-4.184 4.812-4.055C4.533-4.005 4.334-3.756 4.334-3.517C4.334-3.357 4.443-3.168 4.712-3.168C4.932-3.168 5.25-3.347 5.25-3.746C5.25-4.264 4.663-4.403 4.324-4.403C3.746-4.403 3.397-3.875 3.278-3.646C3.029-4.304 2.491-4.403 2.202-4.403C1.166-4.403 .598-3.118 .598-2.869C.598-2.77 .697-2.77 .717-2.77C.797-2.77 .827-2.79 .847-2.879C1.186-3.935 1.843-4.184 2.182-4.184C2.371-4.184 2.72-4.095 2.72-3.517C2.72-3.208 2.55-2.54 2.182-1.146C2.022-.528 1.674-.11 1.235-.11C1.176-.11 .946-.11 .737-.239C.986-.289 1.205-.498 1.205-.777C1.205-1.046 .986-1.126 .837-1.126C.538-1.126 .289-.867 .289-.548C.289-.09 .787 .11 1.225 .11C1.883 .11 2.242-.588 2.271-.648C2.391-.279 2.75 .11 3.347 .11C4.374 .11 4.941-1.176 4.941-1.425C4.941-1.524 4.852-1.524 4.822-1.524C4.732-1.524 4.712-1.484 4.692-1.415C4.364-.349 3.686-.11 3.367-.11C2.979-.11 2.819-.428 2.819-.767C2.819-.986 2.879-1.205 2.989-1.644L3.328-3.009Z'/>
+<path id='n6f87a2da-g3-121' d='M4.842-3.796C4.882-3.935 4.882-3.955 4.882-4.025C4.882-4.204 4.742-4.294 4.593-4.294C4.493-4.294 4.334-4.234 4.244-4.085C4.224-4.035 4.144-3.726 4.105-3.547C4.035-3.288 3.965-3.019 3.905-2.75L3.457-.956C3.417-.807 2.989-.11 2.331-.11C1.823-.11 1.714-.548 1.714-.917C1.714-1.375 1.883-1.993 2.222-2.869C2.381-3.278 2.421-3.387 2.421-3.587C2.421-4.035 2.102-4.403 1.604-4.403C.658-4.403 .289-2.959 .289-2.869C.289-2.77 .389-2.77 .408-2.77C.508-2.77 .518-2.79 .568-2.949C.837-3.885 1.235-4.184 1.574-4.184C1.654-4.184 1.823-4.184 1.823-3.866C1.823-3.616 1.724-3.357 1.654-3.168C1.255-2.112 1.076-1.544 1.076-1.076C1.076-.189 1.704 .11 2.291 .11C2.68 .11 3.019-.06 3.298-.339C3.168 .179 3.049 .667 2.65 1.196C2.391 1.534 2.012 1.823 1.554 1.823C1.415 1.823 .966 1.793 .797 1.405C.956 1.405 1.086 1.405 1.225 1.285C1.325 1.196 1.425 1.066 1.425 .877C1.425 .568 1.156 .528 1.056 .528C.827 .528 .498 .687 .498 1.176C.498 1.674 .936 2.042 1.554 2.042C2.58 2.042 3.606 1.136 3.885 .01L4.842-3.796Z'/>
+<path id='n6f87a2da-g1-58' d='M1.757-.484C1.757-.744 1.551-.968 1.273-.968S.789-.744 .789-.484S.995 0 1.273 0S1.757-.224 1.757-.484Z'/>
+<path id='n6f87a2da-g2-48' d='M4.241-2.869C4.241-3.47 4.214-4.241 3.9-4.914C3.506-5.756 2.824-5.972 2.304-5.972C1.766-5.972 1.085-5.756 .69-4.896C.403-4.277 .359-3.551 .359-2.869C.359-2.286 .377-1.417 .762-.708C1.184 .054 1.883 .197 2.295 .197C2.878 .197 3.542-.054 3.918-.879C4.187-1.479 4.241-2.152 4.241-2.869ZM2.304-.027C2.035-.027 1.39-.152 1.219-1.166C1.13-1.695 1.13-2.466 1.13-2.977C1.13-3.587 1.13-4.295 1.237-4.788C1.417-5.586 1.991-5.747 2.295-5.747C2.636-5.747 3.201-5.568 3.371-4.734C3.47-4.241 3.47-3.542 3.47-2.977C3.47-2.421 3.47-1.668 3.38-1.139C3.192-.117 2.529-.027 2.304-.027Z'/>
+<path id='n6f87a2da-g2-49' d='M2.726-5.73C2.726-5.954 2.717-5.972 2.493-5.972C1.937-5.398 1.112-5.398 .834-5.398V-5.12C1.004-5.12 1.551-5.12 2.035-5.353V-.717C2.035-.386 2.008-.278 1.175-.278H.888V0C1.21-.027 2.008-.027 2.376-.027S3.551-.027 3.873 0V-.278H3.587C2.753-.278 2.726-.386 2.726-.717V-5.73Z'/>
+<path id='n6f87a2da-g2-50' d='M4.142-1.587H3.891C3.873-1.47 3.802-.941 3.685-.798C3.631-.717 3.013-.717 2.833-.717H1.237L2.125-1.56C3.596-2.833 4.142-3.309 4.142-4.223C4.142-5.254 3.291-5.972 2.188-5.972C1.157-5.972 .457-5.156 .457-4.34C.457-3.891 .843-3.847 .924-3.847C1.121-3.847 1.39-3.99 1.39-4.313C1.39-4.582 1.201-4.779 .924-4.779C.879-4.779 .852-4.779 .816-4.77C1.031-5.407 1.605-5.694 2.089-5.694C3.004-5.694 3.318-4.842 3.318-4.223C3.318-3.309 2.627-2.564 2.197-2.098L.556-.323C.457-.224 .457-.206 .457 0H3.891L4.142-1.587Z'/>
+<path id='n6f87a2da-g2-53' d='M.933-3.093C.933-2.932 .933-2.833 1.058-2.833C1.13-2.833 1.157-2.869 1.21-2.95C1.479-3.327 1.91-3.542 2.376-3.542C3.335-3.542 3.335-2.161 3.335-1.838C3.335-1.56 3.335-1.004 3.084-.601C2.842-.224 2.466-.054 2.116-.054C1.587-.054 .986-.386 .771-1.049C.78-1.049 .834-1.031 .897-1.031C1.076-1.031 1.336-1.148 1.336-1.47C1.336-1.748 1.139-1.91 .897-1.91C.708-1.91 .457-1.802 .457-1.444C.457-.628 1.139 .197 2.134 .197C3.219 .197 4.142-.681 4.142-1.793C4.142-2.878 3.371-3.766 2.394-3.766C1.964-3.766 1.524-3.622 1.21-3.3V-5.066C1.479-4.985 1.757-4.94 2.035-4.94C3.138-4.94 3.784-5.738 3.784-5.855C3.784-5.936 3.73-5.972 3.685-5.972C3.667-5.972 3.649-5.972 3.569-5.927C3.147-5.756 2.735-5.685 2.358-5.685C1.973-5.685 1.569-5.756 1.157-5.927C1.067-5.972 1.049-5.972 1.04-5.972C.933-5.972 .933-5.882 .933-5.73V-3.093Z'/>
+<path id='n6f87a2da-g0-0' d='M6.052-2.053C6.214-2.053 6.384-2.053 6.384-2.251C6.384-2.439 6.205-2.439 6.052-2.439H1.103C.95-2.439 .771-2.439 .771-2.251C.771-2.053 .941-2.053 1.103-2.053H6.052Z'/>
+</defs>
+<g id='n6f87a2da-page1'>
+<g stroke-miterlimit='10' transform='translate(-65.116,167.835)scale(0.996264,-0.996264)'>
+<g fill='#000' stroke='#000'>
+<g stroke-width='0.4'>
+<clipPath id='n6f87a2da-pgfcp1'>
+<path d='M0 0V227.622H227.622V0ZM227.622 227.622'/> </clipPath>
+<g clip-path='url(#n6f87a2da-pgfcp1)'>
+<g stroke='#111'>
+<g stroke-width='0.5'>
+<g data-napkin-id='arrows'>
+<path d='M2.845 11.381L9.489 4.737' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,-0.7071,0.7071,0.7071,8.36307,5.8633)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M16.759 11.068L23.896 4.906' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.75687,-0.6535,0.6535,0.75687,22.6901,5.94711)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M30.7 10.698L38.278 5.115' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.80501,-0.59319,0.59319,0.80501,36.9958,6.05957)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M44.927 10.044L52.366 5.563' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.8566,-0.51593,0.51593,0.8566,51.002,6.38457)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M59.153 9.389L66.461 5.97' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.90576,-0.42374,0.42374,0.90576,65.01854,6.64537)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M73.379 8.735L80.573 6.337' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.94864,-0.31622,0.31622,0.94864,79.06192,6.84077)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M87.606 8.08L94.713 6.667' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.98076,-0.19498,0.19498,0.98076,93.1512,6.97803)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M101.832 7.426L108.894 6.972' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.9979,-0.0642,0.0642,0.9979,107.30444,7.07413)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M116.059 6.8L123.12 7.255' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.9979,0.0642,-0.0642,0.9979,121.5308,7.15224)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M130.285 6.146L137.393 7.559' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.98076,0.19498,-0.19498,0.98076,135.83032,7.24834)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M144.511 5.491L151.705 7.889' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.94864,0.31622,-0.31622,0.94864,150.19377,7.38559)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M158.738 4.837L166.046 8.256' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.90576,0.42374,-0.42374,0.90576,164.60315,7.581)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M172.964 4.183L180.404 8.664' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.8566,0.51593,-0.51593,0.8566,179.03934,7.84178)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M187.19 3.528L194.768 9.112' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.80501,0.59319,-0.59319,0.80501,193.4859,8.16678)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M201.702 3.158L208.839 9.32' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.75687,0.6535,-0.6535,0.75687,207.63292,8.27925)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M216.241 2.845L222.885 9.489' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,0.7071,-0.7071,0.7071,221.75864,8.36307)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M3.158 25.92L9.32 18.783' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.6535,-0.75687,0.75687,0.6535,8.27925,19.98901)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M17.1 25.579L23.688 18.992' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,-0.7071,0.7071,0.7071,22.56122,20.11789)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M31.326 24.925L37.763 19.482' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.76352,-0.64569,0.64569,0.76352,36.54681,20.51004)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M45.553 24.27L51.831 19.93' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.82257,-0.56857,0.56857,0.82257,50.52118,20.83562)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M59.779 23.616L65.901 20.329' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.88101,-0.473,0.473,0.88101,64.49812,21.08202)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M74.006 22.962L80.112 20.625' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.93396,-0.3573,0.3573,0.93396,78.68456,21.17128)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M88.232 22.307L94.346 20.912' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.97491,-0.2224,0.2224,0.97491,92.9107,21.23915)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M102.458 21.653L108.576 21.201' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99724,-0.07361,0.07361,0.99724,107.1352,21.30716)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M116.685 21.027L122.802 21.478' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99724,0.07361,-0.07361,0.99724,121.36156,21.37193)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M130.911 20.372L137.026 21.767' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.97491,0.2224,-0.2224,0.97491,135.58983,21.43994)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M145.137 19.718L151.244 22.054' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.93396,0.3573,-0.3573,0.93396,149.8164,21.50781)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M159.364 19.063L165.486 22.351' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.88101,0.473,-0.473,0.88101,164.08273,21.59708)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M173.59 18.409L179.869 22.749' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.82257,0.56857,-0.56857,0.82257,178.55852,21.84349)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M187.817 17.754L194.253 23.198' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.76352,0.64569,-0.64569,0.76352,193.03691,22.16907)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M202.043 17.1L208.63 23.688' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,0.7071,-0.7071,0.7071,207.50404,22.56122)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M216.554 16.759L222.716 23.896' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.6535,0.75687,-0.75687,0.6535,221.67482,22.6901)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M3.528 40.431L9.112 32.854' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.59319,-0.80501,0.80501,0.59319,8.16678,34.13603)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M17.754 39.805L23.198 33.369' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.64569,-0.76352,0.76352,0.64569,22.16907,34.58502)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M31.981 39.151L37.26 33.872' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,-0.7071,0.7071,0.7071,36.13332,34.99852)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M46.207 38.496L51.366 34.28' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.77423,-0.63283,0.63283,0.77423,50.16132,35.2642)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M60.433 37.842L65.605 34.559' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.84418,-0.53595,0.53595,0.84418,64.38536,35.33304)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M74.66 37.188L79.848 34.841' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.91106,-0.41216,0.41216,0.91106,78.61595,35.39806)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M88.886 36.533L94.086 35.13' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.96545,-0.26045,0.26045,0.96545,92.8427,35.46567)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M103.113 35.879L108.307 35.425' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99619,-0.08696,0.08696,0.99619,107.0518,35.53496)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M117.339 35.253L122.533 35.706' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99619,0.08696,-0.08696,0.99619,121.27817,35.5969)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M131.565 34.599L136.765 36.002' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.96545,0.26045,-0.26045,0.96545,135.52182,35.66618)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M145.792 33.944L150.98 36.291' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.91106,0.41216,-0.41216,0.91106,149.7478,35.7338)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M160.018 33.29L165.19 36.573' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.84418,0.53595,-0.53595,0.84418,163.96997,35.79881)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M174.244 32.635L179.403 36.852' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.77423,0.63283,-0.63283,0.77423,178.19865,35.86763)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M188.471 31.981L193.75 37.26' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,0.7071,-0.7071,0.7071,192.62341,36.13332)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M202.697 31.326L208.14 37.763' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.64569,0.76352,-0.76352,0.64569,207.1119,36.54681)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M216.924 30.7L222.507 38.278' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.59319,0.80501,-0.80501,0.59319,221.56236,36.9958)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M4.183 54.658L8.664 47.218' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.51593,-0.8566,0.8566,0.51593,7.84178,48.5826)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M18.409 54.032L22.749 47.753' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.56857,-0.82257,0.82257,0.56857,21.84349,49.06342)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M32.635 53.378L36.852 48.219' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.63283,-0.77423,0.77423,0.63283,35.86763,49.42328)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M46.862 52.723L51.089 48.495' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,-0.7071,0.7071,0.7071,50.08725,49.49734)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.015 0L.807 .836L1.542 0L.807-.836Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M61.088 52.069L65.337 48.768' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.78972,-0.6134,0.6134,0.78972,64.32027,49.55801)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M75.315 51.414L79.575 49.056' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.87491,-0.48424,0.48424,0.87491,78.53688,49.63072)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M89.541 50.76L93.799 49.354' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.94958,-0.31342,0.31342,0.94958,92.75418,49.6989)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M103.767 50.105L108.035 49.649' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99432,-0.1062,0.1062,0.99432,106.99728,49.76027)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M117.994 49.479L122.261 49.935' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99432,0.1062,-0.1062,0.99432,121.22365,49.82431)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M132.22 48.825L136.478 50.23' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.94958,0.31342,-0.31342,0.94958,135.4333,49.88568)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M146.446 48.17L150.706 50.528' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.87491,0.48424,-0.48424,0.87491,149.66873,49.95386)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M160.673 47.516L164.922 50.816' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.78972,0.6134,-0.6134,0.78972,163.90488,50.02657)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M174.899 46.862L179.127 51.089' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,0.7071,-0.7071,0.7071,178.12459,50.08725)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.015 0L.807 .836L1.542 0L.807-.836Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M189.125 46.207L193.342 51.366' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.63283,0.77423,-0.77423,0.63283,192.35773,50.16132)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M203.352 45.553L207.692 51.831' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.56857,0.82257,-0.82257,0.56857,206.78632,50.52118)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M217.578 44.927L222.059 52.366' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.51593,0.8566,-0.8566,0.51593,221.23737,51.002)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M4.837 68.884L8.256 61.576' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.42374,-0.90576,0.90576,0.42374,7.581,63.01878)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M19.063 68.258L22.351 62.136' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.473,-0.88101,0.88101,0.473,21.59708,63.5392)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M33.29 67.604L36.573 62.432' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.53595,-0.84418,0.84418,0.53595,35.79881,63.65196)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M47.516 66.949L50.816 62.7' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.6134,-0.78972,0.78972,0.6134,50.02657,63.71706)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M61.742 66.295L65.052 62.985' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,-0.7071,0.7071,0.7071,64.24278,63.79456)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.48975'>
+ <path d='M2.205 0L.791 .538L1.267 0L.791-.538Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M75.969 65.641L79.287 63.276' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.81436,-0.58026,0.58026,0.81436,78.48227,63.84955)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M90.195 64.986L93.511 63.577' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.92033,-0.39107,0.39107,0.92033,92.70518,63.91927)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M104.422 64.332L107.728 63.877' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99063,-0.1362,0.1362,0.99063,106.91649,63.98853)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M118.648 63.706L121.954 64.16' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.99063,0.1362,-0.1362,0.99063,121.14287,64.04881)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M132.874 63.051L136.19 64.46' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.92033,0.39107,-0.39107,0.92033,135.3843,64.11807)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M147.101 62.397L150.418 64.761' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.81436,0.58026,-0.58026,0.81436,149.61414,64.18779)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M161.327 61.742L164.637 65.052' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,0.7071,-0.7071,0.7071,163.82738,64.24278)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.48975'>
+ <path d='M2.205 0L.791 .538L1.267 0L.791-.538Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M175.553 61.088L178.854 65.337' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.6134,0.78972,-0.78972,0.6134,178.06392,64.32027)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M189.78 60.433L193.063 65.605' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.53595,0.84418,-0.84418,0.53595,192.2889,64.38536)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M204.006 59.779L207.293 65.901' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.473,0.88101,-0.88101,0.473,206.53992,64.49812)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M218.232 59.153L221.652 66.461' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.42374,0.90576,-0.90576,0.42374,220.97656,65.01854)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M5.491 83.111L7.889 75.917' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.31622,-0.94864,0.94864,0.31622,7.38559,77.42816)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M19.718 82.485L22.054 76.378' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.3573,-0.93396,0.93396,0.3573,21.50781,77.80553)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M33.944 81.83L36.291 76.642' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.41216,-0.91106,0.91106,0.41216,35.7338,77.87413)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M48.17 81.176L50.528 76.916' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.48424,-0.87491,0.87491,0.48424,49.95386,77.9532)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M62.397 80.521L64.761 77.203' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.58026,-0.81436,0.81436,0.58026,64.18779,78.0078)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M76.623 79.867L78.978 77.512' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,-0.7071,0.7071,0.7071,78.39836,78.0917)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M90.849 79.212L93.206 77.807' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.85884,-0.51216,0.51216,0.85884,92.62724,78.15208)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M105.076 78.558L107.44 78.102' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.98186,-0.1895,0.1895,0.98186,106.86708,78.21237)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M119.302 77.932L121.666 78.388' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.98186,0.1895,-0.1895,0.98186,121.09346,78.2777)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M133.529 77.278L135.885 78.683' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.85884,0.51216,-0.51216,0.85884,135.30635,78.33798)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M147.755 76.623L150.11 78.978' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,0.7071,-0.7071,0.7071,149.53023,78.39836)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M161.981 75.969L164.345 79.287' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.58026,0.81436,-0.81436,0.58026,163.77238,78.48227)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M176.208 75.315L178.566 79.575' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.48424,0.87491,-0.87491,0.48424,177.99121,78.53688)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M190.434 74.66L192.781 79.848' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.41216,0.91106,-0.91106,0.41216,192.22388,78.61595)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M204.66 74.006L206.997 80.112' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.3573,0.93396,-0.93396,0.3573,206.45065,78.68456)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M218.887 73.379L221.285 80.573' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.31622,0.94864,-0.94864,0.31622,220.78116,79.06192)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M6.146 97.337L7.559 90.229' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.19498,-0.98076,0.98076,0.19498,7.24834,91.79161)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M20.372 96.711L21.767 90.596' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.2224,-0.97491,0.97491,0.2224,21.43994,92.0321)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M34.599 96.057L36.002 90.857' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.26045,-0.96545,0.96545,0.26045,35.66618,92.10011)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M48.825 95.402L50.23 91.144' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.31342,-0.94958,0.94958,0.31342,49.88568,92.18863)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M63.051 94.748L64.46 91.432' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.39107,-0.92033,0.92033,0.39107,64.11807,92.23764)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M77.278 94.093L78.683 91.737' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.51216,-0.85884,0.85884,0.51216,78.33798,92.31558)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M91.504 93.439L92.903 92.04' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,-0.7071,0.7071,0.7071,92.55347,92.38936)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.21126'>
+ <path d='M.951 0L.341 .232L.547 0L.341-.232Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M105.73 92.784L107.124 92.333' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.95145,-0.30777,0.30777,0.95145,106.77173,92.44736)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M119.957 92.158L121.351 92.609' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.95145,0.30777,-0.30777,0.95145,120.99811,92.49547)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M134.183 91.504L135.582 92.903' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.7071,0.7071,-0.7071,0.7071,135.23257,92.55347)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.21126'>
+ <path d='M.951 0L.341 .232L.547 0L.341-.232Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M148.41 90.849L149.815 93.206' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.51216,0.85884,-0.85884,0.51216,149.46985,92.62724)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M162.636 90.195L164.045 93.511' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.39107,0.92033,-0.92033,0.39107,163.70267,92.70518)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M176.862 89.541L178.268 93.799' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.31342,0.94958,-0.94958,0.31342,177.92303,92.75418)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M191.089 88.886L192.492 94.086' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.26045,0.96545,-0.96545,0.26045,192.15627,92.8427)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M205.315 88.232L206.71 94.346' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.2224,0.97491,-0.97491,0.2224,206.38278,92.9107)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M219.541 87.606L220.954 94.713' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.19498,0.98076,-0.98076,0.19498,220.6439,93.1512)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M6.8 111.563L7.255 104.502' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.0642,-0.9979,0.9979,0.0642,7.15224,106.09113)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M21.027 110.937L21.478 104.819' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.07361,-0.99724,0.99724,0.07361,21.37193,106.26038)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M35.253 110.283L35.706 105.089' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.08696,-0.99619,0.99619,0.08696,35.5969,106.34377)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M49.479 109.628L49.935 105.36' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.1062,-0.99432,0.99432,0.1062,49.82431,106.39828)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M63.706 108.974L64.16 105.667' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.1362,-0.99063,0.99063,0.1362,64.04881,106.47906)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M77.932 108.32L78.388 105.955' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.1895,-0.98186,0.98186,0.1895,78.2777,106.52847)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M92.158 107.665L92.609 106.271' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.30777,-0.95145,0.95145,0.30777,92.49547,106.62383)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M134.838 105.73L135.289 107.124' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.30777,0.95145,-0.95145,0.30777,135.17458,106.77173)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M149.064 105.076L149.52 107.44' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.1895,0.98186,-0.98186,0.1895,149.40956,106.86708)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M163.29 104.422L163.745 107.728' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.1362,0.99063,-0.99063,0.1362,163.6334,106.91649)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M177.517 103.767L177.973 108.035' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.1062,0.99432,-0.99432,0.1062,177.86166,106.99728)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M191.743 103.113L192.197 108.307' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.08696,0.99619,-0.99619,0.08696,192.08698,107.0518)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M205.969 102.458L206.421 108.576' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.07361,0.99724,-0.99724,0.07361,206.31477,107.1352)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M220.196 101.832L220.65 108.894' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(0.0642,0.9979,-0.9979,0.0642,220.5478,107.30444)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M7.426 125.79L6.972 118.728' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.0642,-0.9979,0.9979,-0.0642,7.07413,120.31749)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M21.653 125.164L21.201 119.046' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.07361,-0.99724,0.99724,-0.07361,21.30716,120.48674)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M35.879 124.509L35.425 119.315' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.08696,-0.99619,0.99619,-0.08696,35.53496,120.57013)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M50.105 123.855L49.649 119.587' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.1062,-0.99432,0.99432,-0.1062,49.76027,120.62465)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M64.332 123.2L63.877 119.894' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.1362,-0.99063,0.99063,-0.1362,63.98853,120.70544)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M78.558 122.546L78.102 120.182' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.1895,-0.98186,0.98186,-0.1895,78.21237,120.75485)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M92.784 121.891L92.333 120.498' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.30777,-0.95145,0.95145,-0.30777,92.44736,120.8502)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M135.464 119.957L135.012 121.351' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.30777,0.95145,-0.95145,-0.30777,135.12646,120.99811)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M149.69 119.302L149.234 121.666' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.1895,0.98186,-0.98186,-0.1895,149.34424,121.09346)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M163.916 118.648L163.462 121.954' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.1362,0.99063,-0.99063,-0.1362,163.57312,121.14287)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M178.143 117.994L177.687 122.261' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.1062,0.99432,-0.99432,-0.1062,177.79762,121.22365)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M192.369 117.339L191.915 122.533' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.08696,0.99619,-0.99619,-0.08696,192.02504,121.27817)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M206.595 116.685L206.144 122.802' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.07361,0.99724,-0.99724,-0.07361,206.25,121.36156)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M220.822 116.059L220.367 123.12' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.0642,0.9979,-0.9979,-0.0642,220.4697,121.5308)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M8.08 140.016L6.667 132.909' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.19498,-0.98076,0.98076,-0.19498,6.97803,134.47073)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M22.307 139.39L20.912 133.276' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.2224,-0.97491,0.97491,-0.2224,21.23915,134.71123)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M36.533 138.736L35.13 133.536' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.26045,-0.96545,0.96545,-0.26045,35.46567,134.77924)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M50.76 138.081L49.354 133.823' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.31342,-0.94958,0.94958,-0.31342,49.6989,134.86775)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M64.986 137.427L63.577 134.111' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.39107,-0.92033,0.92033,-0.39107,63.91927,134.91675)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M79.212 136.773L77.807 134.416' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.51216,-0.85884,0.85884,-0.51216,78.15208,134.99469)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M93.439 136.118L92.04 134.719' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,-0.7071,0.7071,-0.7071,92.38936,135.06847)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.21126'>
+ <path d='M.951 0L.341 .232L.547 0L.341-.232Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M107.665 135.464L106.271 135.012' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.95145,-0.30777,0.30777,-0.95145,106.62383,135.12646)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M121.891 134.838L120.498 135.289' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.95145,0.30777,-0.30777,-0.95145,120.8502,135.17458)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.15845'>
+ <path d='M.713 0L.256 .174L.41 0L.256-.174Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M136.118 134.183L134.719 135.582' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,0.7071,-0.7071,-0.7071,135.06847,135.23257)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.21126'>
+ <path d='M.951 0L.341 .232L.547 0L.341-.232Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M150.344 133.529L148.939 135.885' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.51216,0.85884,-0.85884,-0.51216,149.28395,135.30635)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M164.571 132.874L163.162 136.19' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.39107,0.92033,-0.92033,-0.39107,163.50386,135.3843)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M178.797 132.22L177.392 136.478' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.31342,0.94958,-0.94958,-0.31342,177.73625,135.4333)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M193.023 131.565L191.62 136.765' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.26045,0.96545,-0.96545,-0.26045,191.95575,135.52182)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M207.25 130.911L205.854 137.026' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.2224,0.97491,-0.97491,-0.2224,206.18199,135.58983)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M221.476 130.285L220.063 137.393' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.19498,0.98076,-0.98076,-0.19498,220.3736,135.83032)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M8.735 154.242L6.337 147.049' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.31622,-0.94864,0.94864,-0.31622,6.84077,148.56001)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M22.962 153.616L20.625 147.51' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.3573,-0.93396,0.93396,-0.3573,21.17128,148.93738)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M37.188 152.962L34.841 147.774' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.41216,-0.91106,0.91106,-0.41216,35.39806,149.00598)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M51.414 152.307L49.056 148.047' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.48424,-0.87491,0.87491,-0.48424,49.63072,149.08505)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M65.641 151.653L63.276 148.335' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.58026,-0.81436,0.81436,-0.58026,63.84955,149.13966)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M79.867 150.999L77.512 148.644' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,-0.7071,0.7071,-0.7071,78.0917,149.22357)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M94.093 150.344L91.737 148.939' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.85884,-0.51216,0.51216,-0.85884,92.31558,149.28395)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M108.32 149.69L105.955 149.234' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.98186,-0.1895,0.1895,-0.98186,106.52847,149.34424)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M122.546 149.064L120.182 149.52' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.98186,0.1895,-0.1895,-0.98186,120.75485,149.40956)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.24966'>
+ <path d='M1.124 0L.403 .274L.646 0L.403-.274Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M136.773 148.41L134.416 149.815' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.85884,0.51216,-0.51216,-0.85884,134.99469,149.46985)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.28809'>
+ <path d='M1.297 0L.465 .317L.745 0L.465-.317Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M150.999 147.755L148.644 150.11' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,0.7071,-0.7071,-0.7071,149.22357,149.53023)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M165.225 147.101L162.861 150.418' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.58026,0.81436,-0.81436,-0.58026,163.43414,149.61414)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M179.452 146.446L177.094 150.706' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.48424,0.87491,-0.87491,-0.48424,177.66808,149.66873)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M193.678 145.792L191.331 150.98' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.41216,0.91106,-0.91106,-0.41216,191.88814,149.7478)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M207.904 145.137L205.568 151.244' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.3573,0.93396,-0.93396,-0.3573,206.11412,149.8164)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M222.131 144.511L219.733 151.705' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.31622,0.94864,-0.94864,-0.31622,220.23634,150.19377)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M9.389 168.469L5.97 161.161' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.42374,-0.90576,0.90576,-0.42374,6.64537,162.6034)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M23.616 167.843L20.329 161.72' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.473,-0.88101,0.88101,-0.473,21.08202,163.12381)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M37.842 167.189L34.559 162.017' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.53595,-0.84418,0.84418,-0.53595,35.33304,163.23657)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M52.069 166.534L48.768 162.285' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.6134,-0.78972,0.78972,-0.6134,49.55801,163.30167)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M66.295 165.88L62.985 162.57' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,-0.7071,0.7071,-0.7071,63.79456,163.37915)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.48975'>
+ <path d='M2.205 0L.791 .538L1.267 0L.791-.538Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M80.521 165.225L77.203 162.861' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.81436,-0.58026,0.58026,-0.81436,78.0078,163.43414)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M94.748 164.571L91.432 163.162' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.92033,-0.39107,0.39107,-0.92033,92.23764,163.50386)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M108.974 163.916L105.667 163.462' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99063,-0.1362,0.1362,-0.99063,106.47906,163.57312)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M123.2 163.29L119.894 163.745' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99063,0.1362,-0.1362,-0.99063,120.70544,163.6334)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.3505'>
+ <path d='M1.578 0L.566 .385L.907 0L.566-.385Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M137.427 162.636L134.111 164.045' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.92033,0.39107,-0.39107,-0.92033,134.91675,163.70267)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.37451'>
+ <path d='M1.686 0L.605 .412L.969 0L.605-.412Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M151.653 161.981L148.335 164.345' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.81436,0.58026,-0.58026,-0.81436,149.13966,163.77238)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.42252'>
+ <path d='M1.902 0L.682 .464L1.093 0L.682-.464Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M165.88 161.327L162.57 164.637' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,0.7071,-0.7071,-0.7071,163.37915,163.82738)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.48975'>
+ <path d='M2.205 0L.791 .538L1.267 0L.791-.538Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M180.106 160.673L176.805 164.922' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.6134,0.78972,-0.78972,-0.6134,177.59537,163.90488)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M194.332 160.018L191.049 165.19' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.53595,0.84418,-0.84418,-0.53595,191.82312,163.96997)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M208.559 159.364L205.271 165.486' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.473,0.88101,-0.88101,-0.473,206.02486,164.08273)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M222.785 158.738L219.366 166.046' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.42374,0.90576,-0.90576,-0.42374,220.04094,164.60315)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M10.044 182.695L5.563 175.256' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.51593,-0.8566,0.8566,-0.51593,6.38457,176.61993)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M24.27 182.069L19.93 175.791' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.56857,-0.82257,0.82257,-0.56857,20.83562,177.10075)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M38.496 181.415L34.28 176.256' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.63283,-0.77423,0.77423,-0.63283,35.2642,177.46062)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M52.723 180.76L48.495 176.533' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,-0.7071,0.7071,-0.7071,49.49734,177.53468)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.015 0L.807 .836L1.542 0L.807-.836Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M66.949 180.106L62.7 176.805' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.78972,-0.6134,0.6134,-0.78972,63.71706,177.59537)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M81.176 179.452L76.916 177.094' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.87491,-0.48424,0.48424,-0.87491,77.9532,177.66808)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M95.402 178.797L91.144 177.392' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.94958,-0.31342,0.31342,-0.94958,92.18863,177.73625)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M109.628 178.143L105.36 177.687' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99432,-0.1062,0.1062,-0.99432,106.39828,177.79762)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M123.855 177.517L119.587 177.973' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99432,0.1062,-0.1062,-0.99432,120.62465,177.86166)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.44652'>
+ <path d='M2.01 0L.721 .491L1.155 0L.721-.491Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M138.081 176.862L133.823 178.268' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.94958,0.31342,-0.31342,-0.94958,134.86775,177.92303)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <g stroke-width='0.47054'>
+ <path d='M2.118 0L.76 .517L1.218 0L.76-.517Z'/>
+ </g>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M152.307 176.208L148.047 178.566' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.87491,0.48424,-0.48424,-0.87491,149.08505,177.99121)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.304 0L.807 .569L1.311 0L.807-.569Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M166.534 175.553L162.285 178.854' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.78972,0.6134,-0.6134,-0.78972,163.30167,178.06392)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M180.76 174.899L176.533 179.127' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,0.7071,-0.7071,-0.7071,177.53468,178.12459)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.015 0L.807 .836L1.542 0L.807-.836Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M194.987 174.244L190.77 179.403' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.63283,0.77423,-0.77423,-0.63283,191.7543,178.19865)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M209.213 173.59L204.873 179.869' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.56857,0.82257,-0.82257,-0.56857,205.77844,178.55852)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M223.439 172.964L218.958 180.404' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.51593,0.8566,-0.8566,-0.51593,219.78015,179.03934)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M10.698 196.922L5.115 189.344' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.59319,-0.80501,0.80501,-0.59319,6.05957,190.62613)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M24.925 196.296L19.482 189.859' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.64569,-0.76352,0.76352,-0.64569,20.51004,191.07512)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M39.151 195.641L33.872 190.362' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,-0.7071,0.7071,-0.7071,34.99852,191.48862)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M53.378 194.987L48.219 190.77' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.77423,-0.63283,0.63283,-0.77423,49.42328,191.7543)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M67.604 194.332L62.432 191.049' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.84418,-0.53595,0.53595,-0.84418,63.65196,191.82312)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M81.83 193.678L76.642 191.331' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.91106,-0.41216,0.41216,-0.91106,77.87413,191.88814)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M96.057 193.023L90.857 191.62' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.96545,-0.26045,0.26045,-0.96545,92.10011,191.95575)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M110.283 192.369L105.089 191.915' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99619,-0.08696,0.08696,-0.99619,106.34377,192.02504)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M124.509 191.743L119.315 192.197' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99619,0.08696,-0.08696,-0.99619,120.57013,192.08698)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.532 0L.807 .655L1.385 0L.807-.655Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M138.736 191.089L133.536 192.492' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.96545,0.26045,-0.26045,-0.96545,134.77924,192.15627)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.617 0L.807 .687L1.413 0L.807-.687Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M152.962 190.434L147.774 192.781' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.91106,0.41216,-0.41216,-0.91106,149.00598,192.22388)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M2.816 0L.807 .761L1.477 0L.807-.761Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M167.189 189.78L162.017 193.063' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.84418,0.53595,-0.53595,-0.84418,163.23657,192.2889)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M181.415 189.125L176.256 193.342' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.77423,0.63283,-0.63283,-0.77423,177.46062,192.35773)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.442 0L.807 .996L1.681 0L.807-.996Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M195.641 188.471L190.362 193.75' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,0.7071,-0.7071,-0.7071,191.48862,192.62341)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M209.868 187.817L204.424 194.253' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.64569,0.76352,-0.76352,-0.64569,205.45287,193.03691)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M224.094 187.19L218.51 194.768' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.59319,0.80501,-0.80501,-0.59319,219.45515,193.4859)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M11.068 210.863L4.906 203.726' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.6535,-0.75687,0.75687,-0.6535,5.94711,204.93184)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M25.579 210.522L18.992 203.934' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,-0.7071,0.7071,-0.7071,20.11789,205.06071)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M39.805 209.868L33.369 204.424' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.76352,-0.64569,0.64569,-0.76352,34.58502,205.45287)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M54.032 209.213L47.753 204.873' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.82257,-0.56857,0.56857,-0.82257,49.06342,205.77844)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M68.258 208.559L62.136 205.271' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.88101,-0.473,0.473,-0.88101,63.5392,206.02486)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M82.485 207.904L76.378 205.568' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.93396,-0.3573,0.3573,-0.93396,77.80553,206.11412)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M96.711 207.25L90.596 205.854' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.97491,-0.2224,0.2224,-0.97491,92.0321,206.18199)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M110.937 206.595L104.819 206.144' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99724,-0.07361,0.07361,-0.99724,106.26038,206.25)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M125.164 205.969L119.046 206.421' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.99724,0.07361,-0.07361,-0.99724,120.48674,206.31477)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.101 0L.807 .868L1.57 0L.807-.868Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M139.39 205.315L133.276 206.71' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.97491,0.2224,-0.2224,-0.97491,134.71123,206.38278)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.186 0L.807 .9L1.598 0L.807-.9Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M153.616 204.66L147.51 206.997' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.93396,0.3573,-0.3573,-0.93396,148.93738,206.45065)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.357 0L.807 .964L1.653 0L.807-.964Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M167.843 204.006L161.72 207.293' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.88101,0.473,-0.473,-0.88101,163.12381,206.53992)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M182.069 203.352L175.791 207.692' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.82257,0.56857,-0.56857,-0.82257,177.10075,206.78632)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M196.296 202.697L189.859 208.14' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.76352,0.64569,-0.64569,-0.76352,191.07512,207.1119)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M210.522 202.043L203.934 208.63' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,0.7071,-0.7071,-0.7071,205.06071,207.50404)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M224.464 201.702L218.302 208.839' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.6535,0.75687,-0.75687,-0.6535,219.34268,207.63292)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M11.381 224.776L4.737 218.133' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,-0.7071,0.7071,-0.7071,5.8633,219.25887)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M25.92 224.464L18.783 218.302' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.75687,-0.6535,0.6535,-0.75687,19.98901,219.34268)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M40.431 224.094L32.854 218.51' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.80501,-0.59319,0.59319,-0.80501,34.13603,219.45515)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M54.658 223.439L47.218 218.958' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.8566,-0.51593,0.51593,-0.8566,48.5826,219.78015)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M68.884 222.785L61.576 219.366' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.90576,-0.42374,0.42374,-0.90576,63.01878,220.04094)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M83.111 222.131L75.917 219.733' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.94864,-0.31622,0.31622,-0.94864,77.42816,220.23634)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M97.337 221.476L90.229 220.063' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.98076,-0.19498,0.19498,-0.98076,91.79161,220.3736)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M111.563 220.822L104.502 220.367' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.9979,-0.0642,0.0642,-0.9979,106.09113,220.4697)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M125.79 220.196L118.728 220.65' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.9979,0.0642,-0.0642,-0.9979,120.31749,220.5478)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M140.016 219.541L132.909 220.954' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.98076,0.19498,-0.19498,-0.98076,134.47073,220.6439)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M154.242 218.887L147.049 221.285' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.94864,0.31622,-0.31622,-0.94864,148.56001,220.78116)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M168.469 218.232L161.161 221.652' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.90576,0.42374,-0.42374,-0.90576,162.6034,220.97656)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M182.695 217.578L175.256 222.059' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.8566,0.51593,-0.51593,-0.8566,176.61993,221.23737)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M196.922 216.924L189.344 222.507' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.80501,0.59319,-0.59319,-0.80501,190.62613,221.56236)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M210.863 216.554L203.726 222.716' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.75687,0.6535,-0.6535,-0.75687,204.93184,221.67482)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+<path d='M224.776 216.241L218.133 222.885' fill='none'/>
+<g fill='#111'>
+<g transform='matrix(-0.7071,0.7071,-0.7071,-0.7071,219.25887,221.75864)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M3.556 0L.807 1.039L1.718 0L.807-1.039Z'/>
+ </g>
+ </g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-65.116,167.835)scale(-1,-1)'/>
+<g transform='translate(-6.90968,-4.31665)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-65.116,167.835)scale(-1,-1)'>
+<g stroke='#000' stroke-miterlimit='10' transform='translate(-58.232,163.534)scale(0.996264,-0.996264)'>
+<g fill='#000' stroke='#000'>
+<g stroke-width='0.4'>
+<g stroke-width='0.2'>
+<g fill='#808080' stroke='#808080'>
+<path d='M0 111.675V115.943M28.452 111.675V115.943M56.905 111.675V115.943M85.357 111.675V115.943M142.262 111.675V115.943M170.714 111.675V115.943M199.166 111.675V115.943M227.618 111.675V115.943' fill='none'/>
+</g>
+</g>
+<g stroke-width='0.2'>
+<g fill='#808080' stroke='#808080'>
+<path d='M111.675 0H115.943M111.675 28.452H115.943M111.675 56.905H115.943M111.675 85.357H115.943M111.675 142.262H115.943M111.675 170.714H115.943M111.675 199.166H115.943M111.675 227.618H115.943' fill='none'/>
+</g>
+</g>
+<path d='M0 113.809H223.942' fill='none'/>
+<g transform='translate(221.92787,113.8092)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M5.121 0L.646 1.685L2.114 0L.646-1.685Z'/>
+ </g>
+ </g>
+</g>
+<path d='M113.809 0V223.942' fill='none'/>
+<g transform='matrix(0.0,1.0,-1.0,0.0,113.8092,221.92787)'>
+<g stroke-dasharray='none' stroke-dashoffset='0.0'>
+ <g stroke-linejoin='miter'>
+ <path d='M5.121 0L.646 1.685L2.114 0L.646-1.685Z'/>
+ </g>
+ </g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M-6.91 102.842H6.91V111.475H-6.91Z' stroke='none'/>
+</g>
+<g transform='translate(-5.90968,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-50'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M17.945 102.842H38.959V111.475H17.945Z' stroke='none'/>
+</g>
+<g transform='translate(18.94542,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+<use x='-46.457' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-43.897' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M49.995 102.842H63.814V111.475H49.995Z' stroke='none'/>
+</g>
+<g transform='translate(50.99492,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M74.85 102.842H95.864V111.475H74.85Z' stroke='none'/>
+</g>
+<g transform='translate(75.85002,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-48'/>
+<use x='-46.457' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-43.897' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M135.352 103.675H149.171V111.475H135.352Z' stroke='none'/>
+</g>
+<g transform='translate(136.35182,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-48'/>
+<use x='-53.625' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M167.401 103.675H174.026V111.475H167.401Z' stroke='none'/>
+</g>
+<g transform='translate(168.40132,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M192.256 103.675H206.076V111.475H192.256Z' stroke='none'/>
+</g>
+<g transform='translate(193.25642,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+<use x='-53.625' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M224.306 103.675H230.931V111.475H224.306Z' stroke='none'/>
+</g>
+<g transform='translate(225.30592,104.67517)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-50'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M97.656-4.317H111.475V4.317H97.656Z' stroke='none'/>
+</g>
+<g transform='translate(98.65579,-2.48334)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-50'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M90.461 24.136H111.475V32.769H90.461Z' stroke='none'/>
+</g>
+<g transform='translate(91.4614,25.96896)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+<use x='-46.457' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-43.897' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M97.656 52.588H111.475V61.221H97.656Z' stroke='none'/>
+</g>
+<g transform='translate(98.65579,54.42126)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M90.461 81.04H111.475V89.674H90.461Z' stroke='none'/>
+</g>
+<g transform='translate(91.4614,82.87357)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g0-0'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-48'/>
+<use x='-46.457' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-43.897' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M97.656 138.362H111.475V146.162H97.656Z' stroke='none'/>
+</g>
+<g transform='translate(98.65579,139.36151)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-48'/>
+<use x='-53.625' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M104.85 166.814H111.475V174.614H104.85Z' stroke='none'/>
+</g>
+<g transform='translate(105.85019,167.81381)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M97.656 195.266H111.475V203.066H97.656Z' stroke='none'/>
+</g>
+<g transform='translate(98.65579,196.26611)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-49'/>
+<use x='-53.625' y='163.534' xlink:href='#n6f87a2da-g1-58'/>
+<use x='-51.065' y='163.534' xlink:href='#n6f87a2da-g2-53'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g fill='#fff'>
+<g fill='#fff'>
+<path d='M104.85 223.718H111.475V231.518H104.85Z' stroke='none'/>
+</g>
+<g transform='translate(105.85019,224.71841)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g2-50'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<clipPath id='n6f87a2da-pgfcp2'>
+<path d='M0 0H227.618V227.618H0Z'/> </clipPath>
+<g clip-path='url(#n6f87a2da-pgfcp2)'>
+</g>
+<g transform='translate(231.15138,105.97069)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g3-120'/>
+</g>
+</g>
+</g>
+</g>
+<g transform='translate(105.01463,233.09581)'>
+<g stroke='none' transform='scale(-1.00375,1.00375)translate(-58.232,163.534)scale(-1,-1)'>
+<g fill='#000'>
+<g stroke='none'>
+<use x='-58.232' y='163.534' xlink:href='#n6f87a2da-g3-121'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-napkin-id='eq1'>
+<g fill='#fff'>
+<g stroke='#111'>
+<g stroke-width='0.6'>
+<path d='M115.611 113.811C115.611 114.805 114.805 115.611 113.811 115.611S112.011 114.805 112.011 113.811S112.817 112.011 113.811 112.011S115.611 112.817 115.611 113.811ZM113.811 113.811'/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

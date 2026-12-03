@@ -785,6 +785,7 @@ name = "napkin"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "contourpy" },
     { name = "jsonschema" },
     { name = "lcapy" },
     { name = "mcp" },
@@ -809,6 +810,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "contourpy", specifier = ">=1.2" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "lcapy", specifier = ">=1.26" },
     { name = "mcp", specifier = ">=2.3" },

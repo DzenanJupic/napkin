@@ -506,3 +506,39 @@ history.
   exactly (π/2, π, 3π/2) through SymPy; a plain number gives decimals.
 - **Not covered:** sign charts (Vorzeichentabellen) are a `table`, not a
   number line.
+
+## 2026-12-03: Phase 4: fields and phase portraits
+
+- **One kind, three sources.** `field` takes exactly one of `f: [P, Q]`
+  (any planar field or ODE system x' = P, y' = Q), `charges` (point charges)
+  or `currents` (straight wires across the plane). They share the box, the
+  integrator and the drawing; what differs is where lines start and how they
+  are spaced. *Rejected:* separate kinds per figure type (three docs to read
+  for one idea), a `potential` source (rare in the scripts; `f` with the
+  gradient covers it).
+- **Computed on paper, drawn by TeX.** Paths are integrated in cm inside the
+  figure's box (RK4 on the field's direction, a fixed 0.5 mm step, all
+  starts vectorised in NumPy), so spacing and step are even on the page
+  whatever the axes' units. The result is plain TikZ over a pgfplots axis,
+  compiled like every static figure, and the viewer shows that SVG with
+  clickable ids. *Rejected:* computing in the browser (a second integrator
+  in TypeScript to keep in step), matplotlib's streamplot (raster thinking,
+  no ids, its own look).
+- **Phase portraits are correct by construction.** Equilibria are found by
+  Newton's method from a grid of starts and classified by the Jacobian's
+  eigenvalues (saddle, node, focus, center); a click says kind and λ.
+  Evenly spaced streamlines (matplotlib's cell grid: a line stops where it
+  would come closer than a cell to another) start with each saddle's four
+  separatrices and each node's straight-line directions, so the figure shows
+  the structure, not just a texture. Cells next to a node or focus are free,
+  so lines reach it; a closed orbit is drawn whole or not at all.
+- **Field line density means something.** Point charges send lines in
+  numbers ∝ |q| (one straight to an opposite neighbour) and equipotentials
+  sit at equal steps of potential. B lines are contours of A_z in equal
+  steps, so their density is |B| exactly; the arrowhead of a closed one sits
+  at its bottom, away from the wire's label. Charges are 3D point charges in
+  the plane through them, the textbook picture; line charges are not covered
+  yet.
+- **No sliders.** A field recompiles through TeX in about a second, too slow
+  to follow a slider, so params are constants and the agent changes them
+  with napkin_update.
