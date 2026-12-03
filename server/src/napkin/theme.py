@@ -93,4 +93,6 @@ def _is_hex(value: Any) -> bool:
 
 
 def tex_color(name: str, hex_color: str) -> str:
-    return f"\\definecolor{{{name}}}{{HTML}}{{{hex_color[1:].upper()}}}"
+    """A colour definition for a figure's first lines. The `%` keeps the line end
+    from adding a space before the picture (figures are set in an hbox)."""
+    return f"\\definecolor{{{name}}}{{HTML}}{{{hex_color[1:].upper()}}}%"
