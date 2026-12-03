@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "numberline",
+  "description": "A number line with intervals, unions and points.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "numberline"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "var": {
+      "type": "string",
+      "description": "the axis variable (default x)"
+    },
+    "sets": {
+      "type": "object",
+      "description": "name → interval notation like \"(-1, 3]\", a list of them (a union), or {set, label}",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected interval notation like \"(-1, 3]\", a list of them, or {set, label}",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "minItems": 1
+          },
+          {
+            "type": "object",
+            "properties": {
+              "set": {
+                "type": [
+                  "string",
+                  "array"
+                ],
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "set"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "points": {
+      "type": "object",
+      "description": "name → value (an expression) or {at, label, open}",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "open": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "range": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[from, to] (default: fits the sets and points)"
+    },
+    "ticks": {
+      "description": "a spacing (1, pi/2) or a list of values to label (default: 1-2-5 steps)",
+      "type": [
+        "number",
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

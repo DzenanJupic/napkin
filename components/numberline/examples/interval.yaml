@@ -1,0 +1,8 @@
+kind: numberline
+id: dom
+title: Domain of ln(x - 1)
+var: x
+sets:
+  D: {set: "]1, inf[", label: D}
+points:
+  x0: {at: 2, label: x_0}

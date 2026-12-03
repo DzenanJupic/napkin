@@ -483,3 +483,26 @@ history.
   (13) and the grave (18), and `\ ` is a fixed-width space. Accented Latin-1
   letters go through inputenc (German comments work); anything else is an
   error naming the line, rather than a TeX failure.
+
+## 2026-12-03: Phase 4: number lines
+
+- **Interval notation is the input.** Sets are written as the agent writes
+  them in text: `(-1, 3]`, `[0, inf)`, the German `]a, b[`, unions with `∪`
+  (or `u`, `or`, a list), finite sets `{1, 2}`. Bounds are napkin
+  expressions, so `-sqrt(2)` is placed exactly and labelled `-\sqrt{2}`
+  where no tick says it already. YAML reads a leading `[` as a list, so the
+  doc says to quote; an unquoted `[0, 1]` (a list of two numbers) is taken
+  as the closed interval it looks like. *Rejected:* `{from, to, open}`
+  objects (several times the tokens, and not how anyone writes a set),
+  inequalities like `x > 2` as input (one more parser for what interval
+  notation already says; the agent converts).
+- **One set on the axis, several in rows.** A single set is drawn on the
+  axis itself. Several sets (A, B and their intersection, to explain an
+  inequality) get a labelled row each above the axis with dotted guides
+  down to it, the textbook layout for solving `-1 < x < 3 ∧ x² ≥ 2`. A bound
+  label too close to a tick label drops a line with a dotted leader instead
+  of overlapping.
+- **Tick spacing may be symbolic.** `ticks: pi/2` labels the multiples
+  exactly (π/2, π, 3π/2) through SymPy; a plain number gives decimals.
+- **Not covered:** sign charts (Vorzeichentabellen) are a `table`, not a
+  number line.

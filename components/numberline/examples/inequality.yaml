@@ -1,0 +1,7 @@
+kind: numberline
+id: ineq
+title: "|x - 1| < 2 and x² ≥ 2"
+sets:
+  A: "(-1, 3)"
+  B: "(-inf, -sqrt(2)] ∪ [sqrt(2), inf)"
+  S: "[sqrt(2), 3)"

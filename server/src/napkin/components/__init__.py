@@ -14,6 +14,7 @@ from .digital import Kmap, Table
 from .fsm import Fsm
 from .logic import Logic
 from .math import Math
+from .numberline import NumberLine
 from .phasor import Phasor
 from .pinout import Pinout
 from .plot import Plot
@@ -23,7 +24,7 @@ from .transfer import Bode, Nyquist, Pz, Rlocus
 
 COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
-                        Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code)}
+                        Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine)}
 KINDS = tuple(COMPONENTS)
 
 

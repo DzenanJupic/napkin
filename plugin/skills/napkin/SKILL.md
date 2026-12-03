@@ -27,6 +27,8 @@ click, select, drag and move sliders there; you get that back as text.
   table (step through a run with `active`).
 - Firmware, HDL or scripts under discussion: `code`, with the lines you talk
   about highlighted; move the highlight with `napkin_update` as you go.
+- Inequalities, domains, solution sets: `numberline` in interval notation
+  (`"(-inf, -1) ∪ [2, inf)"`); show A, B and the result as rows.
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

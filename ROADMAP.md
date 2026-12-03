@@ -14,7 +14,7 @@
 
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 `pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates), `fsm`;
-`blockdiagram`, `code`.
+`blockdiagram`, `code`, `numberline`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
@@ -24,7 +24,6 @@ Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 | Field lines, equipotentials | `field` | NumPy → SVG |
 | Signal-flow graphs (Mason), digital filter structures | `blockdiagram` layouts or own kind | computed layout → TikZ |
 | Network graphs, trees | `graph` | TikZ / Graphviz |
-| Number lines, intervals | `numberline` | JSXGraph / TikZ |
 | 3D geometry, coordinate systems | `geo3d` | three.js / tikz-3dplot |
 | Band diagrams, pn junctions | `band` | plot |
 | Smith chart | `smith` | plot |

@@ -61,6 +61,8 @@ EXPECTED_IDS = {
     "blockdiagram/am": {"x", "m1", "s", "ch", "m2", "lp", "y", "c1", "c2"},
     "code/blink": {f"L{n}" for n in range(1, 16)},
     "code/counter": {f"L{n}" for n in range(1, 20)},
+    "numberline/inequality": {"A", "B", "S"},
+    "numberline/interval": {"D", "x0"},
     "fsm/sequence-detector": {"S0", "S1", "S2", "S0-S0", "S0-S1", "S1-S1", "S1-S2", "S2-S0",
                               "S2-S1"},
     "fsm/traffic-light": {"R", "RY", "G", "Y", "R-RY", "RY-G", "G-Y", "Y-R"},

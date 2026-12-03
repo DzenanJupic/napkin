@@ -44,8 +44,9 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PIE"]
-# zip() lengths match by construction; en dashes in user-facing text are intended.
-ignore = ["B905", "RUF001", "RUF003"]
+# zip() lengths match by construction; en dashes and set symbols (∪) in user-facing
+# text and docstrings are intended.
+ignore = ["B905", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501", "RUF043", "SIM117"]
