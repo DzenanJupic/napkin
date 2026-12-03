@@ -1,0 +1,13 @@
+kind: sfg
+id: ccf
+title: Controllable canonical form of (b1 s + b0)/(s² + a1 s + a0)
+branches:
+  U -> v: 1
+  v -> x2: 1/s
+  x2 -> x1: 1/s
+  x1 -> Y: b0
+  x2 -> Y: b1
+  x2 -> v: -a1
+  x1 -> v: -a0
+labels: {U: U(s), Y: Y(s)}
+highlight: [v -> x2 -> v]

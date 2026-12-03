@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sfg",
+  "description": "A signal-flow graph from its branches and their gains; Mason's gain formula is computed.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "sfg"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "branches": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "`x1 -> x2` → the branch gain, an expression like `-H1` or `1/s`",
+      "propertyNames": {
+        "pattern": "^\\s*[A-Za-z0-9_]+\\s*->\\s*[A-Za-z0-9_]+\\s*$",
+        "errorMessage": "write a branch as `x1 -> x2`"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ],
+        "errorMessage": "expected a gain like `G1`, `-H2` or `1/s`"
+      }
+    },
+    "labels": {
+      "type": "object",
+      "description": "node → TeX label (default: the name, `x1` as x_1)",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    },
+    "highlight": {
+      "type": "array",
+      "description": "chains like `x2 -> x3 -> x2` (a loop, a forward path) drawn in the accent colour",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "branches"
+  ],
+  "additionalProperties": false
+}

@@ -10,6 +10,7 @@ dependencies = [
     "jsonschema>=4.23",
     "referencing>=0.35",
     "lcapy>=1.26",
+    "networkx>=3",
     "numpy>=2",
     "contourpy>=1.2",
     "sympy>=1.13",

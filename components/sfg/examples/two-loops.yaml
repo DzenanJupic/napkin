@@ -1,0 +1,14 @@
+kind: sfg
+id: mason
+title: Two loops that do not touch
+branches:
+  R -> x1: 1
+  x1 -> x2: G1
+  x2 -> x3: G2
+  x3 -> x4: G3
+  x4 -> x5: G4
+  x5 -> C: 1
+  x2 -> x1: -H1
+  x4 -> x3: -H2
+  x5 -> x1: -H3
+labels: {R: R(s), C: C(s)}

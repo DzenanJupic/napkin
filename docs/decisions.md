@@ -633,3 +633,28 @@ history.
   outline, which left the box itself dead. A sparse element now gets a box
   for each closed shape up to 96 pt (a body, a dot, an arrowhead) and
   bands only for strokes and large shapes.
+
+## 2026-12-03: Phase 4: signal-flow graphs
+
+- **Its own kind, `sfg`: branches with gains.** `branches` maps `x1 -> x2`
+  (the DOT edge, as in `blockdiagram`) to the gain, an expression. That is
+  how a signal-flow graph is written on paper and all Mason's rule needs.
+  *Rejected:* a `blockdiagram` layout (its boxes carry the gains and sums
+  have signs; in a signal-flow graph nodes are sums and branches carry the
+  gains, so neither spec nor layout carries over).
+- **Mason's gain formula is computed, not just drawn.** Forward paths and
+  loops come from networkx (already installed with Lcapy, now declared),
+  Δ from the sets of mutually non-touching loops, all in SymPy. A click on
+  a node gives its transfer from the input; the last node lists P_k, Δ_k,
+  L_i and Δ, in the order a textbook writes them. Past 24 loops the
+  formula is left out rather than printed for pages.
+- **The textbook layout: one line, arcs above and below.** A depth-first
+  search from the input finds the branches that close loops; the rest is a
+  DAG, ordered by longest path, so forward branches run left to right.
+  Feedback arcs go below, forward branches that skip nodes above, a
+  self-loop on top of its node; arcs on a side stack by span (a self-loop
+  counts as a short one). Arcs are rounded trapezoids, not Bézier curves:
+  a curve rises like a parabola and ran through the gain of the arc under
+  it, while a trapezoid keeps a flat run a label's height above the next
+  and leaves its node more steeply the higher it is, so arcs meeting at a
+  node part. A node's name goes to a side no arc leaves from.

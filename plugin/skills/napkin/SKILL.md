@@ -19,7 +19,9 @@ click, select, drag and move sliders there; you get that back as text.
   for its poles and zeros, `rlocus` for a gain sweep. Write H(s) and let
   napkin compute the curves.
 - A control loop or signal chain: `blockdiagram`. Name the blocks, list the
-  paths (`r -> e -> C -> G -> y`, `y -> e`); napkin lays it out.
+  paths (`r -> e -> C -> G -> y`, `y -> e`); napkin lays it out. Mason's
+  rule: `sfg` with branch gains (`x1 -> x2: G1`); napkin computes the
+  transfer, and `highlight` walks through paths and loops.
 - AC circuits: `phasor` for the phasor diagram. Give the parts, let sums
   (`U: {sum: [UR, UL]}`) close the polygon, mark φ with `angles`.
 - Digital logic: `table` and `kmap` from a boolean expression (napkin finds

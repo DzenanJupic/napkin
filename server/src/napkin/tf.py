@@ -71,6 +71,8 @@ def _printer() -> Any:
                 return f"sqrt({self._print(e.base)})"
             if e.exp == -1:
                 return f"1/{self.parenthesize(e.base, 100)}"
+            if e.exp.is_Integer and e.exp < 0:
+                return f"1/{self.parenthesize(e.base, 100)}^{-e.exp}"
             return f"{self.parenthesize(e.base, 100)}^{self.parenthesize(e.exp, 100)}"
 
         def _print_Float(self, e: Any) -> str:

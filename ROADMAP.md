@@ -15,11 +15,11 @@
 Done: plot panels, log axes, sequences, arrows and arcs; `bode`, `nyquist`,
 `pz`, `rlocus`, `phasor`; `table`, `kmap`, `timing`, `logic` (gates,
 flip-flops, counters, registers), `fsm`; `blockdiagram`, `code`, `numberline`,
-`field`, `geo3d`; transistor stages and small-signal models in `circuit`.
+`field`, `geo3d`, `sfg`; transistor stages and small-signal models in `circuit`.
 
 | Figure type | Component | Engine (to confirm per component) |
 |---|---|---|
-| Signal-flow graphs (Mason), digital filter structures | `blockdiagram` layouts or own kind | computed layout → TikZ |
+| Digital filter structures (FIR, direct forms) | `filter` | computed layout → TikZ |
 | Network graphs, trees | `graph` | TikZ / Graphviz |
 | Band diagrams, pn junctions | `band` | plot |
 | Smith chart | `smith` | plot |
