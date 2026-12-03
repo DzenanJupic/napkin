@@ -1,0 +1,6 @@
+kind: smith
+id: qw
+points: {ZL: 100}
+steps:
+  T: {line: 0.25, z0: 70.7, label: \lambda/4}
+circles: [vswr]

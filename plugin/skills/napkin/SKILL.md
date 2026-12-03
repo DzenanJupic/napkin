@@ -46,6 +46,9 @@ click, select, drag and move sliders there; you get that back as text.
 - Semiconductors: `band` for the band diagram of a doped crystal or a pn
   junction from its dopings (`p`, `n` in cm⁻³), with a `bias` or `T` slider
   and `panels` for charge, field and potential; napkin computes V_bi and w.
+- RF matching and transmission lines: `smith` with the load in Ω and the
+  matching `steps` (line, stub, series or shunt part); napkin computes every
+  move and says when it is matched.
 - A derivation the user should be able to point into: math with `\htmlId`
   on the parts you will talk about.
 - "Which pin…" questions about a supported board: the pinout.

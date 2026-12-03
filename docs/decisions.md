@@ -756,3 +756,33 @@ history.
   data has `panels` is a plot, whatever its kind; the hardcoded list
   (`plot`, `bode`, `phasor`) left `band` blank in the viewer. Also, JSXGraph's
   dash 1 looked solid at 2.5 px, so `dotted` curves now use its round dots.
+
+## 2026-12-03: Phase 4: Smith charts
+
+- **pgfplots' `smithchart` library draws the chart; napkin computes what goes
+  on it.** The grid, its labels and the (r, x) mapping are the library's (TeX
+  Live has it; one `\usepgfplotslibrary` in napkin.sty). Points and paths are
+  computed in the Γ plane and placed with `is smithchart cs`. The static
+  figure is the viewer's figure, with clickable points, steps and circles,
+  like `nyquist`. *Rejected:* the `plot` engine, which has no parametric
+  curves and would redraw the grid as dozens of arcs; a slider for line
+  length (one figure per step is what lecture scripts show).
+- **Matching is a list of steps, each a closed-form map.** A line of the
+  chart's z0 turns Γ by e^(−j4πl/λ); a line of another impedance turns Γ
+  relative to its own impedance (a Möbius map), so a λ/4 transformer draws
+  its own circle and lands on the formula's Z_in. A series element adds to
+  z, a shunt element or stub to y, along t ∈ [0, 1], which is the constant
+  r or g circle for a reactance. Steps follow each other; `from` starts a
+  second solution in the next palette colour. A step's click text gives what
+  it added (Δz, Δy) and where it ends, `matched` within |Γ| < 0.005.
+- **Impedances are written the way engineers write them.** `100 + 50j`,
+  `25 - j40`, `-j30`, `0`, `inf`, in Ω normalized by `z0` (50 by default, 1
+  for normalized exercises); parts as `{L: 10nH}` at `f`. *Rejected:* `{re,
+  im}` mappings as in `phasor` (longer, and not how a load is quoted).
+- **The admittance grid is computed, not mirrored by the library.** Constant
+  g circles and b arcs are sampled in Γ (Γ_y = −Γ_z), drawn dashed and
+  light, so shunt moves are readable without a second axis; r/g target
+  circles are grey, since the accent and the steps' first colour coincide.
+- **Labels avoid the real axis.** A step's label sits on the outside of its
+  bulge, at the first of 50 %, 40 %, 60 %, … along it that is clear of the
+  real axis, where the chart's tick labels are.

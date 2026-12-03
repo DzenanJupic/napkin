@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "smith",
+  "description": "A Smith chart: impedances, matching steps (lines, stubs, series and shunt elements) and circles, all computed.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "smith"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "z0": {
+      "$ref": "#/$defs/real",
+      "description": "the reference impedance in Ω the chart is normalized to (default 50; 1 for normalized values)"
+    },
+    "f": {
+      "$ref": "#/$defs/real",
+      "description": "the frequency, needed for L and C values (`2.4GHz`)"
+    },
+    "points": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "name → impedance in Ω",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/impedance"
+      }
+    },
+    "steps": {
+      "type": "object",
+      "description": "name → one move each, in order, from the first point (or `from`) toward the generator",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "circles": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "`vswr` (the |Γ| circle of the first point), `r1`, `g1`, `r0.5`, …: circles of constant r or g",
+      "items": {
+        "type": "string",
+        "pattern": "^(vswr|[rg][0-9]+(\\.[0-9]+)?)$"
+      }
+    },
+    "admittance": {
+      "type": "boolean",
+      "description": "also draw the admittance grid (dashed), where shunt elements move"
+    }
+  },
+  "required": [
+    "points"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "real": {
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "impedance": {
+      "type": [
+        "number",
+        "string"
+      ],
+      "description": "Ω: `100 + 50j`, `25 - j40`, `0` (short) or `inf` (open)"
+    },
+    "element": {
+      "description": "an impedance in Ω (`-j30`), or a part at `f`: `{L: 10nH}`, `{C: 2pF}`, `{R: 10}`",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/impedance"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "L": {
+              "$ref": "#/$defs/real"
+            },
+            "C": {
+              "$ref": "#/$defs/real"
+            },
+            "R": {
+              "$ref": "#/$defs/real"
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "a length of line in wavelengths, toward the generator (clockwise)"
+        },
+        "series": {
+          "$ref": "#/$defs/element"
+        },
+        "shunt": {
+          "$ref": "#/$defs/element"
+        },
+        "stub": {
+          "enum": [
+            "open",
+            "short"
+          ],
+          "description": "a shunt stub of `length` (λ), open or short at its end"
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "the stub's length in wavelengths"
+        },
+        "z0": {
+          "$ref": "#/$defs/real",
+          "description": "the line's or stub's impedance in Ω (default the chart's)"
+        },
+        "from": {
+          "type": "string",
+          "description": "start at this point or earlier step instead of the step before"
+        },
+        "label": {
+          "type": "string",
+          "description": "TeX math (default: the name)"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

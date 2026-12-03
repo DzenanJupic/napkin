@@ -24,6 +24,7 @@ from .phasor import Phasor
 from .pinout import Pinout
 from .plot import Plot
 from .sfg import SignalFlowGraph
+from .smith import Smith
 from .tikz import Tikz
 from .timing import Timing
 from .transfer import Bode, Nyquist, Pz, Rlocus
@@ -31,7 +32,7 @@ from .transfer import Bode, Nyquist, Pz, Rlocus
 COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
                         Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine,
-                        Field, Geo3d, SignalFlowGraph, Filter, Graph, Band)}
+                        Field, Geo3d, SignalFlowGraph, Filter, Graph, Band, Smith)}
 KINDS = tuple(COMPONENTS)
 
 

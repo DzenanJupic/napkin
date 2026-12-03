@@ -1,0 +1,9 @@
+kind: smith
+id: lmatch
+f: 2.4GHz
+points: {ZL: 10 - 15j}
+steps:
+  L1: {series: {L: 2.32nH}}
+  C1: {shunt: {C: 2.65pF}}
+circles: [g1]
+admittance: true

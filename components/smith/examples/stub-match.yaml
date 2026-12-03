@@ -1,0 +1,8 @@
+kind: smith
+id: stub
+points: {ZL: 100 + 50j}
+steps:
+  d: {line: 0.1988}
+  B: {stub: short, length: 0.125}
+circles: [vswr, g1]
+admittance: true
