@@ -2,18 +2,19 @@
 // it injects `NapkinHost` the way Android's addJavascriptInterface does, blocks
 // every request (the app is offline), hands in a compiled board through
 // `napkin.receive` once the page is ready, and records what the page sends.
-// usage: node embed.mjs PAGE BOARD_JSON STEPS_JSON
+// usage: node embed.mjs PAGE BOARD_JSON STEPS_JSON [QUERY]
 // steps: {"click": sel} {"slider": [block, param, fraction]} {"screenshot": path}
-// prints {log, snapshot, requests, errors} as JSON.
+// QUERY: page options, e.g. "?bg=transparent".
+// prints {log, snapshot, background, requests, errors} as JSON.
 import { createRequire } from 'module';
 import { readFileSync } from 'fs';
 import { pathToFileURL } from 'url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const [, , pagePath, boardPath, stepsJson] = process.argv;
+const [, , pagePath, boardPath, stepsJson, query = ''] = process.argv;
 const steps = JSON.parse(stepsJson);
 const board = readFileSync(boardPath, 'utf8');
-const pageUrl = pathToFileURL(pagePath).href;
+const pageUrl = pathToFileURL(pagePath).href + query;
 
 const browser = await chromium.launch();
 try {
@@ -50,7 +51,8 @@ try {
   }
   const log = await page.evaluate(() => window.hostLog);
   const snapshot = await page.evaluate(() => window.napkin.snapshot());
-  console.log(JSON.stringify({ log, snapshot, requests, errors }));
+  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  console.log(JSON.stringify({ log, snapshot, background, requests, errors }));
 } finally {
   await browser.close();
 }

@@ -111,7 +111,9 @@ webView.addJavascriptInterface(object {
         // {"t":"ready"}: hand in a board; {"t":"select","ids":[…],"text":"…"}: context
     }
 }, "NapkinHost")
-webView.loadUrl("file:///android_asset/napkin/napkin-embed.html")
+webView.setBackgroundColor(Color.TRANSPARENT)
+webView.loadUrl("file:///android_asset/napkin/napkin-embed.html?bg=transparent&pad=0")
+// {"t":"size","h":…}: the board's height in dp, to size the WebView inline
 // after "ready", on the main thread; the board is JSON text:
 webView.evaluateJavascript("napkin.receive(${JSONObject.quote(board)})", null)
 ```

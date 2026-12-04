@@ -133,7 +133,8 @@ async def test_inline_view_in_an_mcp_apps_host(runtime, tmp_path):
 async def test_embed_page_offline_in_an_app(runtime, tmp_path):
     """An Android app shows a board compiled ahead of time in its own copy of
     the renderer: no network, and what the user does reaches the app's
-    NapkinHost as viewer messages, the selection already in words."""
+    NapkinHost as viewer messages, the selection already in words. The page
+    takes the app's background and reports its height, to be shown inline."""
     plot = (paths.components_dir() / "plot" / "examples" / "rc-charging.yaml").read_text()
     await runtime.session.show(f"```pinout\nid: esp\npart: esp32-c3-supermini\n```\n\n"
                                f"```plot\n{plot}```\n")
@@ -143,12 +144,15 @@ async def test_embed_page_offline_in_an_app(runtime, tmp_path):
              {"screenshot": str(tmp_path / "embed.png")}]
     out = subprocess.run(["node", str(DRIVER.with_name("embed.mjs")),
                           str(paths.renderer_dir() / "napkin-embed.html"), str(board),
-                          json.dumps(steps)], check=True, capture_output=True, text=True,
-                         timeout=120)
+                          json.dumps(steps), "?bg=transparent&pad=0"],
+                         check=True, capture_output=True, text=True, timeout=120)
     report = json.loads(out.stdout)
     assert report["errors"] == [] and report["requests"] == []  # works offline
+    assert report["background"] == "rgba(0, 0, 0, 0)"
     log = report["log"]
     assert log[0] == {"t": "ready"}
+    heights = [m["h"] for m in log if m["t"] == "size"]
+    assert heights[-1] > 400 and heights[-1] > heights[0]  # grew with the board and the pin's info
     assert {m["id"]: m["error"] for m in log if m["t"] == "rendered"} == {"esp": None, "rc": None}
     (select,) = [m for m in log if m["t"] == "select"]
     assert select["ids"] == ["esp/GPIO9"] and select["text"].startswith("esp/GPIO9: strapping pin")

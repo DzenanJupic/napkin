@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../src/index';
-import { hostSender, startEmbed, type HostMessage } from '../src/embed';
+import { applyPageOptions, hostSender, startEmbed, type HostMessage } from '../src/embed';
 import type { BlockItem } from '../src/types';
 import type { NapkinView } from '../src/view';
 
@@ -74,5 +74,20 @@ describe('startEmbed', () => {
     const view = document.querySelector('napkin-view') as NapkinView;
     const embed = startEmbed(view, { items: [block('x')] });
     expect(embed.snapshot().items.map((i) => i.id)).toEqual(['x']);
+  });
+});
+
+describe('applyPageOptions', () => {
+  it('sets the background around the cards and their margin from the query string', () => {
+    applyPageOptions('?bg=transparent&pad=0');
+    expect(document.documentElement.style.background).toBe('transparent');
+    expect(document.body.style.background).toBe('transparent');
+    expect(document.body.style.padding).toBe('0px');
+  });
+
+  it('leaves the page alone without options', () => {
+    document.body.removeAttribute('style');
+    applyPageOptions('');
+    expect(document.body.getAttribute('style')).toBeNull();
   });
 });

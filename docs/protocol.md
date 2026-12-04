@@ -56,8 +56,14 @@ ahead of time is a `board` message: `napkin render doc.md -o doc.json`, or
 | app → page | `napkin.receive(msg)`, an object or JSON text (`evaluateJavascript`); in a frame, a `{napkin: msg}` message; with `addWebMessageListener`, a reply |
 | app ← page, on demand | `napkin.snapshot()`: the board as shown, a `board` message without `t` |
 
-The page sends `{"t": "ready"}` once it can take messages. A `select`
-carries `text`, the selection in napkin_state's words
+The page sends `{"t": "ready"}` once it can take messages, then
+`{"t": "size", "h": 612}` whenever its height changes (CSS px, which are dp
+in a WebView), so an app can show the board inline at full height. A
+`select` carries `text`, the selection in napkin_state's words
 (`esp/GPIO9: strapping pin …`), for an app that passes it to the agent
 itself. `ask` is not sent: the app has its own chat input. HTML exports
 start the same way, so an exported page in a WebView reports too.
+
+The query string sets the page around the cards: `bg`, a CSS colour
+(`?bg=transparent` lets a dark app show through), and `pad`, the margin
+(`?pad=0`). The figures stay black on white cards, as in print.
