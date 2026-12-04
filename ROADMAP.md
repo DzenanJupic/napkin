@@ -17,8 +17,9 @@
 Embedding is done: apps ship one offline page and feed it compiled boards
 ([docs/hosts.md](docs/hosts.md#an-app-offline-the-embed-page)).
 
-- [ ] Publish to PyPI and npm (package names to pick, since `napkin` is taken
-      on both) and make the repo public.
+- [ ] Make the repository public. Distribution is GitHub only: a clone for
+      the plugin and local use, the Dockerfile for the remote server, and
+      the embed page from the web build. No PyPI or npm packages.
 
 ## Open decisions (not covered by a spike yet)
 

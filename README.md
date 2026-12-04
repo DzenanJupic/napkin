@@ -36,10 +36,15 @@ in the chat. Apps can embed the renderer as one offline page
 ## Try it with Claude Code
 
 Needs Python ≥ 3.12 with [uv](https://docs.astral.sh/uv/), Node ≥ 22, and
-TeX Live with circuitikz, pgfplots, mylatexformat and dvisvgm.
+TeX Live with circuitikz, pgfplots, mylatexformat and dvisvgm. napkin comes
+from GitHub only (no PyPI or npm package), so clone it and build the viewer:
 
 ```bash
-cd web && npm ci && npm run build
+git clone https://github.com/DzenanJupic/napkin
+```
+
+```bash
+cd napkin/web && npm ci && npm run build
 ```
 
 Then install the plugin. Set its `checkout` option to this clone when

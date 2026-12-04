@@ -12,9 +12,9 @@ pairing. A client that knows none of them still gets all five tools.
 ```
 
 The plugin starts `napkin serve` (MCP on stdio, viewer on
-`localhost:8765`). Until napkin is on PyPI, set its `checkout` option to a
-clone of this repo with the viewer built (`cd web && npm ci && npm run
-build`). It needs uv and TeX Live (see the README).
+`localhost:8765`). napkin is distributed through GitHub only, so set its
+`checkout` option to a clone of this repo with the viewer built (`cd web &&
+npm ci && npm run build`). It needs uv and TeX Live (see the README).
 
 - **Prompt hook:** before each message, `napkin_state(hook=true)` runs.
   When the selection changed, it rides along with the message as

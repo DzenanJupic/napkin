@@ -883,3 +883,12 @@ history.
   command.** It is the session's `board` message: `napkin render doc.md -o
   doc.json` locally, `napkin_export` remotely. *Rejected:* `napkin
   compile`, which would duplicate `render`'s loading and error reporting.
+
+## 2026-12-04: Distribution: GitHub only
+
+- **napkin ships from its repository, not from package registries.** The
+  plugin runs a clone (its `checkout` option), the remote server is built
+  from the Dockerfile, and apps take `napkin-embed.html` from the web
+  build. *Rejected for now:* PyPI and npm packages. `napkin` is taken on
+  both, and a wheel alone would not help: the server needs TeX Live and the
+  built viewer next to it, which the clone and the image already provide.
