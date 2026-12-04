@@ -152,7 +152,8 @@ async def test_embed_page_offline_in_an_app(runtime, tmp_path):
     log = report["log"]
     assert log[0] == {"t": "ready"}
     heights = [m["h"] for m in log if m["t"] == "size"]
-    assert heights[-1] > 400 and heights[-1] > heights[0]  # grew with the board and the pin's info
+    assert heights[0] == 0  # empty until the board arrives
+    assert heights[-1] > 400 and heights[-1] > heights[1]  # grew with the board and the pin's info
     assert {m["id"]: m["error"] for m in log if m["t"] == "rendered"} == {"esp": None, "rc": None}
     (select,) = [m for m in log if m["t"] == "select"]
     assert select["ids"] == ["esp/GPIO9"] and select["text"].startswith("esp/GPIO9: strapping pin")

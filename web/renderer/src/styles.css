@@ -327,6 +327,12 @@ napkin-view .nk-empty {
   padding: 48px 16px;
 }
 
+/* `empty-text=""` (the embed page): no placeholder, so a host sizing the
+   page to its content doesn't see a height before the board arrives. */
+napkin-view .nk-empty:empty {
+  display: none;
+}
+
 /* The MCP App bar below the figures: selection, question box, link out. */
 .nk-app-bar {
   display: flex;
