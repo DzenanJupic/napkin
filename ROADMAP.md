@@ -14,8 +14,9 @@
 
 ## Phase 5: Embedding and release
 
-- [ ] Android WebView embedding with a bundled renderer and pre-compiled
-      blocks, so it works offline.
+Embedding is done: apps ship one offline page and feed it compiled boards
+([docs/hosts.md](docs/hosts.md#an-app-offline-the-embed-page)).
+
 - [ ] Publish to PyPI and npm (package names to pick, since `napkin` is taken
       on both) and make the repo public.
 

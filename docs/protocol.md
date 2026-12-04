@@ -38,3 +38,26 @@ browser's own drawing, with an `info` entry keyed by that id.
 
 The server turns these into `napkin_state` text. Consecutive selections and
 moves of the same slider coalesce, so the agent reads one line per gesture.
+
+## In an app: the embed page
+
+`web/renderer/dist/napkin-embed.html` (from `npm run build`) is the
+renderer as one self-contained page, made to ship inside an app and work
+offline. The app speaks this same protocol in place of the server: it hands
+in server messages and gets the viewer messages back. A board compiled
+ahead of time is a `board` message: `napkin render doc.md -o doc.json`, or
+`napkin_export` with `format: json`.
+
+| Direction | How |
+|---|---|
+| page → app, Android | `window.NapkinHost.postMessage(json)`: `addJavascriptInterface` or `addWebMessageListener` |
+| page → app, iOS | `webkit.messageHandlers.napkin.postMessage(json)` |
+| page → frame parent | `parent.postMessage({napkin: msg}, "*")` |
+| app → page | `napkin.receive(msg)`, an object or JSON text (`evaluateJavascript`); in a frame, a `{napkin: msg}` message; with `addWebMessageListener`, a reply |
+| app ← page, on demand | `napkin.snapshot()`: the board as shown, a `board` message without `t` |
+
+The page sends `{"t": "ready"}` once it can take messages. A `select`
+carries `text`, the selection in napkin_state's words
+(`esp/GPIO9: strapping pin …`), for an app that passes it to the agent
+itself. `ask` is not sent: the app has its own chat input. HTML exports
+start the same way, so an exported page in a WebView reports too.

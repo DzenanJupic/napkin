@@ -6,7 +6,7 @@
 // an app-only tool, so the side window and napkin_state see it too.
 
 import type { NapkinView } from './view';
-import type { Board, BlockItem } from './types';
+import type { Board } from './types';
 
 const PROTOCOL = '2026-01-26';
 const META = 'napkin/view';
@@ -29,7 +29,6 @@ export class McpApp {
   private pending = new Map<number, Pending>();
   private capabilities: Json = {};
   private url: string | null = null;
-  private items = new Map<string, BlockItem>();
   private readonly selectionLine: HTMLElement;
   private readonly askForm: HTMLFormElement;
   private readonly openLink: HTMLButtonElement;
@@ -94,10 +93,10 @@ export class McpApp {
         void this.showResult(msg.params);
         break;
       case 'ui/notifications/tool-input':
-        if (!this.items.size) this.view.setAttribute('empty-text', 'Drawing…');
+        if (!this.shown()) this.view.setAttribute('empty-text', 'Drawing…');
         break;
       case 'ui/notifications/tool-cancelled':
-        if (!this.items.size) this.showText('Cancelled.');
+        if (!this.shown()) this.showText('Cancelled.');
         break;
       case 'ui/resource-teardown':
         break;
@@ -127,8 +126,6 @@ export class McpApp {
       this.showText(text || 'Nothing to show.');
       return;
     }
-    this.items.clear();
-    for (const item of board.items) if (item.kind !== 'prose') this.items.set(item.id, item as BlockItem);
     this.view.load(board);
     this.url = board.url ?? null;
     this.openLink.hidden = !(this.url && this.capabilities.openLinks);
@@ -148,7 +145,7 @@ export class McpApp {
       this.showSelection(ids);
       this.event({ t: 'select', ids });
       if (this.capabilities.updateModelContext) {
-        const text = ids.length ? `The user selected in the napkin figure: ${this.describe(ids)}` : 'The user cleared the napkin selection.';
+        const text = ids.length ? `The user selected in the napkin figure: ${this.view.describe(ids)}` : 'The user cleared the napkin selection.';
         this.request('ui/update-model-context', { content: [{ type: 'text', text }] }).catch(() => undefined);
       }
     });
@@ -161,7 +158,7 @@ export class McpApp {
       const question = input.value.trim();
       if (!question) return;
       const selection = this.view.getSelection();
-      const text = selection.length ? `${question}\n(selected in napkin: ${this.describe(selection)})` : question;
+      const text = selection.length ? `${question}\n(selected in napkin: ${this.view.describe(selection)})` : question;
       this.request('ui/message', { role: 'user', content: [{ type: 'text', text }] })
         .then(() => (input.value = ''))
         .catch(() => undefined);
@@ -171,15 +168,9 @@ export class McpApp {
     });
   }
 
-  /** `esp/GPIO9: strapping pin …; esp/GPIO8: …`, like napkin_state. */
-  describe(ids: string[]): string {
-    return ids
-      .map((ref) => {
-        const [block, element] = [ref.slice(0, ref.indexOf('/')), ref.slice(ref.indexOf('/') + 1)];
-        const summary = this.items.get(block)?.info?.[element]?.summary;
-        return summary ? `${ref}: ${summary}` : ref;
-      })
-      .join('; ');
+  /** Whether blocks are shown (not just a message). */
+  private shown(): boolean {
+    return this.view.snapshot().items.length > 0;
   }
 
   private showSelection(ids: string[]): void {

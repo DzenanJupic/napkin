@@ -155,8 +155,9 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
     async def napkin_export(ctx: Context, target: str = "board", format: str = "svg",
                             path: str | None = None) -> str:
         """Export a block (by id) or the whole `board` as svg, png, pdf, html
-        (self-contained, interactive) or md (the document source). Writes to
-        `path` if given, else returns a URL. Returns the path or URL."""
+        (self-contained, interactive), json (compiled, for apps that show it
+        offline) or md (the document source). Writes to `path` if given, else
+        returns a URL. Returns the path or URL."""
         if format not in FORMATS:
             return f"error: unknown format `{format}` (formats: {', '.join(FORMATS)})"
         if path is not None and not local_files:

@@ -857,3 +857,29 @@ history.
   documenting that ticks stay put, which leaves a `τ` tick beside a moved
   `x: tau` helper line, and re-rendering the plot on the server per move,
   which costs a round trip and doesn't work offline.
+
+## 2026-12-04: Phase 5: an embed page for apps, offline
+
+- **An app speaks the viewer protocol in the server's place.** The embed
+  page (`web/renderer/src/embed.ts`) takes server messages and sends viewer
+  messages, so an app relays the server's WebSocket when online and replays
+  a saved `board` message offline, with the same code. Additions are
+  small: `{"t": "ready"}`, a selection's `text` (as napkin_state words it,
+  for apps that hand context to the agent themselves) and `snapshot()`.
+  The viewer and the page share the glue (`protocol.ts`). *Rejected:* an
+  API of its own for apps, and a page that dials the server itself (the
+  app could then neither save boards nor see the selection).
+- **Channels by what the host injects:** `NapkinHost.postMessage(json)` is
+  what both Android mechanisms (`addJavascriptInterface`,
+  `addWebMessageListener`) give a page; iOS has `webkit.messageHandlers`;
+  a frame gets `postMessage`. HTML exports start through the same adapter,
+  so an exported page in a WebView reports as well.
+- **One file in the app:** `napkin-embed.html` inlines the standalone
+  bundle and its CSS (KaTeX fonts as data URIs), 1.9 MB, written by the
+  renderer build. *Rejected:* the PWA viewer from the server's origin with a
+  service worker, whose cache the system may evict and which keeps the
+  boards on the server. The bridge's online WebView stays as it was.
+- **Compiled boards are an export format (`json`), not a new tool or
+  command.** It is the session's `board` message: `napkin render doc.md -o
+  doc.json` locally, `napkin_export` remotely. *Rejected:* `napkin
+  compile`, which would duplicate `render`'s loading and error reporting.

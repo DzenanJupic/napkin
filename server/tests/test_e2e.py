@@ -130,6 +130,33 @@ async def test_inline_view_in_an_mcp_apps_host(runtime, tmp_path):
         "what's special about this one?\n(selected in napkin: esp/GPIO9: strapping pin")
 
 
+async def test_embed_page_offline_in_an_app(runtime, tmp_path):
+    """An Android app shows a board compiled ahead of time in its own copy of
+    the renderer: no network, and what the user does reaches the app's
+    NapkinHost as viewer messages, the selection already in words."""
+    plot = (paths.components_dir() / "plot" / "examples" / "rc-charging.yaml").read_text()
+    await runtime.session.show(f"```pinout\nid: esp\npart: esp32-c3-supermini\n```\n\n"
+                               f"```plot\n{plot}```\n")
+    board = tmp_path / "board.json"
+    await runtime.exporter.export(runtime.session, "board", "json", str(board))
+    steps = [{"click": '[data-napkin-id="GPIO9"]'}, {"slider": ["rc", "tau", 1.0]},
+             {"screenshot": str(tmp_path / "embed.png")}]
+    out = subprocess.run(["node", str(DRIVER.with_name("embed.mjs")),
+                          str(paths.renderer_dir() / "napkin-embed.html"), str(board),
+                          json.dumps(steps)], check=True, capture_output=True, text=True,
+                         timeout=120)
+    report = json.loads(out.stdout)
+    assert report["errors"] == [] and report["requests"] == []  # works offline
+    log = report["log"]
+    assert log[0] == {"t": "ready"}
+    assert {m["id"]: m["error"] for m in log if m["t"] == "rendered"} == {"esp": None, "rc": None}
+    (select,) = [m for m in log if m["t"] == "select"]
+    assert select["ids"] == ["esp/GPIO9"] and select["text"].startswith("esp/GPIO9: strapping pin")
+    assert {"t": "param", "block": "rc", "name": "tau", "value": 0.002} in log
+    assert [i["id"] for i in report["snapshot"]["items"]] == ["esp", "rc"]
+    assert report["snapshot"]["selection"] == ["esp/GPIO9"]
+
+
 async def test_viewer_questions_arrive_as_channel_messages(tmp_path):
     """Claude Code channel: a question typed in the viewer is pushed to the
     client as notifications/claude/channel, with the selection attached."""

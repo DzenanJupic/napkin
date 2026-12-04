@@ -108,6 +108,26 @@ export class NapkinView extends HTMLElement {
     return [...this.selection];
   }
 
+  /** The board as shown, in order: what `load` takes back, e.g. to save for offline. */
+  snapshot(): Board {
+    const items = [...this.children]
+      .filter((c): c is HTMLElement => c.classList.contains('nk-item'))
+      .map((section) => this.entries.get(section.dataset.block!)!.item);
+    return { items, theme: this.theme, selection: this.getSelection() };
+  }
+
+  /** `esp/GPIO9: strapping pin …; esp/GPIO8: …`, as napkin_state words a selection. */
+  describe(ids: string[]): string {
+    return ids
+      .map((ref) => {
+        const slash = ref.indexOf('/');
+        const item = this.entries.get(ref.slice(0, slash))?.item as BlockItem | undefined;
+        const summary = item?.info?.[ref.slice(slash + 1)]?.summary;
+        return summary ? `${ref}: ${summary}` : ref;
+      })
+      .join('; ');
+  }
+
   private create(item: Item): Entry {
     const section = document.createElement('section');
     section.className = `nk-item nk-${item.kind}`;

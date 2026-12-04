@@ -29,7 +29,9 @@ self-contained HTML and PDF.
 [examples/trigonometrie.md](examples/trigonometrie.md) rebuilds a lecture
 chapter's figures. It runs locally beside Claude Code (as a plugin) or any MCP
 client, and as a self-hosted server for claude.ai, where figures render inline
-in the chat. See [ROADMAP.md](ROADMAP.md).
+in the chat. Apps can embed the renderer as one offline page
+([docs/hosts.md](docs/hosts.md#an-app-offline-the-embed-page)). See
+[ROADMAP.md](ROADMAP.md).
 
 ## Try it with Claude Code
 

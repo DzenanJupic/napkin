@@ -86,6 +86,36 @@ the app shows the board next to its chat:
    ```
 3. Taps in the WebView reach the agent through `napkin_state`.
 
+### An app, offline: the embed page
+
+The app ships `napkin-embed.html` (one file, 1.9 MB: renderer, styles and
+fonts) and feeds it compiled boards; see
+[protocol.md](protocol.md#in-an-app-the-embed-page). Boards stay
+interactive (clicks, info, plot sliders) without a network.
+
+- **Saving:** a board as JSON (`napkin_export` with `format: json`, then
+  fetch the URL), or whatever the page shows (`napkin.snapshot()`).
+- **Online:** relay the board's WebSocket (`/ws?s=<token>`, the token from
+  `/api/board`) between the server and the page, so taps reach
+  `napkin_state` as from any viewer.
+- **Context:** a selection arrives with its text, so the app can attach it
+  to the user's next message, as the Claude Code prompt hook does.
+
+On Android:
+
+```kotlin
+webView.settings.javaScriptEnabled = true
+webView.addJavascriptInterface(object {
+    @JavascriptInterface  // runs on a background thread
+    fun postMessage(json: String) {
+        // {"t":"ready"}: hand in a board; {"t":"select","ids":[…],"text":"…"}: context
+    }
+}, "NapkinHost")
+webView.loadUrl("file:///android_asset/napkin/napkin-embed.html")
+// after "ready", on the main thread; the board is JSON text:
+webView.evaluateJavascript("napkin.receive(${JSONObject.quote(board)})", null)
+```
+
 ### HTTP endpoints
 
 | Path | Auth | Does |

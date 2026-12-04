@@ -77,7 +77,7 @@ agent ─MCP (stdio | streamable HTTP)─▶ server (Python) ─WebSocket─▶ 
 | `napkin_update` | merge-patch one block (move a slider, highlight a pin) |
 | `napkin_state` | what the user clicked, selected, dragged or asked since the last call |
 | `napkin_catalog` | no argument: one line per kind; with a kind: its `doc.md` |
-| `napkin_export` | block or document → SVG/PNG/HTML/PDF; returns a path or URL |
+| `napkin_export` | block or document → SVG/PNG/HTML/PDF (or JSON for apps); returns a path or URL |
 
 ### Feedback to the agent, per host
 

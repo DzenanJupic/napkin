@@ -1,13 +1,12 @@
 // The viewer's WebSocket, reconnecting with backoff. The server answers every
 // (re)connect with a full board snapshot, so nothing needs replaying.
 
+import type { ServerMessage, ViewerMessage } from '@napkin/renderer';
+
 export type ConnectionState = 'connecting' | 'open' | 'closed' | 'refused';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Message = any;
-
 interface Handlers {
-  message(msg: Message): void;
+  message(msg: ServerMessage): void;
   state(state: ConnectionState): void;
 }
 
@@ -22,7 +21,7 @@ export class Connection {
     this.connect();
   }
 
-  send(message: Message): void {
+  send(message: ViewerMessage): void {
     const text = JSON.stringify(message);
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(text);
     else this.queue.push(text);

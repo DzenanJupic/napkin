@@ -1,0 +1,56 @@
+// A native app in headless Chromium, for end-to-end tests of the embed page:
+// it injects `NapkinHost` the way Android's addJavascriptInterface does, blocks
+// every request (the app is offline), hands in a compiled board through
+// `napkin.receive` once the page is ready, and records what the page sends.
+// usage: node embed.mjs PAGE BOARD_JSON STEPS_JSON
+// steps: {"click": sel} {"slider": [block, param, fraction]} {"screenshot": path}
+// prints {log, snapshot, requests, errors} as JSON.
+import { createRequire } from 'module';
+import { readFileSync } from 'fs';
+import { pathToFileURL } from 'url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const [, , pagePath, boardPath, stepsJson] = process.argv;
+const steps = JSON.parse(stepsJson);
+const board = readFileSync(boardPath, 'utf8');
+const pageUrl = pathToFileURL(pagePath).href;
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 760, height: 900 } });
+  const errors = [];
+  const requests = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/*', (r) => {
+    if (r.request().url() === pageUrl) return r.continue();
+    requests.push(r.request().url());
+    return r.abort();
+  });
+  await page.addInitScript(() => {
+    window.hostLog = [];
+    window.NapkinHost = { postMessage: (json) => window.hostLog.push(JSON.parse(json)) };
+  });
+  await page.goto(pageUrl);
+  await page.waitForFunction(() => window.hostLog.some((m) => m.t === 'ready'));
+  await page.evaluate((json) => window.napkin.receive(json), board); // as evaluateJavascript would
+  await page.locator('.nk-item').first().waitFor();
+  for (const step of steps) {
+    if (step.click) await page.locator(step.click).first().click();
+    if (step.slider) {
+      const [block, param, fraction] = step.slider;
+      const input = page.locator(`[data-block="${block}"] .nk-param[data-napkin-id="${param}"] input`);
+      await input.evaluate((el, f) => {
+        el.value = String(Number(el.min) + f * (Number(el.max) - Number(el.min)));
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, fraction);
+    }
+    if (step.screenshot) await page.screenshot({ path: step.screenshot, fullPage: true });
+    await page.waitForTimeout(100);
+  }
+  const log = await page.evaluate(() => window.hostLog);
+  const snapshot = await page.evaluate(() => window.napkin.snapshot());
+  console.log(JSON.stringify({ log, snapshot, requests, errors }));
+} finally {
+  await browser.close();
+}

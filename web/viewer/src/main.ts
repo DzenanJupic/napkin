@@ -4,7 +4,7 @@
 import 'katex/dist/katex.css';
 import '@napkin/renderer/src/styles.css';
 import '@napkin/renderer';
-import type { NapkinView } from '@napkin/renderer';
+import { apply, forward, type NapkinView } from '@napkin/renderer';
 import './viewer.css';
 import { Connection } from './connection';
 
@@ -46,23 +46,8 @@ if (!session) {
 } else {
   const connection = new Connection(session, {
     message(msg) {
-      switch (msg.t) {
-        case 'board':
-          board.load(msg);
-          showSelection(board.getSelection());
-          break;
-        case 'upsert':
-          board.upsert(msg.item, msg.index);
-          break;
-        case 'remove':
-          board.removeItem(msg.id);
-          showSelection(board.getSelection());
-          break;
-        case 'select':
-          board.setSelection(msg.ids);
-          showSelection(msg.ids);
-          break;
-      }
+      apply(board, msg);
+      showSelection(board.getSelection());
     },
     state(state) {
       status.dataset.state = state;
@@ -70,14 +55,8 @@ if (!session) {
     },
   });
 
-  board.addEventListener('napkin-select', (e) => {
-    const { ids } = (e as CustomEvent<{ ids: string[] }>).detail;
-    showSelection(ids);
-    connection.send({ t: 'select', ids });
-  });
-  for (const type of ['param', 'probe', 'rendered'] as const) {
-    board.addEventListener(`napkin-${type}`, (e) => connection.send({ t: type, ...(e as CustomEvent).detail }));
-  }
+  forward(board, (msg) => connection.send(msg));
+  board.addEventListener('napkin-select', () => showSelection(board.getSelection()));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = question.value.trim();

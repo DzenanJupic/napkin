@@ -1,5 +1,7 @@
 """The five tools, called through a real MCP client (in process)."""
 
+import json
+
 import pytest
 from mcp import Client
 
@@ -43,12 +45,17 @@ async def test_show_state_update_export(mcp, runtime, tmp_path):
         exported = text(await client.call_tool(
             "napkin_export", {"target": "esp", "format": "svg", "path": str(out)}))
         assert exported == f"saved: {out}" and "data-napkin-id='GPIO9'" in out.read_text()
+        compiled = tmp_path / "esp.json"
+        await client.call_tool("napkin_export", {"target": "esp", "format": "json",
+                                                 "path": str(compiled)})
+        board = json.loads(compiled.read_text())  # what an app replays offline
+        assert board["t"] == "board" and [i["id"] for i in board["items"]] == ["esp"]
+        assert "data-napkin-id='GPIO9'" in board["items"][0]["svg"]
+        assert board["items"][0]["info"]["GPIO9"]["summary"].startswith("strapping pin")
 
 
 
 async def test_prompt_hook_attaches_only_changes(mcp, runtime):
-    import json
-
     async with Client(mcp) as client:
         await client.call_tool("napkin_show", {"spec": "kind: pinout\nid: esp\npart: esp32-c3-supermini"})
         assert text(await client.call_tool("napkin_state", {"hook": True})) == ""
