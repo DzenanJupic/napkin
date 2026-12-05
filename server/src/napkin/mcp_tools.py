@@ -13,7 +13,7 @@ from mcp.server.mcpserver import Context, MCPServer
 
 from .auth import KeyAuth
 from .claude_code import CHANNEL_INSTRUCTIONS, prompt_context
-from .components import KINDS, doc, document_doc, document_summary, summary
+from .components import KINDS, catalog, summary
 from .export import FORMATS, Exporter
 from .mcpapp import VIEW_URI, AppView, hide_app_tools, view_meta
 from .session import Session
@@ -139,17 +139,7 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
     def napkin_catalog(ctx: Context, kind: str | None = None) -> str:
         """Without `kind`: one line per block kind. With `kind`: its fields
         and an example. `document`: the document format and themes."""
-        if kind is None:
-            return "\n".join([*(f"{k}: {summary(k)}" for k in KINDS),
-                              f"document: {document_summary()}"])
-        if kind == "document":
-            return document_doc()
-        if kind not in KINDS:
-            return f"error: unknown kind `{kind}` (kinds: {', '.join(KINDS)}, or document)"
-        text = doc(kind)
-        if kind == "pinout":
-            text += "\nParts: " + ", ".join(session(ctx).env.parts.names()) + "\n"
-        return text
+        return catalog(kind, session(ctx).env.parts.names() if kind == "pinout" else [])
 
     @mcp.tool(structured_output=False)
     async def napkin_export(ctx: Context, target: str = "board", format: str = "svg",

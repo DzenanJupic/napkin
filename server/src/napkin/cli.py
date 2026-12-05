@@ -1,4 +1,5 @@
-"""`napkin`: serve (MCP over stdio or HTTP, plus the viewer), render or check a document."""
+"""`napkin`: serve (MCP over stdio or HTTP, plus the viewer), render or check a document,
+look up the block kinds."""
 
 from __future__ import annotations
 
@@ -9,8 +10,10 @@ import sys
 from pathlib import Path
 
 from .app import DEFAULT_PORT, configure_logging, make_env, make_runtime, serve, serve_remote
+from .components import catalog
 from .export import FORMATS
 from .pairing import LOCAL_ONLY, pick, qr_text, running
+from .parts import PartLibrary
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,9 +42,15 @@ def main(argv: list[str] | None = None) -> int:
     p_render.add_argument("input", type=Path)
     p_render.add_argument("-o", "--output", type=Path)
     p_render.add_argument("-f", "--format", choices=FORMATS)
+    p_render.add_argument("--figures", action="store_true",
+                          help="only the figures, without the prose; a PDF gets one page per "
+                               "figure, cropped to it (for \\includegraphics[page=n] in LaTeX)")
 
     p_check = sub.add_parser("check", help="validate a napkin document")
     p_check.add_argument("input", type=Path)
+
+    p_catalog = sub.add_parser("catalog", help="the block kinds, or one kind's fields and example")
+    p_catalog.add_argument("kind", nargs="?", help="a kind, or `document` for the document format")
 
     sub.add_parser("pair", help="show the viewer link of the running local server as a QR code")
 
@@ -55,13 +64,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "pair":
         return _pair()
+    if args.command == "catalog":
+        text = catalog(args.kind, PartLibrary().names())
+        print(text.rstrip("\n"))
+        return 1 if text.startswith("error") else 0
     configure_logging()
     if args.command == "render":
         fmt = args.format or (args.output.suffix.lstrip(".") if args.output else "pdf")
         if fmt not in FORMATS:
             parser.error(f"unknown format `{fmt}` (formats: {', '.join(FORMATS)})")
         output = args.output or args.input.with_suffix(f".{fmt}")
-        return asyncio.run(_render(args.input, output, fmt))
+        return asyncio.run(_render(args.input, output, fmt, args.figures))
     return asyncio.run(_check(args.input))
 
 
@@ -72,13 +85,14 @@ async def _load(path: Path):
     return runtime, errors
 
 
-async def _render(path: Path, output: Path, fmt: str) -> int:
+async def _render(path: Path, output: Path, fmt: str, figures: bool) -> int:
     runtime, errors = await _load(path)
     for line in errors:
         print(line, file=sys.stderr)
     if errors:
         return 1
-    result = await runtime.exporter.export(runtime.session, "board", fmt, str(output))
+    result = await runtime.exporter.export(runtime.session, "board", fmt, str(output),
+                                           figures=figures)
     print(result)
     return 0 if result.startswith("saved") else 1
 

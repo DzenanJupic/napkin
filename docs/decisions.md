@@ -892,3 +892,18 @@ history.
   build. *Rejected for now:* PyPI and npm packages. `napkin` is taken on
   both, and a wheel alone would not help: the server needs TeX Live and the
   built viewer next to it, which the clone and the image already provide.
+
+## 2026-12-05: Figures for books and apps from the command line
+
+- **`napkin render --figures` renders a document's figures without its
+  prose.** A PDF gets one page per figure, cropped to it (the `standalone`
+  job the PDF export already uses for single blocks), so a LaTeX book
+  includes a napkin figure with `\includegraphics[page=n]` and an app shows
+  the same figure live from the `json` board. The book's text stays in the
+  book, so neither output repeats it. *Rejected:* a separate `figures`
+  format (the formats stay what the file is, the flag says what goes in),
+  and writing the figures' TeX into the book (it would tie the book to
+  napkin's macros and lose the content-hash cache).
+- **`napkin catalog [kind]` prints what `napkin_catalog` returns.** Agents
+  that write napkin documents headless, without the MCP server (a book or
+  lesson writer in a batch job), read the kinds' docs the same way.

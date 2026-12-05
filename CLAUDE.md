@@ -116,6 +116,7 @@ examples/            sample documents, e.g. a rebuilt lecture chapter
   - Run it (MCP on stdio + viewer): `cd server && uv run napkin serve [--host 0.0.0.0]`;
     the remote server (HTTP, access key): add `--http [--public-url https://…]`
   - Render a document: `cd server && uv run napkin render doc.md -o doc.pdf`
+    (`--figures`: only the figures, one cropped PDF page each); block kinds: `uv run napkin catalog [kind]`
 - **Roadmap:** work the current phase. Delete finished items, and shrink a
   finished phase to one line. The roadmap shows what's next, not what's done.
 - **Decisions:** every spike result and every non-obvious choice gets an entry

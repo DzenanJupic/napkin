@@ -66,7 +66,8 @@ devices.
 
 Any other MCP client works the same way: run `uv run napkin serve` in
 `server/` as a stdio server. Without an agent, `uv run napkin render
-../examples/trigonometrie.md -o chapter.pdf` renders a document.
+../examples/trigonometrie.md -o chapter.pdf` renders a document, and
+`uv run napkin catalog [kind]` lists the block kinds and their fields.
 
 ## Self-host it for claude.ai and the Claude apps
 

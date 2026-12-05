@@ -37,9 +37,11 @@ class Exporter:
         self.renderer_dir = renderer_dir
 
     async def export(self, session: Session, target: str, fmt: str, path: str | None,
-                     local: bool = True) -> str:
+                     local: bool = True, figures: bool = False) -> str:
         """Write `target` (a block id or `board`) as `fmt` to `path`, or to the
-        files directory, served by URL. `local`: the caller may know server paths."""
+        files directory, served by URL. `local`: the caller may know server paths.
+        `figures`: the board's figures without its prose (a PDF: one cropped page
+        per figure, for including in LaTeX)."""
         try:
             if target == "board":
                 blocks = session.blocks
@@ -50,7 +52,8 @@ class Exporter:
                     known = ", ".join(b.id for b in session.blocks) or "none"
                     return f"error: no block `{target}` (blocks: {known}, or `board`)"
                 blocks, name = [block], target
-            data = await self.render(session, blocks, fmt, whole_board=target == "board")
+            data = await self.render(session, blocks, fmt,
+                                     whole_board=target == "board" and not figures)
         except ExportError as e:
             return f"error: {e}"
         if path:

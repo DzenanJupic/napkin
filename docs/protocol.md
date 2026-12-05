@@ -45,8 +45,8 @@ moves of the same slider coalesce, so the agent reads one line per gesture.
 renderer as one self-contained page, made to ship inside an app and work
 offline. The app speaks this same protocol in place of the server: it hands
 in server messages and gets the viewer messages back. A board compiled
-ahead of time is a `board` message: `napkin render doc.md -o doc.json`, or
-`napkin_export` with `format: json`.
+ahead of time is a `board` message: `napkin render doc.md -o doc.json`
+(`--figures` leaves the prose out), or `napkin_export` with `format: json`.
 
 | Direction | How |
 |---|---|

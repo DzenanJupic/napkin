@@ -25,4 +25,7 @@ theme: din            # or a mapping: {preset: din, axes: box}
 
 Open one from disk with `napkin_show(path=…)` and save the board with
 `napkin_export(format="md", path=…)`; `napkin render doc.md -o doc.pdf`
-renders it without an agent.
+renders it without an agent. With `--figures`, only the figures are
+rendered, without the prose: a PDF then has one page per figure, cropped
+to it, for `\includegraphics[page=n]` in a LaTeX book, and a `json` board
+holds only the figures (the book's text stays in the book).

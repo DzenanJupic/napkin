@@ -55,6 +55,22 @@ def document_summary() -> str:
     return _heading(document_doc())
 
 
+def catalog(kind: str | None, parts: list[str]) -> str:
+    """No kind: one line per kind. A kind: its fields and an example (pinout: plus
+    the known `parts`). `document`: the document format and themes."""
+    if kind is None:
+        return "\n".join([*(f"{k}: {summary(k)}" for k in KINDS),
+                          f"document: {document_summary()}"])
+    if kind == "document":
+        return document_doc()
+    if kind not in KINDS:
+        return f"error: unknown kind `{kind}` (kinds: {', '.join(KINDS)}, or document)"
+    text = doc(kind)
+    if kind == "pinout":
+        text += "\nParts: " + ", ".join(parts) + "\n"
+    return text
+
+
 def _heading(text: str) -> str:
     return text.splitlines()[0].lstrip("# ").split(":", 1)[-1].strip()
 
