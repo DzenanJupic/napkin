@@ -17,6 +17,7 @@ from napkin.blocks import SpecError
 from napkin.components import COMPONENTS
 from napkin.components.plot import build_model
 from napkin.paths import components_dir
+from napkin.tex import _postprocess
 from napkin.theme import Theme
 
 GOLDEN = Path(__file__).parent / "golden"
@@ -134,6 +135,15 @@ async def test_example(path, env):
     if os.environ.get("NAPKIN_UPDATE_GOLDEN") or not golden.exists():
         golden.write_text(svg)
     assert normalize_svg(svg) == normalize_svg(golden.read_text())
+
+
+def test_svg_glyphs_sorted_whatever_order_dvisvgm_wrote():
+    """Builds of dvisvgm order the fonts differently; the goldens hold on any of them."""
+    raw = ("<?xml version='1.0'?>\n<svg>\n<defs>\n<path id='g2-49' d='M1'/>\n<clipPath id='c'/>\n"
+           "<path id='g1-97' d='M2'/>\n<path id='g1-66' d='M3'/>\n</defs>\n<use xlink:href='#g1-66'/>\n</svg>")
+    assert _postprocess(raw, "n1") == (
+        "<svg>\n<defs>\n<path id='n1-g1-66' d='M3'/>\n<clipPath id='n1-c'/>\n<path id='n1-g1-97' d='M2'/>\n"
+        "<path id='n1-g2-49' d='M1'/>\n</defs>\n<use xlink:href='#n1-g1-66'/>\n</svg>\n")
 
 
 async def test_math_rejects_unbalanced_and_unknown_labels(env):

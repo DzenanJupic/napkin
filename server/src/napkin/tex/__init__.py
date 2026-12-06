@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 
 STY_DIR = Path(__file__).parent
 # Bump when the post-processing changes, so cached SVGs are rebuilt.
-PIPELINE_VERSION = "1"
+PIPELINE_VERSION = "2"
 
 
 class TexError(Exception):
@@ -308,12 +308,27 @@ _XML_HEAD = re.compile(r"<\?xml[^>]*\?>\s*|<!--.*?-->\s*", re.DOTALL)
 _ID = re.compile(r"""(?<![\w-])id=(['"])([^'"]+)\1""")
 _HREF = re.compile(r"""(?<![\w-])(xlink:href|href)=(['"])#([^'"]+)\2""")
 _URL = re.compile(r"url\(#([^)]+)\)")
+_DEFS = re.compile(r"(<defs>\n)(.*?)(</defs>)", re.DOTALL)
+_GLYPH = re.compile(r"""<path id=(['"])g(\d+)-(\d+)\1""")
 
 
 def _postprocess(svg: str, prefix: str) -> str:
-    """Strip the XML prolog and make ids unique, so many SVGs can share one page."""
+    """Strip the XML prolog, sort the glyphs, and make ids unique so SVGs can share a page."""
     svg = _XML_HEAD.sub("", svg)
+    svg = _DEFS.sub(_sort_glyphs, svg, count=1)
     svg = _ID.sub(lambda m: f"id={m.group(1)}{prefix}-{m.group(2)}{m.group(1)}", svg)
     svg = _HREF.sub(lambda m: f"{m.group(1)}={m.group(2)}#{prefix}-{m.group(3)}{m.group(2)}", svg)
     svg = _URL.sub(lambda m: f"url(#{prefix}-{m.group(1)})", svg)
     return svg.strip() + "\n"
+
+
+def _sort_glyphs(defs: re.Match) -> str:
+    """dvisvgm writes the glyph outlines font by font, in an order that differs between its
+    builds: sorted by font and character, the same figure is the same SVG everywhere.
+    Other definitions keep their places."""
+    lines = defs.group(2).splitlines(keepends=True)
+    glyphs = {i: (int(m.group(2)), int(m.group(3)), line)
+              for i, line in enumerate(lines) if (m := _GLYPH.match(line))}
+    for i, (*_, line) in zip(glyphs, sorted(glyphs.values())):
+        lines[i] = line
+    return defs.group(1) + "".join(lines) + defs.group(3)
