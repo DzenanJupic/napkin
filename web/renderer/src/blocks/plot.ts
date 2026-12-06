@@ -138,18 +138,6 @@ export class PlotBlock implements BlockRenderer {
     const grid = (data.axes ?? 'box') === 'box' || Boolean(x.log || y.log);
     // The room for the tick labels in a board's user units, however its view was fitted or zoomed since.
     const room = (board: JXG.Board, side: 'x' | 'y') => side === 'x' ? below / board.unitY : ROOM_LEFT / board.unitX;
-    // JSXGraph labels every automatic tick in view. In a box, a tick left of the y axis or
-    // below the x axis lies in the other axis' label room, so it gets no label.
-    const labelText = (side: 'x' | 'y') => function (this: JXG.Ticks, tick: JXG.Coords, zero: unknown, value: unknown) {
-      const { board } = this;
-      const [left, , , bottom] = board.getBoundingBox();
-      const outside = side === 'x'
-        ? tick.usrCoords[1] < left + room(board, 'y') - 1 / board.unitX
-        : tick.usrCoords[2] < bottom + room(board, 'x') - 1 / board.unitY;
-      if (grid && outside) return '';
-      const text = String(ownLabelText.call(this, tick, zero, value));
-      return comma ? text.replace('.', ',') : text;
-    };
     const axisFor = (axis: PlotAxis, labels: boolean, side: 'x' | 'y') => {
       const ticks = axis.ticks ?? (axis.log ? [] : null);
       return {
@@ -162,11 +150,11 @@ export class PlotBlock implements BlockRenderer {
         ticks: {
           label: { fontSize: 12 },
           // At the box's edge, 0 is a tick like any other; through 0 it is the origin.
-          ...(grid ? { drawZero: true } : { majorHeight: 10, minorHeight: 4, insertTicks: true }),
+          ...(grid ? { drawZero: true, ...GRID_LINES[side] } : { majorHeight: 10, minorHeight: 4, insertTicks: true }),
           // Explicit ticks replace the automatic ones (drawn below).
           ...(ticks || !labels ? { drawLabels: false } : {}),
           ...(ticks ? { majorHeight: 0, minorTicks: 0 } : {}),
-          generateLabelText: labelText(side),
+          ...(comma ? { generateLabelText: commaLabels } : {}),
         },
       };
     };
@@ -181,9 +169,18 @@ export class PlotBlock implements BlockRenderer {
       pan: { enabled: true, needTwoFingers: true },
       zoom: { wheel: true, needShift: true },
     } as Partial<JXG.BoardAttributes>);
-    this.ticks(board, 'x', x, last, grid ? () => room(board, 'x') : null);
-    this.ticks(board, 'y', y, true, grid ? () => room(board, 'y') : null);
-    for (const line of spec.lines) this.line(board, line);
+    // The data area: the view without the label room, where a box has its axes.
+    const area = (): Box => {
+      const [left, top, right, bottom] = board.getBoundingBox();
+      return grid ? [left + room(board, 'y'), top, right, bottom + room(board, 'x')] : [left, top, right, bottom];
+    };
+    if (grid) {
+      const axes = board.defaultAxes as unknown as Record<'x' | 'y', JXG.Axis>;
+      for (const side of ['x', 'y'] as const) insideArea(axes[side].defaultTicks, side, area);
+    }
+    this.ticks(board, 'x', x, last, grid ? area : null);
+    this.ticks(board, 'y', y, true, grid ? area : null);
+    for (const line of spec.lines) this.line(board, line, area);
     for (const arc of spec.arcs ?? []) this.arc(board, arc);
     for (const curve of spec.f) {
       const style = CURVE_STYLES[curve.style ?? 'solid'];
@@ -265,12 +262,12 @@ export class PlotBlock implements BlockRenderer {
 
   /** Ticks at given positions with TeX labels (pi/2, tau, 10^3). Tick labels
    * are SVG text in JSXGraph, which cannot hold KaTeX, so the labels are HTML
-   * texts that follow the axis. A log axis gets minor ticks too. `edge` gives
-   * the box axis' distance from the board's edge (user units); null for middle axes. */
-  private ticks(board: JXG.Board, axis: 'x' | 'y', spec: PlotAxis, labels: boolean, edge: (() => number) | null): void {
+   * texts that follow the axis. A log axis gets minor ticks too. `area` gives
+   * a box's data area, at whose edges the axes are; null for middle axes. */
+  private ticks(board: JXG.Board, axis: 'x' | 'y', spec: PlotAxis, labels: boolean, area: (() => Box) | null): void {
     const ticks: PlotTick[] | null = spec.ticks;
     if (!ticks) return;
-    const grid = edge !== null;
+    const grid = area !== null;
     const axisElement = board.defaultAxes[axis] as unknown as JXG.Line;
     // JSXGraph keeps this array and reads it on every update.
     const at = this.model!.ticks(spec);
@@ -278,21 +275,23 @@ export class PlotBlock implements BlockRenderer {
       this.tickUpdates.push(() => at.splice(0, at.length, ...this.model!.ticks(spec)));
     }
     const height = grid ? -1 : 8;
-    board.create('ticks', [axisElement, at], {
+    const made = [board.create('ticks', [axisElement, at], {
       drawLabels: false, drawZero: true, majorHeight: height, strokeOpacity: grid ? 0.15 : 1,
-    });
+      ...(grid ? GRID_LINES[axis] : {}),
+    })];
     if (spec.log) {
       const minor: number[] = [];
       for (let k = Math.floor(Math.log10(spec.min)); k <= Math.ceil(Math.log10(spec.max)); k++) {
         for (let m = 2; m < 10; m++) minor.push(toDisplay(spec, m * 10 ** k));
       }
-      board.create('ticks', [axisElement, minor], { drawLabels: false, majorHeight: 4, strokeOpacity: 0.6 });
+      made.push(board.create('ticks', [axisElement, minor], { drawLabels: false, majorHeight: 4, strokeOpacity: 0.6 }));
     }
+    if (area) for (const t of made) insideArea(t, axis, area);
     if (!labels) return;
     // Where the axis currently is: at the box's edge, or at 0 unless it sticks to an edge.
     const across = () => {
       const [left, top, right, bottom] = board.getBoundingBox();
-      if (edge) return axis === 'x' ? bottom + edge() : left + edge();
+      if (area) return axis === 'x' ? area()[3] : area()[0];
       return axis === 'x' ? Math.min(Math.max(0, bottom), top) : Math.min(Math.max(0, left), right);
     };
     ticks.forEach(([, label], i) => {
@@ -306,7 +305,8 @@ export class PlotBlock implements BlockRenderer {
   }
 
   /** A helper line (dashed, grey), dimension arrow, plain line or arrow. */
-  private line(board: JXG.Board, line: PlotLine): void {
+  /** A segment, or a line at constant x or y across the data area (`area`), as in the static figure. */
+  private line(board: JXG.Board, line: PlotLine, area: () => Box): void {
     const model = this.model!;
     const c = (i: number) => () => model.line(line.id)[i];
     const width = line.style === 'arrow' ? 2.2 : 1.2;
@@ -319,14 +319,11 @@ export class PlotBlock implements BlockRenderer {
       firstArrow: line.style === 'dim',
       lastArrow: line.style === 'arrow' ? { type: 2, size: 7 } : line.style === 'dim',
     };
-    let el: JXG.GeometryElement;
-    if (line.kind === 'segment') {
-      el = board.create('segment', [[c(0), c(1)], [c(2), c(3)]], attrs);
-    } else if (line.kind === 'x') {
-      el = board.create('line', [[c(0), 0], [c(0), 1]], attrs);
-    } else {
-      el = board.create('line', [[0, c(0)], [1, c(0)]], attrs);
-    }
+    const edge = (i: number) => () => area()[i];
+    const ends = line.kind === 'segment' ? [[c(0), c(1)], [c(2), c(3)]]
+      : line.kind === 'x' ? [[c(0), edge(3)], [c(0), edge(1)]]
+        : [[edge(0), c(0)], [edge(2), c(0)]];
+    const el: JXG.GeometryElement = board.create('segment', ends, attrs);
     el.on('down', () => this.ctx.select([line.id], false));
     this.mark(line.id, el, width);
     if (!line.label) return;
@@ -358,11 +355,11 @@ export class PlotBlock implements BlockRenderer {
         ...label, anchorX: vertical ? 'left' : 'middle', anchorY: vertical ? 'middle' : 'bottom',
       });
     } else {
-      // Beside the line, at `pos` of the view from its bottom or left (default
-      // halfway), as in the static figure. The box is [left, top, right, bottom].
+      // Beside the line, at `pos` of the data area from its bottom or left
+      // (default halfway), as in the static figure.
       const along = (i: number) => () => {
-        const b = board.getBoundingBox();
-        return i === 1 ? b[3] + (line.pos ?? 0.5) * (b[1] - b[3]) : b[0] + (line.pos ?? 0.5) * (b[2] - b[0]);
+        const [left, top, right, bottom] = area();
+        return i === 1 ? bottom + (line.pos ?? 0.5) * (top - bottom) : left + (line.pos ?? 0.5) * (right - left);
       };
       const at: [() => number, () => number] = line.kind === 'x' ? [c(0), along(1)] : [along(0), c(0)];
       board.create('text', [...at, renderTex(line.label)], {
@@ -516,10 +513,39 @@ export class PlotBlock implements BlockRenderer {
   }
 }
 
-/** JSXGraph's own text for an automatic tick label. */
-const ownLabelText = (JXG.Ticks.prototype as unknown as {
-  generateLabelText: (this: unknown, tick: unknown, zero: unknown, value: unknown) => string;
-}).generateLabelText;
+type LabelText = (this: unknown, tick: unknown, zero: unknown, value: unknown) => string;
+
+/** JSXGraph's own tick labels with a decimal comma. */
+function commaLabels(this: unknown, tick: unknown, zero: unknown, value: unknown): string {
+  const original = (JXG.Ticks.prototype as unknown as { generateLabelText: LabelText }).generateLabelText;
+  return String(original.call(this, tick, zero, value)).replace('.', ',');
+}
+
+/** A box's grid lines run from their axis into the data area only, not through
+ * the other axis' labels. Seen along the axis, the x axis' data area is on its
+ * left, the y axis' on its right. */
+const GRID_LINES = {
+  x: { majorTickEndings: [1, 0], ignoreInfiniteTickEndings: false },
+  y: { majorTickEndings: [0, 1], ignoreInfiniteTickEndings: false },
+} as const;
+
+/** Keeps a box's ticks, their grid lines and labels out of the label room: they
+ * start where the data area does. JSXGraph places ticks between bounds it takes
+ * from the visible part of the axis (signed user units from the ticks' zero);
+ * the lower one is moved to the data area's edge. */
+function insideArea(ticks: JXG.Ticks, axis: 'x' | 'y', area: () => Box): void {
+  type Bounds = { lower: number; upper: number };
+  const t = ticks as unknown as { getLowerAndUpperBounds: (zero: JXG.Coords, type?: string) => Bounds };
+  const own = t.getLowerAndUpperBounds.bind(ticks);
+  t.getLowerAndUpperBounds = (zero, type) => {
+    const bounds = own(zero, type);
+    const [left, , , bottom] = area();
+    const [start, unit] = axis === 'x' ? [left, ticks.board.unitX] : [bottom, ticks.board.unitY];
+    const from = start - zero.usrCoords[axis === 'x' ? 1 : 2] - 1 / unit; // a tick on the edge stays
+    bounds.lower = Math.max(bounds.lower, from);
+    return bounds;
+  };
+}
 
 /** What a panel drawn into w × h pixels shows: its range, the room for the
  * axes' tick labels left of and below it, and a little air above and right. */
