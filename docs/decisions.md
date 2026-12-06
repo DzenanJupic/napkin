@@ -945,5 +945,5 @@ history.
 - **napkin sorts the glyph outlines in dvisvgm's SVG** by font and
   character. Builds of dvisvgm write the font blocks in different orders,
   so the goldens failed on another TeX Live with identical drawings.
-  *Rejected:* comparing goldens as sets of lines (the export would still
-  differ between machines, and the content-hash cache with it).
+  *Rejected:* comparing goldens as sets of lines (the exported SVGs would
+  still differ between machines).
