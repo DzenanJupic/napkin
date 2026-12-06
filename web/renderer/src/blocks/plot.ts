@@ -2,6 +2,11 @@
 // by all panels. The server sends the layout (ranges, scales, labels, ticks);
 // see PlotData. A log axis is drawn in log10 coordinates with the server's
 // decade ticks.
+//
+// The view depends on the board's size in pixels (room for the tick labels,
+// equal units), so a board is drawn once its host has a size and fitted
+// again whenever that changes. JSXGraph's own resizing would keep the first
+// view, however small the host was then (an app's WebView still laying out).
 
 import JXG from 'jsxgraph';
 import { equalUnits, fromDisplay, PlotModel, toDisplay } from '../plotmodel';
@@ -17,6 +22,9 @@ const MIN_SWEEP = (0.5 * Math.PI) / 180; // an arc this small is not drawn
 const GROW_PAD = 0.1; // of the shapes' span, added when an equal-aspect view grows
 const LABEL_OUT = 1.35; // an arc's label sits at this many radii
 const LABEL_GAP = 4; // px between a segment and its label
+// px left of and below the data for the axes' tick labels (only the bottom panel labels x)
+const ROOM_LEFT = 38;
+const ROOM_BELOW = { last: 24, inner: 6 };
 
 const CURVE_STYLES = {
   solid: { strokeWidth: 2.5, dash: 0 },
@@ -29,9 +37,23 @@ const CURVE_STYLES = {
 
 let boards = 0;
 
+type Box = [number, number, number, number]; // left, top, right, bottom (user units)
+type Range = [number, number, number, number]; // x0, x1, y0, y1 the view keeps in sight (display units)
+
+/** A panel: its board's host, the range it shows, and its board once the host has a size. */
+interface Panel {
+  spec: PlotPanel;
+  host: HTMLElement;
+  last: boolean; // the bottom panel, which labels the x axis
+  range: Range;
+  board?: JXG.Board;
+  size?: string; // the host's size the view was fitted to
+}
+
 export class PlotBlock implements BlockRenderer {
   readonly element: HTMLElement;
-  private boards: JXG.Board[] = [];
+  private panels: Panel[] = [];
+  private observer: ResizeObserver | null = null;
   private model: PlotModel | null = null;
   private elements = new Map<string, JXG.GeometryElement[]>();
   private widths = new Map<string, number>(); // unselected stroke width per id
@@ -55,59 +77,74 @@ export class PlotBlock implements BlockRenderer {
     }
     this.element.innerHTML = '';
     const stacked = data.panels.length > 1;
-    const hosts = data.panels.map((panel, i) => {
+    const { x } = data;
+    this.panels = data.panels.map((spec, i) => {
       const frame = div(`nk-plot-frame${stacked ? ' nk-plot-stacked' : ''}`);
-      const ylabel = div('nk-axis-label nk-ylabel', panel.y.label ? renderTex(panel.y.label) : '');
+      const ylabel = div('nk-axis-label nk-ylabel', spec.y.label ? renderTex(spec.y.label) : '');
       const host = div('nk-board');
       host.id = `nk-board-${++boards}`;
-      if (panel.y.size && panel.y.size !== 1) { // as the CSS has it, a plain panel is 16 : 10
-        host.style.aspectRatio = `16 / ${(stacked ? 6.5 : 10) * panel.y.size}`;
+      if (spec.y.size && spec.y.size !== 1) { // as the CSS has it, a plain panel is 16 : 10
+        host.style.aspectRatio = `16 / ${(stacked ? 6.5 : 10) * spec.y.size}`;
       }
       if (data.aspect === 'equal') {
         host.classList.add('nk-equal');
-        const ratio = span(data.x) / span(panel.y);
+        const ratio = span(x) / span(spec.y);
         host.style.aspectRatio = String(Math.min(Math.max(ratio, ASPECT[0]), ASPECT[1]));
       }
+      const last = i === data.panels.length - 1;
       frame.append(ylabel, host);
-      if (i === data.panels.length - 1) frame.append(div('nk-axis-label nk-xlabel', renderTex(data.x.label)));
+      if (last) frame.append(div('nk-axis-label nk-xlabel', renderTex(x.label)));
       this.element.append(frame);
-      return host;
+      const { y } = spec;
+      const range: Range = [toDisplay(x, x.min), toDisplay(x, x.max), toDisplay(y, y.min), toDisplay(y, y.max)];
+      return { spec, host, last, range };
     });
     if (data.legend) this.element.append(this.legend(data));
     if (this.model.sliders.length) this.element.append(this.sliders(data));
-    // JSXGraph needs laid-out elements; wait for the frames to be attached.
-    requestAnimationFrame(() => {
-      data.panels.forEach((panel, i) => this.draw(hosts[i], data, panel, i === data.panels.length - 1));
-      this.setSelected(this.selected);
-    });
+    // Called once a host is laid out with a size, and whenever that size changes.
+    this.observer = new ResizeObserver(() => this.layout(data));
+    for (const panel of this.panels) this.observer.observe(panel.host);
     return null;
   }
 
-  private draw(host: HTMLElement, data: PlotData, panel: PlotPanel, last: boolean): void {
-    if (!host.isConnected || !this.model) return;
-    const model = this.model;
+  /** Draw the boards whose hosts have a size now, and fit every view to its board's size. */
+  private layout(data: PlotData): void {
+    let drawn = false;
+    for (const panel of this.panels) {
+      const { host } = panel;
+      const [w, h] = [host.clientWidth, host.clientHeight];
+      if (!host.isConnected || !w || !h || panel.size === `${w}x${h}`) continue;
+      panel.size = `${w}x${h}`;
+      if (panel.board) {
+        panel.board.resizeContainer(w, h, true, true);
+        panel.board.setBoundingBox(view(data, panel, w, h));
+      } else {
+        panel.board = this.draw(panel, data, view(data, panel, w, h));
+        drawn = true;
+      }
+    }
+    if (drawn) this.setSelected(this.selected);
+  }
+
+  private draw(panel: Panel, data: PlotData, box: Box): JXG.Board {
+    const model = this.model!;
     const { x } = data;
-    const { y } = panel;
-    const [x0, x1] = [toDisplay(x, x.min), toDisplay(x, x.max)];
-    const [y0, y1] = [toDisplay(y, y.min), toDisplay(y, y.max)];
-    // Room left of and below the data for the axes' tick labels, in pixels.
-    const room = { x: last ? 24 : 6, y: 38 };
-    const [w, h] = [host.clientWidth || 600, host.clientHeight || 375];
-    const [padL, padR] = edgePads(x1 - x0, w, room.y, 0.02);
-    const [padB, padT] = edgePads(y1 - y0, h, room.x, 0.03);
-    let box: [number, number, number, number] = [x0 - padL, y1 + padT, x1 + padR, y0 - padB];
-    if (data.aspect === 'equal') box = equalUnits(box, w, h);
+    const { spec, last } = panel;
+    const { y } = spec;
+    const below = last ? ROOM_BELOW.last : ROOM_BELOW.inner;
     // A box (grid) keeps the axes at the data's lower and left edges, like the
     // static figure; middle axes stay at 0 and stick to the edge when 0 leaves the view.
     const comma = this.ctx.theme.decimal === 'comma';
     const grid = (data.axes ?? 'box') === 'box' || Boolean(x.log || y.log);
+    // The room for the tick labels in a board's user units, however its view was fitted or zoomed since.
+    const room = (board: JXG.Board, side: 'x' | 'y') => side === 'x' ? below / board.unitY : ROOM_LEFT / board.unitX;
     const axisFor = (axis: PlotAxis, labels: boolean, side: 'x' | 'y') => {
       const ticks = axis.ticks ?? (axis.log ? [] : null);
       return {
         ...(grid
           // As seen along the axis: the x axis' right side is below it.
           // anchorDist in user units: JSXGraph converts pixels with the wrong axis' unit.
-          ? { position: 'fixed', anchor: side === 'x' ? 'right' : 'left', anchorDist: side === 'x' ? padB : padL }
+          ? { position: 'fixed', anchor: side === 'x' ? 'right' : 'left', anchorDist: (axis: JXG.Line) => room(axis.board, side) }
           : { position: 'sticky', anchor: 'left right', anchorDist: 0 }),
         lastArrow: !grid,
         ticks: {
@@ -121,22 +158,22 @@ export class PlotBlock implements BlockRenderer {
         },
       };
     };
-    const board = JXG.JSXGraph.initBoard(host.id, {
+    const board = JXG.JSXGraph.initBoard(panel.host.id, {
       boundingbox: box,
       axis: true,
       defaultAxes: { x: axisFor(x, last, 'x'), y: axisFor(y, true, 'y') },
       keepAspectRatio: false,
+      resize: { enabled: false, throttle: 0 }, // layout() fits the view instead
       showCopyright: false,
       showNavigation: false,
       pan: { enabled: true, needTwoFingers: true },
       zoom: { wheel: true, needShift: true },
     } as Partial<JXG.BoardAttributes>);
-    this.boards.push(board);
-    this.ticks(board, 'x', x, last, grid ? padB : null);
-    this.ticks(board, 'y', y, true, grid ? padL : null);
-    for (const line of panel.lines) this.line(board, line);
-    for (const arc of panel.arcs ?? []) this.arc(board, arc);
-    for (const curve of panel.f) {
+    this.ticks(board, 'x', x, last, grid ? () => room(board, 'x') : null);
+    this.ticks(board, 'y', y, true, grid ? () => room(board, 'y') : null);
+    for (const line of spec.lines) this.line(board, line);
+    for (const arc of spec.arcs ?? []) this.arc(board, arc);
+    for (const curve of spec.f) {
       const style = CURVE_STYLES[curve.style ?? 'solid'];
       const attrs = { strokeColor: curve.color, highlightStrokeColor: curve.color, name: '' };
       if (curve.stem) {
@@ -163,7 +200,7 @@ export class PlotBlock implements BlockRenderer {
         });
       }
     }
-    for (const imp of panel.impulses) {
+    for (const imp of spec.impulses) {
       const at = () => model.impulse(imp.id);
       const arrow = board.create('arrow', [[() => at()[0], 0], [() => at()[0], () => at()[1]]], {
         strokeColor: '#111', strokeWidth: 2, fixed: true, highlight: false,
@@ -175,7 +212,7 @@ export class PlotBlock implements BlockRenderer {
         anchorY: 'bottom', offset: [4, 0],
       });
     }
-    for (const point of panel.points) {
+    for (const point of spec.points) {
       const p = board.create('point', [() => model.point(point.id)[0], () => model.point(point.id)[1]], {
         fixed: true,
         size: 3,
@@ -189,6 +226,7 @@ export class PlotBlock implements BlockRenderer {
       p.on('down', () => this.ctx.select([point.id], false));
       this.mark(point.id, p, 3);
     }
+    return board;
   }
 
   /** A sequence: a stem and a dot per sample, all one element. */
@@ -215,9 +253,9 @@ export class PlotBlock implements BlockRenderer {
 
   /** Ticks at given positions with TeX labels (pi/2, tau, 10^3). Tick labels
    * are SVG text in JSXGraph, which cannot hold KaTeX, so the labels are HTML
-   * texts that follow the axis. A log axis gets minor ticks too. `edge` is
+   * texts that follow the axis. A log axis gets minor ticks too. `edge` gives
    * the box axis' distance from the board's edge (user units); null for middle axes. */
-  private ticks(board: JXG.Board, axis: 'x' | 'y', spec: PlotAxis, labels: boolean, edge: number | null): void {
+  private ticks(board: JXG.Board, axis: 'x' | 'y', spec: PlotAxis, labels: boolean, edge: (() => number) | null): void {
     const ticks: PlotTick[] | null = spec.ticks;
     if (!ticks) return;
     const grid = edge !== null;
@@ -242,7 +280,7 @@ export class PlotBlock implements BlockRenderer {
     // Where the axis currently is: at the box's edge, or at 0 unless it sticks to an edge.
     const across = () => {
       const [left, top, right, bottom] = board.getBoundingBox();
-      if (grid) return axis === 'x' ? bottom + edge : left + edge;
+      if (edge) return axis === 'x' ? bottom + edge() : left + edge();
       return axis === 'x' ? Math.min(Math.max(0, bottom), top) : Math.min(Math.max(0, left), right);
     };
     ticks.forEach(([, label], i) => {
@@ -398,35 +436,40 @@ export class PlotBlock implements BlockRenderer {
   }
 
   /** Redraw after a slider move; grow (never shrink) an automatic y range,
-   * and an equal-aspect view to keep its shapes in sight. */
+   * and an equal-aspect view, to keep the curves and shapes in sight. */
   private redraw(data: PlotData): void {
     if (!this.model) return;
     for (const update of this.tickUpdates) update();
-    this.boards.forEach((board, i) => {
-      if (data.aspect === 'equal') {
-        const shapes = this.model!.shapes(i);
-        const [left, top, right, bottom] = board.getBoundingBox();
-        if (shapes) {
-          const [x0, x1, y0, y1] = shapes;
-          if (x0 < left || x1 > right || y0 < bottom || y1 > top) {
-            const pad = GROW_PAD * Math.max(x1 - x0, y1 - y0);
-            const box: [number, number, number, number] = [
-              Math.min(left, x0 - pad), Math.max(top, y1 + pad), Math.max(right, x1 + pad), Math.min(bottom, y0 - pad),
-            ];
-            board.setBoundingBox(equalUnits(box, board.canvasWidth, board.canvasHeight));
-          }
-        }
-      } else if (data.panels[i].y.auto) {
-        const extent = this.model!.extent(i);
-        const [left, top, right, bottom] = board.getBoundingBox();
-        if (extent) {
-          const pad = (top - bottom) * 0.05;
-          const grow = extent[0] < bottom || extent[1] > top;
-          if (grow) board.setBoundingBox([left, Math.max(top, extent[1] + pad), right, Math.min(bottom, extent[0] - pad)]);
-        }
+    this.panels.forEach((panel, i) => {
+      const { board } = panel;
+      if (!board) return;
+      const range = this.grown(data, i, panel.range, board.getBoundingBox());
+      if (range !== panel.range) {
+        panel.range = range;
+        board.setBoundingBox(view(data, panel, board.canvasWidth, board.canvasHeight));
       }
       board.update();
     });
+  }
+
+  /** Panel i's range grown to what the sliders moved out of sight: an
+   * automatic y range to the curves, an equal-aspect view to its shapes
+   * (`shown`: what the board shows now). The same range if nothing left. */
+  private grown(data: PlotData, i: number, range: Range, shown: Box): Range {
+    const [x0, x1, y0, y1] = range;
+    if (data.aspect === 'equal') {
+      const shapes = this.model!.shapes(i);
+      const [left, top, right, bottom] = shown;
+      if (!shapes) return range;
+      const [sx0, sx1, sy0, sy1] = shapes;
+      if (sx0 >= left && sx1 <= right && sy0 >= bottom && sy1 <= top) return range;
+      const pad = GROW_PAD * Math.max(sx1 - sx0, sy1 - sy0);
+      return [Math.min(x0, sx0 - pad), Math.max(x1, sx1 + pad), Math.min(y0, sy0 - pad), Math.max(y1, sy1 + pad)];
+    }
+    const extent = data.panels[i].y.auto ? this.model!.extent(i) : null;
+    if (!extent || (extent[0] >= y0 && extent[1] <= y1)) return range;
+    const pad = (y1 - y0) * 0.05;
+    return [x0, x1, Math.min(y0, extent[0] - pad), Math.max(y1, extent[1] + pad)];
   }
 
   setSelected(elements: Set<string>): void {
@@ -446,8 +489,10 @@ export class PlotBlock implements BlockRenderer {
 
   private teardown(): void {
     window.clearTimeout(this.pending);
-    for (const board of this.boards) JXG.JSXGraph.freeBoard(board);
-    this.boards = [];
+    this.observer?.disconnect();
+    this.observer = null;
+    for (const { board } of this.panels) if (board) JXG.JSXGraph.freeBoard(board);
+    this.panels = [];
     this.elements.clear();
     this.widths.clear();
     this.tickUpdates = [];
@@ -467,10 +512,21 @@ function commaLabels(this: unknown, tick: unknown, zero: unknown, value: unknown
   return String(original.call(this, tick, zero, value)).replace('.', ',');
 }
 
+/** What a panel drawn into w × h pixels shows: its range, the room for the
+ * axes' tick labels left of and below it, and a little air above and right. */
+function view(data: PlotData, panel: Panel, w: number, h: number): Box {
+  const [x0, x1, y0, y1] = panel.range;
+  const [padL, padR] = edgePads(x1 - x0, w, ROOM_LEFT, 0.02);
+  const [padB, padT] = edgePads(y1 - y0, h, panel.last ? ROOM_BELOW.last : ROOM_BELOW.inner, 0.03);
+  const box: Box = [x0 - padL, y1 + padT, x1 + padR, y0 - padB];
+  return data.aspect === 'equal' ? equalUnits(box, w, h) : box;
+}
+
 /** Padding in user units: `px` pixels before the data, `after` of the span
- * after it, for a data span drawn into `size` pixels. */
+ * after it, for a data span drawn into `size` pixels. A board too small for
+ * the room gives the data half of it. */
 function edgePads(span: number, size: number, px: number, after: number): [number, number] {
-  const before = (px * (1 + after) * span) / Math.max(size - px, 1);
+  const before = (px * (1 + after) * span) / Math.max(size - px, px);
   return [before, span * after];
 }
 

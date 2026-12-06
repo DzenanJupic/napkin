@@ -130,23 +130,31 @@ async def test_inline_view_in_an_mcp_apps_host(runtime, tmp_path):
         "what's special about this one?\n(selected in napkin: esp/GPIO9: strapping pin")
 
 
+async def embed(runtime, tmp_path, doc, steps, query="?bg=transparent&pad=0"):
+    """The embed page in a stand-in for an Android WebView: `doc` compiled ahead of time and
+    handed in, `steps` done (see web/e2e/embed.mjs); returns the driver's report."""
+    await runtime.session.show(doc)
+    board = tmp_path / "board.json"
+    await runtime.exporter.export(runtime.session, "board", "json", str(board))
+    out = subprocess.run(["node", str(DRIVER.with_name("embed.mjs")),
+                          str(paths.renderer_dir() / "napkin-embed.html"), str(board),
+                          json.dumps(steps), query],
+                         check=True, capture_output=True, text=True, timeout=120)
+    return json.loads(out.stdout)
+
+
+RC_PLOT = (paths.components_dir() / "plot" / "examples" / "rc-charging.yaml").read_text()
+
+
 async def test_embed_page_offline_in_an_app(runtime, tmp_path):
     """An Android app shows a board compiled ahead of time in its own copy of
     the renderer: no network, and what the user does reaches the app's
     NapkinHost as viewer messages, the selection already in words. The page
     takes the app's background and reports its height, to be shown inline."""
-    plot = (paths.components_dir() / "plot" / "examples" / "rc-charging.yaml").read_text()
-    await runtime.session.show(f"```pinout\nid: esp\npart: esp32-c3-supermini\n```\n\n"
-                               f"```plot\n{plot}```\n")
-    board = tmp_path / "board.json"
-    await runtime.exporter.export(runtime.session, "board", "json", str(board))
     steps = [{"click": '[data-napkin-id="GPIO9"]'}, {"slider": ["rc", "tau", 1.0]},
              {"screenshot": str(tmp_path / "embed.png")}]
-    out = subprocess.run(["node", str(DRIVER.with_name("embed.mjs")),
-                          str(paths.renderer_dir() / "napkin-embed.html"), str(board),
-                          json.dumps(steps), "?bg=transparent&pad=0"],
-                         check=True, capture_output=True, text=True, timeout=120)
-    report = json.loads(out.stdout)
+    report = await embed(runtime, tmp_path, f"```pinout\nid: esp\npart: esp32-c3-supermini\n```\n\n"
+                                            f"```plot\n{RC_PLOT}```\n", steps)
     assert report["errors"] == [] and report["requests"] == []  # works offline
     assert report["background"] == "rgba(0, 0, 0, 0)"
     log = report["log"]
@@ -160,6 +168,21 @@ async def test_embed_page_offline_in_an_app(runtime, tmp_path):
     assert {"t": "param", "block": "rc", "name": "tau", "value": 0.002} in log
     assert [i["id"] for i in report["snapshot"]["items"]] == ["esp", "rc"]
     assert report["snapshot"]["selection"] == ["esp/GPIO9"]
+
+
+async def test_embed_plot_fits_a_webview_that_was_narrow_at_first(runtime, tmp_path):
+    """A WebView still laying out can be a few pixels wide when the board
+    arrives. The plot fits its view again once it has its width, instead of
+    keeping one made for those few pixels (the curves squeezed into a corner)."""
+    steps = [{"viewport": [60, 400]}, {"receive": True}, {"viewport": [412, 900]},
+             {"measure": '[data-napkin-id="uC"]'}, {"screenshot": str(tmp_path / "narrow-first.png")}]
+    report = await embed(runtime, tmp_path, f"```plot\n{RC_PLOT}```\n", steps)
+    assert report["errors"] == []
+    (fit,) = report["measures"]
+    curve, board = fit["el"], fit["board"]
+    assert board["w"] > 300
+    # u_C runs over the whole range, 0 to 5 ms and 0 to 5 V: all but the room for the tick labels
+    assert curve["w"] > 0.8 * board["w"] and curve["h"] > 0.7 * board["h"]
 
 
 async def test_viewer_questions_arrive_as_channel_messages(tmp_path):

@@ -907,3 +907,18 @@ history.
 - **`napkin catalog [kind]` prints what `napkin_catalog` returns.** Agents
   that write napkin documents headless, without the MCP server (a book or
   lesson writer in a batch job), read the kinds' docs the same way.
+
+## 2026-12-06: Plots fit their view to the board's size
+
+- **The plot block fits each board's view itself, on every size change;
+  JSXGraph's resizing is off.** The view depends on the board's pixels
+  (room for the tick labels, equal units), so a panel keeps the range it
+  shows (grown by sliders, never shrunk) and its box is that range plus
+  the label room at the current size. A board is drawn only once its host
+  has a size. Found in an Android app: a WebView still laying out was a few
+  pixels wide when the board arrived, and the label room computed for that
+  width outgrew the data many times over. *Rejected:* JSXGraph's own
+  resizing, which maps the first box onto the new size (or keeps the units
+  and moves the origin), so a view computed too small stays wrong; and
+  waiting a frame or a minimum size before drawing, which only narrows the
+  window in which the host can still change.

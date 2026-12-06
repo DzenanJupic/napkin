@@ -4,8 +4,10 @@
 // `napkin.receive` once the page is ready, and records what the page sends.
 // usage: node embed.mjs PAGE BOARD_JSON STEPS_JSON [QUERY]
 // steps: {"click": sel} {"slider": [block, param, fraction]} {"screenshot": path}
+//   {"viewport": [w, h]} the WebView resized · {"receive": true} hand the board in here
+//   (default: before the first step) · {"measure": sel} the element's box and its board's
 // QUERY: page options, e.g. "?bg=transparent".
-// prints {log, snapshot, background, requests, errors} as JSON.
+// prints {log, snapshot, background, requests, measures, errors} as JSON.
 import { createRequire } from 'module';
 import { readFileSync } from 'fs';
 import { pathToFileURL } from 'url';
@@ -33,9 +35,21 @@ try {
   });
   await page.goto(pageUrl);
   await page.waitForFunction(() => window.hostLog.some((m) => m.t === 'ready'));
-  await page.evaluate((json) => window.napkin.receive(json), board); // as evaluateJavascript would
-  await page.locator('.nk-item').first().waitFor();
+  const receive = async () => {
+    await page.evaluate((json) => window.napkin.receive(json), board); // as evaluateJavascript would
+    await page.locator('.nk-item').first().waitFor();
+  };
+  if (!steps.some((step) => step.receive)) await receive();
+  const measures = [];
   for (const step of steps) {
+    if (step.receive) await receive();
+    if (step.viewport) await page.setViewportSize({ width: step.viewport[0], height: step.viewport[1] });
+    if (step.measure) {
+      measures.push(await page.locator(step.measure).first().evaluate((el) => {
+        const box = (r) => ({ x: r.x, y: r.y, w: r.width, h: r.height });
+        return { el: box(el.getBoundingClientRect()), board: box(el.closest('.nk-board').getBoundingClientRect()) };
+      }));
+    }
     if (step.click) await page.locator(step.click).first().click();
     if (step.slider) {
       const [block, param, fraction] = step.slider;
@@ -52,7 +66,7 @@ try {
   const log = await page.evaluate(() => window.hostLog);
   const snapshot = await page.evaluate(() => window.napkin.snapshot());
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  console.log(JSON.stringify({ log, snapshot, background, requests, errors }));
+  console.log(JSON.stringify({ log, snapshot, background, requests, measures, errors }));
 } finally {
   await browser.close();
 }
