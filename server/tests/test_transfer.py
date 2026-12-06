@@ -83,8 +83,8 @@ async def test_bode_ids_probe_and_sliders(env):
     assert rendered.info["mag"].summary.startswith("magnitude in dB of H(s)")
     assert bode.probe(spec, "phase", 1000.0) == "ω=1k/s: |H|=7.96dB, arg H=-90°"
     moved = bode.set_param(spec, "D", 0.5)
-    assert moved["H"] == spec["H"] and moved["params"]["D"]["value"] == "500m"
-    assert bode.param_text(moved, "D") == "500m"
+    assert moved["H"] == spec["H"] and moved["params"]["D"]["value"] == "0.5"
+    assert bode.param_text(moved, "D") == "0.5"
 
 
 async def test_bode_several_functions_in_hertz(env):

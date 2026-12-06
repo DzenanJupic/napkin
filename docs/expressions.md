@@ -22,6 +22,12 @@ Units: `s Hz V A Ω Ohm F H W S C J K eV`. A unit only labels axes; arithmetic i
 plain numbers in SI base units, except `eV`, which stays in electronvolts (as
 semiconductor physics counts energies): `1eV` is 1, not 1.6e-19.
 
+Shown values (slider readouts, probes, values written back into a spec) take
+the same form, three significant digits: `1.5ms`, `300meV`, `4.7k`. Without a
+unit, a value below 1 stays a plain number, `0.8` and `2.5e-08`, since `800m`
+reads as metres. The `formats` cases in `conformance/expr.json` pin both
+implementations.
+
 ## Operators
 
 From weakest to strongest binding: `a ? b : c`, `or`, `xor`, `and`,

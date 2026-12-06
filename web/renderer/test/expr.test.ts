@@ -32,11 +32,10 @@ describe('conformance/expr.json', () => {
   }
 });
 
-describe('formatSI matches the server', () => {
-  it.each([
-    [0.0015, 's', '1.5ms'], [4700, 'Ω', '4.7kΩ'], [1e-7, 'F', '100nF'], [0, 'V', '0V'],
-    [999.99, null, '1k'], [2.2e-6, 'F', '2.2µF'], [-0.0025, 'A', '-2.5mA'],
-  ])('%s %s -> %s', (value, unit, text) => {
-    expect(formatSI(value as number, unit as string | null)).toBe(text);
-  });
+describe('conformance/expr.json formats', () => {
+  for (const c of cases.formats as { value: number; unit: string | null; text: string }[]) {
+    it(`shows ${c.value} ${c.unit ?? ''} as ${c.text}`, () => {
+      expect(formatSI(c.value, c.unit)).toBe(c.text);
+    });
+  }
 });

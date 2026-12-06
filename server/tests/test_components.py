@@ -318,7 +318,7 @@ async def test_plot_panels_stems_impulses_and_log_axes(env):
     data = (await plot.render(spec, Theme())).data
     assert [len(p["f"]) for p in data["panels"]] == [1, 0]
     assert data["panels"][1]["impulses"][0]["label"] == "(a)"
-    assert plot.probe(spec, "x", 1.2) == "n=1: x=500m"  # the nearest sample
+    assert plot.probe(spec, "x", 1.2) == "n=1: x=0.5"  # the nearest sample
     log = plot.normalize({"x": {"var": "f", "min": "10Hz", "max": "1MHz", "log": True},
                           "f": {"g": "1/f"}})
     data = (await plot.render(log, Theme())).data

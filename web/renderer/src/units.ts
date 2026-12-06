@@ -58,10 +58,11 @@ export function formatG(value: number, digits = 3): string {
   return String(Number(value.toPrecision(digits)));
 }
 
-/** `0.0015, "s"` -> `1.5ms` (`1,5ms` with a decimal comma). */
+/** `0.0015, "s"` -> `1.5ms` (`1,5ms` with a decimal comma). Without a unit, a
+ * value below 1 stays a plain number (`0.8`, `1e-05`): `800m` reads as metres. */
 export function formatSI(value: number, unit: string | null = null, digits = 3, decimal: 'point' | 'comma' = 'point'): string {
   if (!Number.isFinite(value)) return String(value);
-  const [scale, prefix] = choosePrefix(Math.abs(value));
+  const [scale, prefix] = !unit && Math.abs(value) < 1 ? [1, ''] : choosePrefix(Math.abs(value));
   let text = formatG(value / scale, digits);
   let shown = prefix;
   if (text.includes('e')) {

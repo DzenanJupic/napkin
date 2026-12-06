@@ -53,13 +53,9 @@ def test_parse_quantity(text, value, unit):
     assert math.isclose(q.value, value) and q.unit == unit
 
 
-@pytest.mark.parametrize(
-    "value,unit,text",
-    [(0.0015, "s", "1.5ms"), (4700, "Ω", "4.7kΩ"), (1e-7, "F", "100nF"), (0, "V", "0V"),
-     (999.99, None, "1k"), (2.2e-6, "F", "2.2µF")],
-)
-def test_format_si(value, unit, text):
-    assert format_si(value, unit) == text
+@pytest.mark.parametrize("case", CASES["formats"], ids=lambda c: c["text"])
+def test_format(case):
+    assert format_si(case["value"], case["unit"]) == case["text"]
 
 
 @pytest.mark.parametrize("src,tex", [

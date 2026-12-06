@@ -1,5 +1,5 @@
 {
-  "about": "Conformance cases for the napkin expression language (docs/expressions.md). Python (server/tests/test_expr.py) and TypeScript (web/renderer/test/expr.test.ts) both run every case. `value` cases compare with relative tolerance 1e-12; `error` cases check that the message contains the given text; `unit` is the unit of a bare literal.",
+  "about": "Conformance cases for the napkin expression language (docs/expressions.md). Python (server/tests/test_expr.py) and TypeScript (web/renderer/test/expr.test.ts) both run every case. `value` cases compare with relative tolerance 1e-12; `error` cases check that the message contains the given text; `unit` is the unit of a bare literal. `formats` are values shown as text (sliders, probes, values written back into specs).",
   "values": [
     {"expr": "1 + 2 * 3", "value": 7},
     {"expr": "(1 + 2) * 3", "value": 9},
@@ -110,5 +110,23 @@
     {"expr": "1 $ 2", "error": "unexpected character `$`"},
     {"expr": "tau + 1", "vars": {"tauu": 1}, "error": "unknown name `tau`"},
     {"expr": "a ? 1", "vars": {"a": 1}, "error": "expected `:`"}
+  ],
+  "formats": [
+    {"value": 0.0015, "unit": "s", "text": "1.5ms"},
+    {"value": 4700, "unit": "Ω", "text": "4.7kΩ"},
+    {"value": 1e-7, "unit": "F", "text": "100nF"},
+    {"value": 0, "unit": "V", "text": "0V"},
+    {"value": 2.2e-6, "unit": "F", "text": "2.2µF"},
+    {"value": -0.0025, "unit": "A", "text": "-2.5mA"},
+    {"value": 0.3, "unit": "eV", "text": "300meV"},
+    {"value": 999.99, "unit": null, "text": "1k"},
+    {"value": 2200000, "unit": null, "text": "2.2M"},
+    {"value": 3, "unit": null, "text": "3"},
+    {"value": 0.8, "unit": null, "text": "0.8"},
+    {"value": -0.05, "unit": null, "text": "-0.05"},
+    {"value": 0.00123, "unit": null, "text": "0.00123"},
+    {"value": 2.5e-8, "unit": null, "text": "2.5e-08"},
+    {"value": 0.9996, "unit": null, "text": "1"},
+    {"value": 0, "unit": null, "text": "0"}
   ]
 }

@@ -107,8 +107,11 @@ def choose_prefix(magnitude: float) -> tuple[float, str]:
     return _DISPLAY[-1]
 
 
-def _scaled(value: float, digits: int) -> tuple[str, str]:
-    """Mantissa text and display prefix: `0.0015` -> (`1.5`, `m`)."""
+def _scaled(value: float, digits: int, unit: str | None) -> tuple[str, str]:
+    """Mantissa text and display prefix: `0.0015, "s"` -> (`1.5`, `m`). Without a
+    unit, a value below 1 stays a plain number (`0.8`, `1e-05`): `800m` reads as metres."""
+    if not unit and abs(value) < 1:
+        return f"{value:.{digits}g}", ""
     scale, prefix = choose_prefix(abs(value))
     text = f"{value / scale:.{digits}g}"
     if "e" in text:  # rounding pushed it over 1000; fall back to plain notation
@@ -118,11 +121,11 @@ def _scaled(value: float, digits: int) -> tuple[str, str]:
 
 def format_si(value: float, unit: str | None = None, digits: int = 3, ascii: bool = False,
               decimal: str = "point") -> str:
-    """`0.0015, "s"` -> `1.5ms`. `ascii` writes `u` for micro (for specs);
-    `decimal="comma"` writes `1,5ms`."""
+    """`0.0015, "s"` -> `1.5ms`; `0.8` -> `0.8`. `ascii` writes `u` for micro (for
+    specs); `decimal="comma"` writes `1,5ms`."""
     if not math.isfinite(value):
         return str(value)
-    text, prefix = _scaled(value, digits)
+    text, prefix = _scaled(value, digits, unit)
     if ascii and prefix == "µ":
         prefix = "u"
     if decimal == "comma":
@@ -151,8 +154,10 @@ def format_si_tex(value: float, unit: str | None = None, digits: int = 3,
     """`1e-7, "F"` -> `100\\,\\mathrm{n}\\mathrm{F}` (TeX math)."""
     if not math.isfinite(value):
         return str(value)
-    text, prefix = _scaled(value, digits)
-    if decimal == "comma":
+    text, prefix = _scaled(value, digits, unit)
+    if "e" in text:  # a plain number in e-notation
+        text = format_number_tex(value, digits, decimal)
+    elif decimal == "comma":
         text = text.replace(".", "{,}")
     units = unit_tex(prefix, unit)
     return f"{text}\\,{units}" if units else text
