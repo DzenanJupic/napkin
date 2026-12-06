@@ -933,3 +933,17 @@ history.
   joules (an axis of 1e-20 values, and every formula carrying `q`); plain
   numbers with an axis `unit: eV` (works, but the spec loses the unit the
   agent means, and `50m` reads as SPICE milli-something).
+
+## 2026-12-06: Shown values, and SVGs that don't depend on the dvisvgm build
+
+- **Without a unit, a value below 1 is shown as a plain number** (`0.8`,
+  `2.5e-08`); with a unit, or from 1 up, SI prefixes stay (`300meV`,
+  `4.7k`, `2.2M`). A slider at 0.8 read `800m`, which a student takes for
+  metres and an agent can't tell from a length. *Rejected:* plain numbers
+  for every unitless value (a gain of `2200000` reads worse than `2.2M`);
+  e-notation throughout (`8e-01`).
+- **napkin sorts the glyph outlines in dvisvgm's SVG** by font and
+  character. Builds of dvisvgm write the font blocks in different orders,
+  so the goldens failed on another TeX Live with identical drawings.
+  *Rejected:* comparing goldens as sets of lines (the export would still
+  differ between machines, and the content-hash cache with it).
