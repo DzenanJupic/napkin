@@ -138,6 +138,18 @@ export class PlotBlock implements BlockRenderer {
     const grid = (data.axes ?? 'box') === 'box' || Boolean(x.log || y.log);
     // The room for the tick labels in a board's user units, however its view was fitted or zoomed since.
     const room = (board: JXG.Board, side: 'x' | 'y') => side === 'x' ? below / board.unitY : ROOM_LEFT / board.unitX;
+    // JSXGraph labels every automatic tick in view. In a box, a tick left of the y axis or
+    // below the x axis lies in the other axis' label room, so it gets no label.
+    const labelText = (side: 'x' | 'y') => function (this: JXG.Ticks, tick: JXG.Coords, zero: unknown, value: unknown) {
+      const { board } = this;
+      const [left, , , bottom] = board.getBoundingBox();
+      const outside = side === 'x'
+        ? tick.usrCoords[1] < left + room(board, 'y') - 1 / board.unitX
+        : tick.usrCoords[2] < bottom + room(board, 'x') - 1 / board.unitY;
+      if (grid && outside) return '';
+      const text = String(ownLabelText.call(this, tick, zero, value));
+      return comma ? text.replace('.', ',') : text;
+    };
     const axisFor = (axis: PlotAxis, labels: boolean, side: 'x' | 'y') => {
       const ticks = axis.ticks ?? (axis.log ? [] : null);
       return {
@@ -154,7 +166,7 @@ export class PlotBlock implements BlockRenderer {
           // Explicit ticks replace the automatic ones (drawn below).
           ...(ticks || !labels ? { drawLabels: false } : {}),
           ...(ticks ? { majorHeight: 0, minorTicks: 0 } : {}),
-          ...(comma ? { generateLabelText: commaLabels } : {}),
+          generateLabelText: labelText(side),
         },
       };
     };
@@ -504,13 +516,10 @@ export class PlotBlock implements BlockRenderer {
   }
 }
 
-type LabelText = (this: unknown, tick: unknown, zero: unknown, value: unknown) => string;
-
-/** JSXGraph's own tick labels with a decimal comma. */
-function commaLabels(this: unknown, tick: unknown, zero: unknown, value: unknown): string {
-  const original = (JXG.Ticks.prototype as unknown as { generateLabelText: LabelText }).generateLabelText;
-  return String(original.call(this, tick, zero, value)).replace('.', ',');
-}
+/** JSXGraph's own text for an automatic tick label. */
+const ownLabelText = (JXG.Ticks.prototype as unknown as {
+  generateLabelText: (this: unknown, tick: unknown, zero: unknown, value: unknown) => string;
+}).generateLabelText;
 
 /** What a panel drawn into w × h pixels shows: its range, the room for the
  * axes' tick labels left of and below it, and a little air above and right. */

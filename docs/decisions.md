@@ -922,3 +922,14 @@ history.
   and moves the origin), so a view computed too small stays wrong; and
   waiting a frame or a minimum size before drawing, which only narrows the
   window in which the host can still change.
+
+## 2026-12-06: `eV` is a unit, counted in electronvolts
+
+- **`0.3eV` and `50meV` are expression literals, and their value is in
+  electronvolts (0.3, 0.05), not in joules.** Every other unit is SI and
+  arithmetic is in base units; energies in semiconductor physics are
+  given, computed and plotted in eV (band gaps, levels in a well,
+  barriers), so a spec writes `E: 0.3eV` and the axis says eV. *Rejected:*
+  joules (an axis of 1e-20 values, and every formula carrying `q`); plain
+  numbers with an axis `unit: eV` (works, but the spec loses the unit the
+  agent means, and `50m` reads as SPICE milli-something).

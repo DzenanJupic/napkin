@@ -7,7 +7,7 @@ export const PREFIXES: Record<string, number> = {
 };
 
 export const UNITS = new Set(['s', 'Hz', 'V', 'A', 'Ω', 'Ohm', 'F', 'H', 'W', 'S', 'C', 'J',
-  'K']);
+  'K', 'eV']);
 
 const PREFIX_ORDER = Object.keys(PREFIXES).sort((a, b) => b.length - a.length);
 

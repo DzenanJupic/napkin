@@ -14,11 +14,13 @@ implementations pass `conformance/expr.json`.
 | `5ms` | 0.005 | s |
 | `100nF`, `1.5kΩ` (`1.5kOhm`), `3.3V` | 1e-7, 1500, 3.3 | F, Ω, V |
 | `1MHz`, `2meg` | 1e6, 2e6 | Hz, |
+| `0.3eV`, `50meV` | 0.3, 0.05 | eV |
 | `1e3`, `.5` | 1000, 0.5 | |
 
 Prefixes are case-sensitive SI: `f p n u µ m k M G T`, plus SPICE's `meg`.
-Units: `s Hz V A Ω Ohm F H W S C J`. A unit only labels axes; arithmetic is
-plain numbers in SI base units.
+Units: `s Hz V A Ω Ohm F H W S C J K eV`. A unit only labels axes; arithmetic is
+plain numbers in SI base units, except `eV`, which stays in electronvolts (as
+semiconductor physics counts energies): `1eV` is 1, not 1.6e-19.
 
 ## Operators
 
