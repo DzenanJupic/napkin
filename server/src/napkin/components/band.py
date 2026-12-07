@@ -19,24 +19,21 @@ from __future__ import annotations
 import math
 import re
 from functools import cache
-from itertools import combinations, product
 from typing import Any
 
-import numpy as np
 import yaml
 
 from ..blocks import SpecError
 from ..paths import components_dir
 from ..theme import Theme
 from .base import Component, Info, Rendered
-from .plot import Plot, build_model, evaluate, params_env, unit_label
+from .plot import Plot, build_layout, build_model, evaluate, params_env, unit_label
 
 K = 8.617333262e-5  # eV/K: Boltzmann's constant over q
 Q = 1.602176634e-19  # C
 EPS0 = 8.8541878128e-14  # F/cm
 PANELS = ("charge", "field", "potential")
 LABEL_AT = 0.035  # curve labels this far in from the ends, as a share of the x range
-LABEL_GAP = 0.12  # labels at one end this far apart (share of the energy range) are clear
 L_SHARE = 16  # the default diffusion length: this share of the widest depletion region
 BULK_WIDTH = 1.0  # the x range of a flat-band diagram (no unit: position does not matter)
 BULK_SIZE = 0.8  # the bands' height, relative to a plot's: flat bands need little
@@ -229,25 +226,15 @@ class Diagram:
             plot["title"] = self.spec["title"]
         return plot
 
-    @staticmethod
-    def _place_labels(plot: dict[str, Any], left: float, right: float) -> None:
-        """Each band's label at the left or right end, whichever keeps the labels at
-        one end furthest apart (at the current values); the right end on a tie."""
-        model = build_model(plot)
-        curves = [c for c in model.curves if c.id in plot["panels"][-1]["f"]]
-        ends = np.array([left, right])
-        ys = {c.id: model.sample(ends, c) for c in curves}
-        span = max(float(np.ptp(np.concatenate(list(ys.values())))), 1e-9)
-
-        def gap(sides: tuple[int, ...]) -> float:
-            at = [ys[c.id][side] for c, side in zip(curves, sides)]
-            same = [abs(a - b) for (a, sa), (b, sb) in combinations(zip(at, sides), 2)
-                    if sa == sb]
-            return min(min(same, default=span) / span, LABEL_GAP)
-
-        best = max(product((1, 0), repeat=len(curves)), key=lambda s: (gap(s), sum(s)))
-        for c, side in zip(curves, best):
-            plot["panels"][-1]["f"][c.id]["at"] = right if side else left
+    def _place_labels(self, plot: dict[str, Any], left: float, right: float) -> None:
+        """Each band's label at the left or right end, wherever it is clearest
+        (at the current values); the right end on a tie."""
+        layout = build_layout(build_model(plot), self.theme)
+        bands = plot["panels"][-1]["f"]
+        spots = layout.labels(len(layout.panels) - 1, {name: [right, left] for name in bands})
+        for name, (at, _) in spots.items():
+            if name in bands:
+                bands[name]["at"] = at
 
     def _energy_range(self) -> tuple[float, float]:
         """The band edges' extremes at the current values: W_C peaks in p, W_V

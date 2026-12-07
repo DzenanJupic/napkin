@@ -65,7 +65,8 @@ FF_TYPES: dict[str, tuple[tuple[tuple[str, int], ...], int, Any]] = {
     "SR": ((("S", 1), ("R", 3)), 2, lambda v, q: v["S"] | ((1 - v["R"]) & q)),
 }
 NEXT_STATE_VARS = 6  # Q⁺ is minimized over at most this many signals
-FB_GAP = 0.35  # from a flip-flop's Q to its feedback run
+FB_GAP = 0.35  # from a flip-flop's Q to its feedback run, at least
+FB_LABEL_AIR = 0.2  # between the output's name on its Q lead and the feedback run
 FB_TRACK = 0.4  # between feedback runs over the top: room for the rail name
 CLOCK_X = 0.15  # the clock line, in front of the flip-flops' pins
 
@@ -451,7 +452,9 @@ class Network:
         for g in self.gates:  # the out anchor, a flip-flop's centre
             g.x = self.x_in[g.column] + (FF_HALF if isinstance(g, FlipFlop) else width)
         self.fed_back = [f for f in self.flipflops if f.name in self.rail_x]
-        self.x_fb = {f.name: x + FB_GAP + k * TRACK for k, f in enumerate(self.fed_back)}
+        # The runs start right of the outputs' names, which sit on the Q leads.
+        gap = max([FB_GAP, *(_label_width(f.name) + FB_LABEL_AIR for f in self.fed_back)])
+        self.x_fb = {f.name: x + gap + k * TRACK for k, f in enumerate(self.fed_back)}
         self.x_end = max([x + LEAD, *(xf + LEAD for xf in self.x_fb.values())])
 
     def track_x(self, column: int, index: int) -> float:

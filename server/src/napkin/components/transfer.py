@@ -23,6 +23,7 @@ from ..theme import Theme, tex_color
 from ..units import format_si
 from .base import Component, Info, Rendered
 from .plot import (
+    MIDDLE_AXES,
     Plot,
     auto_range,
     build_layout,
@@ -202,15 +203,12 @@ def _square(x: tuple[float, float], y: tuple[float, float]
 def _plane(x: tuple[float, float], y: tuple[float, float], xlabel: str, ylabel: str,
            title: str | None) -> str:
     """An axis environment for the complex plane: equal scales, axes through 0."""
-    options = ["width=7cm", "height=7cm", "axis lines=middle",
-               "axis line style={-{Stealth[length=2mm]}}", "clip mode=individual",
+    options = ["width=7cm", "height=7cm", *MIDDLE_AXES, "clip mode=individual",
                "unbounded coords=jump", "label style={font=\\small}",
                "tick label style={font=\\small}", "legend style={draw=none,font=\\small}",
                "legend pos=outer north east", "legend cell align=left",
                f"xmin={x[0]:.6g}", f"xmax={x[1]:.6g}", f"ymin={y[0]:.6g}", f"ymax={y[1]:.6g}",
-               f"xlabel={{{xlabel}}}", f"ylabel={{{ylabel}}}",
-               "xlabel style={at={(ticklabel* cs:1)},anchor=north west}",
-               "ylabel style={at={(ticklabel* cs:1)},anchor=south east}"]
+               f"xlabel={{{xlabel}}}", f"ylabel={{{ylabel}}}"]
     if title:  # above the y axis' label
         options += [f"title={{{title}}}", "title style={yshift=1.1em}"]
     return "\\begin{axis}[" + ",\n  ".join(options) + "]"

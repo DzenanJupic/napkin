@@ -59,6 +59,9 @@ export interface PlotParam {
  * (SI units) when it depends on a param, so the tick follows the sliders. */
 export type PlotTick = [number, string] | [number, string, string];
 
+/** A label's corner at its point (TikZ anchor names). */
+export type Anchor = 'south west' | 'south east' | 'north west' | 'north east';
+
 export interface PlotCurve {
   id: string;
   expr: string;
@@ -66,6 +69,7 @@ export interface PlotCurve {
   color: string;
   style: 'solid' | 'dashed' | 'dotted' | 'thin' | 'bold';
   at?: string; // x of an inline label
+  anchor?: Anchor; // the label's corner at that point, as the server placed it
   domain?: [string, string];
   stem?: string; // a sequence: samples at multiples of this spacing
 }
@@ -114,7 +118,7 @@ export interface PlotAxis {
 export interface PlotPanel {
   y: PlotAxis & { auto: boolean; size?: number };
   f: PlotCurve[];
-  points: { id: string; x: string; y: string; label: string }[];
+  points: { id: string; x: string; y: string; label: string; anchor?: Anchor }[];
   lines: PlotLine[];
   arcs?: PlotArc[];
   impulses: PlotImpulse[];

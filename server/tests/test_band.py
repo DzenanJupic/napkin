@@ -1,14 +1,14 @@
 """band: dopings, temperature and bias to band edges, checked against the textbook formulas."""
 
 import math
-from itertools import pairwise
 
 import numpy as np
 import pytest
 
+from napkin import layout
 from napkin.blocks import SpecError
 from napkin.components import COMPONENTS
-from napkin.components.band import EPS0, Diagram, Q, materials
+from napkin.components.band import BULK_WIDTH, EPS0, Diagram, Q, materials
 from napkin.components.plot import build_model
 from napkin.theme import Theme
 
@@ -99,17 +99,15 @@ def test_click_texts():
     assert "E_C − E_F" in ieee["Ec"].summary
 
 
-def test_labels_sit_at_the_ends_without_overlap():
-    d = diagram(PN)
-    f = d.plot()["panels"][-1]["f"]
-    lo, hi = d._x_range()
-    ends: dict[float, list[float]] = {}
-    for k, curve in f.items():
+@pytest.mark.parametrize("spec", [PN, {"n": 1e15}], ids=["junction", "bulk"])
+async def test_labels_sit_at_the_ends_clear_of_everything(env, spec):
+    d = diagram(spec)
+    lo, hi = d._x_range() if d.junction else (0, BULK_WIDTH)
+    for curve in d.plot()["panels"][-1]["f"].values():
         assert min(abs(curve["at"] - lo), abs(curve["at"] - hi)) < 0.05 * (hi - lo)
-        ends.setdefault(curve["at"], []).append(sample(d, k, curve["at"]))
-    for ys in ends.values():  # labels at one end are apart (the energy range is ~1.6 eV)
-        ys.sort()
-        assert all(b - a > 0.15 for a, b in pairwise(ys))
+    band = COMPONENTS["band"](env)
+    svg = await band.static_svg(band.normalize(spec), Theme())
+    assert layout.check(svg, await env.tex.atlas()) == []
 
 
 def test_the_bias_slider_maps_to_bias(env):

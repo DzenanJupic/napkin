@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from .. import expr
+from .. import expr, placement
 from ..blocks import SpecError
 from ..theme import Theme, tex_color
 from .base import Component, Info, Rendered
@@ -35,9 +35,6 @@ LINE_STYLES = {"helper": "dashed, line width=0.5pt", "solid": "line width=0.6pt"
 VECTOR_STYLES = {"normal": "line width=0.9pt", "bold": "line width=1.4pt",
                  "thin": "line width=0.6pt"}
 HEAD = "-{Stealth[length=2.4mm, width=1.7mm]}"
-# By the direction (east, north east, … in 45° steps) a label sits in from its point.
-ANCHORS = ("west", "south west", "south", "south east", "east", "north east", "north",
-           "north west")
 
 
 def _num(v: float) -> str:
@@ -67,14 +64,6 @@ def _free(taken: list[np.ndarray], prefer: np.ndarray) -> np.ndarray:
                        for a, b in zip(angles, angles[1:] + angles[:1]))
     mid = start + width / 2
     return np.array([math.cos(mid), math.sin(mid)])
-
-
-def _anchor(direction: np.ndarray) -> str:
-    """The anchor that puts a label beyond a point in this paper direction."""
-    if not np.any(direction):
-        return "south west"
-    k = round(math.atan2(direction[1], direction[0]) / (math.pi / 4)) % 8
-    return ANCHORS[k]
 
 
 def vector_tex(name: str, style: str) -> str:
@@ -561,6 +550,8 @@ class Drawing:
                                        "napkinaccent": theme.accent}
         self.centre = self.proj(np.mean(scene._extent_points(), axis=0))
         self.attached = self._attachments()
+        self.lines: list[np.ndarray] = []  # on paper, all that's drawn (see `tex`)
+        self.labels: placement.Scene | None = None
 
     def _attachments(self) -> dict[tuple[float, ...], list[np.ndarray]]:
         """Per point in space, the paper directions drawn things leave it in,
@@ -601,19 +592,51 @@ class Drawing:
         x, y = self.proj(p)
         return f"({x:.3f},{y:.3f})"
 
+    def path(self, *points: np.ndarray) -> str:
+        """A drawn polyline through points in space, which labels keep clear of."""
+        if self.labels is None:
+            self.lines.append(np.array([self.proj(p) for p in points]))
+        return " -- ".join(self.pt(p) for p in points)
+
     def label(self, at: np.ndarray, text: str | None, direction: np.ndarray,
               color: str = "napkinink") -> str:
-        """A label beyond `at` (3D) in the paper direction `direction`."""
-        if not text:
+        """A label beside `at` (3D): towards the paper direction `direction`, or
+        the next side round that keeps it off the lines and earlier labels."""
+        if not text or self.labels is None:
             return ""
-        return (f"\\node[anchor={_anchor(direction)}, font=\\small, text={color}, "
+        prefer = complex(*direction) if np.any(direction) else complex(1, 1)
+        _, anchor = self.labels.place([(tuple(self.proj(at)), a)
+                                       for a in placement.around(prefer)],
+                                      placement.text_size(text))
+        return (f"\\node[anchor={anchor}, font=\\small, text={color}, "
                 f"inner sep=1.5pt] at {self.pt(at)} {{${text}$}};")
+
+    def centred(self, at: np.ndarray, text: str) -> str:
+        """A label centred on `at` (3D), which later labels keep clear of."""
+        if self.labels is not None:
+            self.labels.labels.append(placement.label_box(
+                tuple(self.proj(at)), placement.text_size(text), "center"))
+        return f"\\node[font=\\small] at {self.pt(at)} {{${text}$}};"
 
     def outward(self, p: np.ndarray) -> np.ndarray:
         """Paper direction from the scene's centre to p."""
         return self.proj(p) - self.centre
 
     def tex(self) -> str:
+        # Labels go where nothing else is: a first pass records the lines drawn.
+        self.body()
+        self.labels = placement.Scene(lines=self.lines)
+        body = self.body()
+        lines = [tex_color(n, c) for n, c in self.colors.items()]
+        lines.append("\\begin{tikzpicture}")
+        if self.scene.title:
+            x, top = self._title_at()
+            lines.append(f"\\node[anchor=south] at ({x:.3f},{top:.3f}) {{{self.scene.title}}};")
+        lines += body
+        lines.append("\\end{tikzpicture}")
+        return "\n".join(lines)
+
+    def body(self) -> list[str]:
         s = self.scene
         body: list[str] = []
         for pl in s.planes.values():
@@ -636,14 +659,7 @@ class Drawing:
             body += self.vector(v)
         for p in s.points.values():
             body += self.point(p)
-        lines = [tex_color(n, c) for n, c in self.colors.items()]
-        lines.append("\\begin{tikzpicture}")
-        if s.title:
-            x, top = self._title_at()
-            lines.append(f"\\node[anchor=south] at ({x:.3f},{top:.3f}) {{{s.title}}};")
-        lines += body
-        lines.append("\\end{tikzpicture}")
-        return "\n".join(lines)
+        return body
 
     def _title_at(self) -> tuple[float, float]:
         """Centred above everything drawn, axis labels included."""
@@ -666,7 +682,7 @@ class Drawing:
             e = np.eye(3)[k]
             tip = e * ax.hi[k]
             out.append(f"\\draw[-{{Stealth[length=2mm]}}, line width=0.5pt] "
-                       f"{self.pt(e * ax.lo[k])} -- {self.pt(tip)};")
+                       f"{self.path(e * ax.lo[k], tip)};")
             out.append(self.label(tip, label, self.proj(e)))
         return self.scope("axes", out)
 
@@ -674,8 +690,8 @@ class Drawing:
         color = self.color(v.color)
         direction = self.proj(v.value)
         return self.scope(v.name, [
-            f"\\draw[{HEAD}, {VECTOR_STYLES[v.style]}, draw={color}] {self.pt(v.start)} -- "
-            f"{self.pt(v.tip)};",
+            f"\\draw[{HEAD}, {VECTOR_STYLES[v.style]}, draw={color}] "
+            f"{self.path(v.start, v.tip)};",
             self.label(v.tip, v.label, direction, color)])
 
     def components(self, v: Vector) -> list[str]:
@@ -685,8 +701,8 @@ class Drawing:
         corner = o + np.array([x, y, 0])
         pts = [(o + np.array([x, 0, 0]), corner), (o + np.array([0, y, 0]), corner),
                (corner, v.tip), (o + np.array([0, 0, z]), v.tip)]
-        out = [f"\\draw[{LINE_STYLES['helper']}, draw=napkinhelper] {self.pt(a)} -- "
-               f"{self.pt(b)};" for a, b in pts if np.linalg.norm(b - a) > 1e-9]
+        out = [f"\\draw[{LINE_STYLES['helper']}, draw=napkinhelper] {self.path(a, b)};"
+               for a, b in pts if np.linalg.norm(b - a) > 1e-9]
         base = expr.name_tex(v.name, euler=False).split("_")[0]
         for k, axis in enumerate("xyz"):
             if abs(v.value[k]) < 1e-9:
@@ -701,8 +717,7 @@ class Drawing:
 
     def line(self, ln: Line) -> list[str]:
         color = self.color(ln.color, "napkinhelper" if ln.style == "helper" else "napkinink")
-        path = " -- ".join(self.pt(p) for p in ln.points)
-        out = [f"\\draw[{LINE_STYLES[ln.style]}, draw={color}] {path};"]
+        out = [f"\\draw[{LINE_STYLES[ln.style]}, draw={color}] {self.path(*ln.points)};"]
         if ln.label:
             a, b = ln.points[len(ln.points) // 2 - 1], ln.points[len(ln.points) // 2]
             mid = (a + b) / 2
@@ -716,11 +731,11 @@ class Drawing:
 
     def plane(self, pl: Plane) -> list[str]:
         color = self.color(pl.color, "napkinaccent")
-        path = " -- ".join(self.pt(c) for c in pl.corners)
-        out = [f"\\fill[{color}, opacity=0.13] {path} -- cycle;",
-               f"\\draw[napkinhelper, line width=0.5pt] {path} -- cycle;"]
+        outline = self.path(*pl.corners, pl.corners[0])
+        out = [f"\\fill[{color}, opacity=0.13] {outline} -- cycle;",
+               f"\\draw[napkinhelper, line width=0.5pt] {outline} -- cycle;"]
         if pl.label:
-            out.append(f"\\node[font=\\small] at {self.pt(pl.label_at)} {{${pl.label}$}};")
+            out.append(self.centred(pl.label_at, pl.label))
         return self.scope(pl.name, out)
 
     def angle(self, a: Angle) -> list[str]:
@@ -732,10 +747,8 @@ class Drawing:
         steps = np.linspace(0, total, 24)
         arc = [a.at + r * (math.cos(t) * u + math.sin(t) * w) for t in steps]
         mid = a.at + 1.45 * r * (math.cos(total / 2) * u + math.sin(total / 2) * w)
-        path = " -- ".join(self.pt(p) for p in arc)
-        return self.scope(a.name, [
-            f"\\draw[line width=0.5pt] {path};",
-            f"\\node[font=\\small] at {self.pt(mid)} {{${a.label}$}};" if a.label else ""])
+        return self.scope(a.name, [f"\\draw[line width=0.5pt] {self.path(*arc)};",
+                                   self.centred(mid, a.label) if a.label else ""])
 
     def point(self, p: Point) -> list[str]:
         outward = self.outward(p.at)
@@ -753,30 +766,30 @@ class Drawing:
         phi = math.atan2(y, x)
         helper = f"{LINE_STYLES['helper']}, draw=napkinhelper"
         rho = math.hypot(x, y)
-        out = [f"\\draw[{helper}] {self.pt(p.at)} -- {self.pt(foot)};",
-               f"\\draw[{helper}] {self.pt(o)} -- {self.pt(foot)};"]
+        out = [f"\\draw[{helper}] {self.path(p.at, foot)};",
+               f"\\draw[{helper}] {self.path(o, foot)};"]
         arc_r = 0.35 * max(rho, 1e-9)
         arc = [arc_r * np.array([math.cos(t), math.sin(t), 0]) for t in np.linspace(0, phi, 20)]
-        out.append(f"\\draw[line width=0.5pt] {' -- '.join(self.pt(q) for q in arc)};")
+        out.append(f"\\draw[line width=0.5pt] {self.path(*arc)};")
         mid = 1.45 * arc_r * np.array([math.cos(phi / 2), math.sin(phi / 2), 0])
-        out.append(f"\\node[font=\\small] at {self.pt(mid)} {{$\\varphi$}};")
+        out.append(self.centred(mid, "\\varphi"))
         if p.frame == "spherical":
             r = float(np.linalg.norm(p.at))
-            out.append(f"\\draw[{helper}] {self.pt(o)} -- {self.pt(p.at)};")
+            out.append(f"\\draw[{helper}] {self.path(o, p.at)};")
             theta = math.acos(z / r) if r else 0.0
             tr = 0.3 * r
             radial = np.array([math.cos(phi), math.sin(phi), 0])
             arc = [tr * (math.cos(t) * np.array([0, 0, 1.0]) + math.sin(t) * radial)
                    for t in np.linspace(0, theta, 20)]
-            out.append(f"\\draw[line width=0.5pt] {' -- '.join(self.pt(q) for q in arc)};")
+            out.append(f"\\draw[line width=0.5pt] {self.path(*arc)};")
             mid = 1.45 * tr * (math.cos(theta / 2) * np.array([0, 0, 1.0])
                                + math.sin(theta / 2) * radial)
-            out.append(f"\\node[font=\\small] at {self.pt(mid)} {{$\\vartheta$}};")
+            out.append(self.centred(mid, "\\vartheta"))
         length = FRAME * s.size
         for sub, e in s.frame_vectors(p):
             tip = p.at + length * e
-            out.append(f"\\draw[{HEAD}, line width=1.1pt, draw=napkinaccent] {self.pt(p.at)} "
-                       f"-- {self.pt(tip)};")
+            out.append(f"\\draw[{HEAD}, line width=1.1pt, draw=napkinaccent] "
+                       f"{self.path(p.at, tip)};")
             out.append(self.label(tip, f"{vector_tex('e', s.theme.vectors)}_{{{sub}}}",
                                   self.proj(e), "napkinaccent"))
         return self.scope(p.name, out)
@@ -834,13 +847,12 @@ class Drawing:
             hidden = not any(visible[f] for f in fs)
             style = "dashed, line width=0.4pt, draw=napkinhelper" if hidden else \
                 "line width=0.6pt, draw=napkinink"
-            out.append(f"\\draw[{style}] {self.pt(corners[a])} -- {self.pt(corners[b])};")
+            out.append(f"\\draw[{style}] {self.path(corners[a], corners[b])};")
         return out
 
     def _ellipse(self, centre: np.ndarray, r: float, start: float, end: float) -> str:
         ts = np.linspace(start, end, max(8, int(abs(end - start) / (2 * math.pi) * 64)))
-        return " -- ".join(self.pt(centre + r * np.array([math.cos(t), math.sin(t), 0]))
-                           for t in ts)
+        return self.path(*(centre + r * np.array([math.cos(t), math.sin(t), 0]) for t in ts))
 
     def _front(self) -> float:
         """The angle (in the xy plane) of the circle point nearest the viewer."""
@@ -861,8 +873,7 @@ class Drawing:
                f"{self._ellipse(unseen, r, b, a + 2 * math.pi)};"]
         for t in (a, b):
             rim = np.array([math.cos(t), math.sin(t), 0]) * r
-            out.append(f"\\draw[line width=0.6pt] {self.pt(bottom + rim)} -- "
-                       f"{self.pt(top + rim)};")
+            out.append(f"\\draw[line width=0.6pt] {self.path(bottom + rim, top + rim)};")
         return out
 
     def sphere(self, so: Solid, color: str) -> list[str]:

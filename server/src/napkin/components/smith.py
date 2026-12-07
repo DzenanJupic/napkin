@@ -19,9 +19,10 @@ from typing import Any
 
 import numpy as np
 
+from .. import placement
 from ..blocks import SpecError
 from ..theme import Theme, tex_color
-from ..units import format_si
+from ..units import format_number_tex, format_si
 from .base import Component, Info, Rendered
 from .plot import evaluate
 
@@ -29,6 +30,8 @@ GRID = (0.2, 0.5, 1, 2, 5)  # pgfplots' default ticks; the admittance grid mirro
 SAMPLES = 64  # per step and per circle
 MATCHED = 5e-3  # |Γ| below this is a match
 LABEL_IN = 0.12  # a point this close to the centre has its label above right
+WIDTH = 7.5  # cm
+RADIUS = (WIDTH - 1.581) / 2  # cm: the unit circle; pgfplots keeps 45 pt of the width for labels
 AXIS_SHARES = (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8)  # where along a step its label may go
 AXIS_CLEAR = 0.1  # how far from the real axis (in Γ) a step label should stay
 STEP_KINDS = ("line", "series", "shunt", "stub")
@@ -260,7 +263,8 @@ class Chart:
         chains = max((s.chain for s in self.steps), default=-1) + 1
         lines = [tex_color(f"napkinc{i}", theme.color(i)) for i in range(chains + 1)]
         lines += [tex_color("napkinhelper", theme.helper), "\\begin{tikzpicture}"]
-        options = ["width=7.5cm", "tick label style={font=\\footnotesize}"]
+        # The real axis' labels are drawn last, over the paths (see below).
+        options = [f"width={WIDTH:g}cm", "tick label style={font=\\footnotesize}", "xticklabels={}"]
         if theme.decimal == "comma":
             options.append("/pgf/number format/use comma")
         if title := self.spec.get("title"):
@@ -271,14 +275,12 @@ class Chart:
             grid += [admittance_arc(s * b) for b in GRID for s in (1, -1)]
             lines += [_plot("napkinhelper!70, dashed, line width=0.3pt, forget plot", g)
                       for g in grid]
-        for name in self.circles:
-            if name == "vswr":
-                curve = _circle(0, abs(next(iter(self.points.values()))))
-                style = "napkinhelper, densely dashed, line width=0.8pt"
-            else:  # in grey: the steps take the palette's colours
-                curve = constant_circle(name[0], float(name[1:]))
-                style = "napkinhelper, line width=1pt"
+        circles = self._circles()
+        for name, curve in circles.items():
+            style = ("napkinhelper, densely dashed, line width=0.8pt" if name == "vswr"
+                     else "napkinhelper, line width=1pt")  # grey: steps take the palette
             lines.append(_plot(f"napkin id={name}, {style}, forget plot", curve))
+        spots = self._label_spots(circles)
         for s in self.steps:
             color = f"napkinc{s.chain + 1}"
             lines.append(_plot(f"napkin id={s.name}, {color}, line width=1.1pt, "
@@ -286,16 +288,57 @@ class Chart:
             end = s.path[-1:]
             lines.append(_plot(f"napkin id={s.name}, {color}, only marks, mark=*, "
                                "mark size=1.5pt, forget plot", end))
-            mid = _label_at(s.path)
+            mid, anchor = spots[s.name]
             lines.append(_plot("draw=none, forget plot", s.path[mid:mid + 1],
-                               _node(s.path[mid], s.label, color, _outward(s.path, mid))))
+                               _node(s.label, color, anchor)))
         for name, g in self.points.items():
-            out = g / abs(g) if abs(g) > LABEL_IN else complex(1, 1) / math.sqrt(2)
-            label = _node(g, _label(name), "napkinc0", out)
+            label = _node(_label(name), "napkinc0", spots[name][1])
             lines.append(_plot(f"napkin id={name}, napkinc0, only marks, mark=*, mark size=2pt, "
                                "forget plot", np.array([g]), label))
+        # On a white ground over the paths, where pgfplots puts them: a path crossing
+        # the axis doesn't run through their digits. (pgfplots' layers, which could
+        # lift its own labels, break the chart's grid.)
+        lines += [f"\\node[font=\\footnotesize, fill=white, inner sep=1pt, anchor=south, "
+                  f"yshift=1pt] at (axis cs:{r:g},0) "
+                  f"{{${format_number_tex(r, decimal=theme.decimal)}$}};" for r in GRID]
         lines += ["\\end{smithchart}", "\\end{tikzpicture}"]
         return "\n".join(lines)
+
+
+    def _circles(self) -> dict[str, np.ndarray]:
+        """The circles asked for: the VSWR circle through the first point, constant
+        r or g circles."""
+        return {name: _circle(0, abs(next(iter(self.points.values())))) if name == "vswr"
+                else constant_circle(name[0], float(name[1:])) for name in self.circles}
+
+    def _label_spots(self, circles: dict[str, np.ndarray]) -> dict[str, tuple[int, str]]:
+        """Where each step's label goes, as the sample along its path and the anchor
+        there, and each point's anchor: beside it, on the side a step bulges to
+        (a point: away from the centre) or the next side round, at the first
+        spot clear of the rim, the axis, the circles, the paths and the labels
+        placed before it. A step's label prefers its middle, off the real axis
+        where the chart's labels are."""
+        def page(points: np.ndarray) -> np.ndarray:
+            return np.column_stack((points.real, points.imag)) * RADIUS
+
+        scene = placement.Scene()
+        for line in (_circle(0, 1), np.array([-1, 1]), *circles.values(),
+                     *(s.path for s in self.steps)):
+            scene.add_line(page(np.asarray(line, dtype=complex)))
+        spots: dict[str, tuple[int, str]] = {}
+        for s in self.steps:
+            samples = _label_samples(s.path)
+            candidates = [(tuple(page(s.path[i:i + 1])[0]), a)
+                          for i in samples for a in placement.around(_outward(s.path, i))]
+            best, anchor = scene.place(candidates, placement.text_size(s.label))
+            spots[s.name] = (samples[best * len(samples) // len(candidates)], anchor)
+        for name, g in self.points.items():
+            out = g / abs(g) if abs(g) > LABEL_IN else complex(1, 1) / math.sqrt(2)
+            at = tuple(page(np.array([g]))[0])
+            _, anchor = scene.place([(at, a) for a in placement.around(out)],
+                                    placement.text_size(_label(name)))
+            spots[name] = (0, anchor)
+        return spots
 
 
 def _series(g0: complex, zs: complex, t: np.ndarray) -> np.ndarray:
@@ -312,18 +355,15 @@ def _shunt(g0: complex, ys: complex, t: np.ndarray) -> np.ndarray:
     return (1 - y) / (1 + y)
 
 
-def _label_at(path: np.ndarray) -> int:
-    """The sample for a path's label: halfway along it, or as near that as keeps the
-    label off the real axis, where the chart's tick labels are."""
+def _label_samples(path: np.ndarray) -> list[int]:
+    """Samples along a path its label may sit at, best first: halfway along, then
+    further out, those near the real axis (where the chart's labels are) last."""
     steps = np.abs(np.diff(path))
     if not steps.sum():
-        return 0
+        return [0]
     along = np.cumsum(steps) / steps.sum()
-    for share in AXIS_SHARES:
-        i = int(np.searchsorted(along, share))
-        if abs(path[i].imag) > AXIS_CLEAR:
-            return i
-    return int(np.searchsorted(along, 0.5))
+    samples = list(dict.fromkeys(int(np.searchsorted(along, share)) for share in AXIS_SHARES))
+    return sorted(samples, key=lambda i: abs(path[i].imag) <= AXIS_CLEAR)
 
 
 def _outward(path: np.ndarray, i: int) -> complex:
@@ -338,10 +378,8 @@ def _outward(path: np.ndarray, i: int) -> complex:
     return -normal if (normal.conjugate() * p).real < 0 else normal
 
 
-def _node(at: complex, label: str, color: str, out: complex) -> str:
-    """A label beside `at`, on the side `out` points to."""
-    anchor = (math.degrees(cmath.phase(out)) + 180) % 360
-    return f" node[anchor={anchor:.0f}, inner sep=2pt, font=\\small, text={color}] {{${label}$}}"
+def _node(label: str, color: str, anchor: str) -> str:
+    return f" node[anchor={anchor}, inner sep=2pt, font=\\small, text={color}] {{${label}$}}"
 
 
 def _plot(style: str, points: np.ndarray, node: str = "") -> str:

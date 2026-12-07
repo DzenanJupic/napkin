@@ -976,3 +976,28 @@ history.
   through the OT1, OML and OMS tables. *Rejected:* embedding fonts in the
   SVG (browsers dropped SVG fonts); wrapping every label in a marker (pgf
   draws tick labels itself, and raw TikZ wouldn't have them).
+
+## 2026-12-07: components place their labels clear of what they draw
+
+- **A label takes the clearest corner of its point, decided before
+  compiling** (`napkin/placement.py`). A component hands over the lines it
+  draws (in cm on the page), the frame and the labels so far; each label's
+  candidates (TikZ anchors, in the component's order of preference, and
+  for some kinds several points) are scored by the length of line through
+  the text, the overlap with earlier labels and the share outside the
+  frame, from a size estimated from the TeX. plot uses it for curve and
+  point labels (the browser gets the anchor in the data), band to pick the
+  end of each band its label goes to (replacing a gap rule that ignored
+  label height), smith for steps (which also slide along their path) and
+  points, geo3d for every placed label (a first pass records the lines).
+  The layout check stays the judge of the compiled figure. *Rejected:*
+  compile, check, move and recompile (a TeX run per try); force-directed
+  layout (labels drift away from what they name, and results jump between
+  renders).
+- **Tick labels that curves cross sit on a white ground above them.** Axes
+  through the origin (plot, phasor, pole-zero, root locus, Nyquist) move
+  pgfplots' tick label layer above the plots. pgfplots' layers break the
+  Smith chart's grid, so smith draws its real axis' labels itself, last.
+- **Fixed geometry where a rule suffices:** feedback runs in logic start
+  right of the output's name, Karnaugh loops run inside the widest corner
+  number.

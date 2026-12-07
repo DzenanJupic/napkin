@@ -159,6 +159,10 @@ class Table(Component):
 
 GRAY = {1: [0, 1], 2: [0, 1, 3, 2]}
 CELL = 1.0  # cm; loops run between the corner number and the value
+DIGIT = 0.1  # cm: a \tiny digit's width; the corner number is 0.12 high
+INDEX_SEP = 0.018  # cm (0.5 pt) between the corner number and the cell's corner
+LOOP_AIR = 0.06  # cm from the corner number to a loop's centre line
+LOOP_STEP = 0.03  # cm: further in for each next group, so that loops on a cell don't touch
 
 
 def _runs(positions: set[int], n: int) -> list[tuple[int, int, bool, bool]]:
@@ -277,11 +281,15 @@ class Kmap(Component):
                     f"\\begin{{scope}}[napkin id=m{k}]\\filldraw[fill=white, draw=napkinrule] "
                     f"({x0:.3f},{y1 - CELL:.3f}) rectangle ({x0 + CELL:.3f},{y1:.3f}); "
                     f"\\node at ({cx:.3f},{cy:.3f}) {{${_value_tex(func.values[k])}$}}; "
-                    f"\\node[anchor=south east, inner sep=1pt, font=\\tiny, text=napkinrule] at "
+                    f"\\node[anchor=south east, inner sep={INDEX_SEP}cm, font=\\tiny, "
+                    f"text=napkinrule] at "
                     f"({x0 + CELL:.3f},{y1 - CELL:.3f}) {{{k}}};\\end{{scope}}")
         out.append(f"\\draw[line width=0.8pt] (0,0) rectangle ({w:.3f},{h:.3f});")
+        # Loops run inside the corner numbers, the widest of which sets how far.
+        clear = INDEX_SEP + max(0.12, DIGIT * len(str(nr * nc - 1))) + LOOP_AIR
         for g, term in enumerate(terms):
-            out.append(self._group_tex(g, *self._cells(names, term, pos), nr, nc, w, h))
+            out.append(self._group_tex(g, *self._cells(names, term, pos), nr, nc, w, h,
+                                       clear + LOOP_STEP * (g % 4)))
         # Each term carries its group's id, so clicking it selects the loop.
         result = (" " if pos else " + ").join(
             f"\\napkinbegin{{g{g + 1}}}{{{boolean.term_tex(t, pos)}}}\\napkinend"
@@ -294,9 +302,9 @@ class Kmap(Component):
 
     @staticmethod
     def _group_tex(g: int, rs: set[int], cs: set[int], nr: int, nc: int,
-                   w: float, h: float) -> str:
-        """A group's loop: one rounded rectangle per piece, open where it wraps."""
-        inset = 0.16 + 0.045 * (g % 4)
+                   w: float, h: float, inset: float) -> str:
+        """A group's loop, `inset` inside its cells: one rounded rectangle per
+        piece, open where it wraps."""
         reach = 0.5 * CELL  # an open side runs past the clipped edge
         pieces = []
         for r0, r1, open_top, open_bottom in _runs(rs, nr):

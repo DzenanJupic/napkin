@@ -12,7 +12,7 @@ import JXG from 'jsxgraph';
 import { equalUnits, fromDisplay, PlotModel, toDisplay } from '../plotmodel';
 import { renderTex } from '../tex';
 import type {
-  BlockContext, BlockItem, BlockRenderer, PlotArc, PlotAxis, PlotData, PlotLine, PlotPanel, PlotTick,
+  Anchor, BlockContext, BlockItem, BlockRenderer, PlotArc, PlotAxis, PlotData, PlotLine, PlotPanel, PlotTick,
 } from '../types';
 import { formatSI } from '../units';
 
@@ -22,6 +22,7 @@ const MIN_SWEEP = (0.5 * Math.PI) / 180; // an arc this small is not drawn
 const GROW_PAD = 0.1; // of the shapes' span, added when an equal-aspect view grows
 const LABEL_OUT = 1.35; // an arc's label sits at this many radii
 const LABEL_GAP = 4; // px between a segment and its label
+const POINT_GAP = 5; // px between a point and its label, both ways
 // px left of and below the data for the axes' tick labels (only the bottom panel labels x)
 const ROOM_LEFT = 38;
 const ROOM_BELOW = { last: 24, inner: 6 };
@@ -204,7 +205,7 @@ export class PlotBlock implements BlockRenderer {
       this.mark(curve.id, graph, style.strokeWidth);
       if (curve.at) {
         board.create('text', [() => model.labelAt(curve.id)![0], () => model.labelAt(curve.id)![1], renderTex(curve.label)], {
-          display: 'html', anchorX: 'left', anchorY: 'bottom', fixed: true, highlight: false,
+          display: 'html', ...corner(curve.anchor ?? 'south west'), fixed: true, highlight: false,
           cssStyle: `color:${curve.color}`,
         });
       }
@@ -229,7 +230,7 @@ export class PlotBlock implements BlockRenderer {
         fillColor: '#111',
         name: point.label ? renderTex(point.label) : '',
         withLabel: Boolean(point.label),
-        label: { display: 'html', offset: [-6, 12], anchorX: 'right' },
+        label: { display: 'html', ...corner(point.anchor ?? 'south east', POINT_GAP) },
         showInfobox: false,
       }) as JXG.Point;
       p.on('down', () => this.ctx.select([point.id], false));
@@ -516,6 +517,16 @@ export class PlotBlock implements BlockRenderer {
 type LabelText = (this: unknown, tick: unknown, zero: unknown, value: unknown) => string;
 
 /** JSXGraph's own tick labels with a decimal comma. */
+/** JSXGraph text anchors for a label's corner at its point, `gap` px off it. */
+function corner(anchor: Anchor, gap = 0) {
+  const [y, x] = anchor.split(' ');
+  return {
+    anchorX: x === 'west' ? 'left' : 'right',
+    anchorY: y === 'south' ? 'bottom' : 'top',
+    offset: [x === 'west' ? gap : -gap, y === 'south' ? gap : -gap],
+  } as const;
+}
+
 function commaLabels(this: unknown, tick: unknown, zero: unknown, value: unknown): string {
   const original = (JXG.Ticks.prototype as unknown as { generateLabelText: LabelText }).generateLabelText;
   return String(original.call(this, tick, zero, value)).replace('.', ',');

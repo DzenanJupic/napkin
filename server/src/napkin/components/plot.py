@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from .. import expr
+from .. import expr, placement
 from ..blocks import SpecError
 from ..theme import Theme, tex_color
 from ..units import choose_prefix, format_number_tex, format_si, unit_tex
@@ -30,11 +30,25 @@ MAX_STEMS = 400
 ARC_SAMPLES = 48
 ARC_LABEL = 1.35  # an arc's label sits at this many radii (as in the browser)
 PANEL_KEYS = ("y", "f", "points", "lines", "arcs", "impulses")
+WIDTH = 9.0  # cm, the figure; pgfplots keeps 45 pt of it for the tick labels
+LABEL_ROOM = 1.581  # cm: those 45 pt
 
 STYLES_TEX = {
     "solid": "line width=1pt", "dashed": "dashed, line width=1pt",
     "dotted": "dotted, line width=1pt", "thin": "line width=0.5pt", "bold": "line width=1.8pt",
 }
+# Tick labels on a white ground above the plots (pgfplots' standard layers with the
+# tick labels moved up), for axes that curves cross: a curve passing under a tick
+# label doesn't run through its digits.
+TICK_LABELS_ON_TOP = [
+    "tick label style={fill=white, inner sep=1pt}",
+    "layers/napkin/.define layer set={axis background, axis grid, axis ticks, axis lines,"
+    " pre main, main, axis tick labels, axis descriptions, axis foreground}"
+    "{/pgfplots/layers/standard}", "set layers=napkin"]
+# Axes through the origin with arrows and their labels at the ends.
+MIDDLE_AXES = ["axis lines=middle", "axis line style={-{Stealth[length=2mm]}}",
+               "xlabel style={at={(ticklabel* cs:1)},anchor=north west}",
+               "ylabel style={at={(ticklabel* cs:1)},anchor=south east}", *TICK_LABELS_ON_TOP]
 LINES_TEX = {
     "helper": "line width=0.5pt, dashed",
     "dim": "<->, >={Stealth[length=2mm]}, line width=0.5pt",
@@ -486,6 +500,79 @@ class Layout:
                  t.at.src if t.at.names & params else None)
                 for t in ticks]
 
+    def height(self, panel: int) -> float:
+        """The panel's height in cm, its tick labels included."""
+        return (4.2 if len(self.panels) > 1 else 5.6) * self.panels[panel].panel.y.size
+
+    def page(self, panel: int) -> Page:
+        pl = self.panels[panel]
+        m = self.model
+        x, y = (m.xmin, m.xmax, m.xlog), (pl.ymin, pl.ymax, pl.panel.y.log)
+        width, height = WIDTH - LABEL_ROOM, self.height(panel) - LABEL_ROOM
+        if m.aspect == "equal":  # one scale: the box shrinks along one side
+            unit = min(width / (x[1] - x[0]), height / (y[1] - y[0]))
+            width, height = unit * (x[1] - x[0]), unit * (y[1] - y[0])
+        return Page(x, y, width, height)
+
+    def labels(self, panel: int, spots: dict[str, list[float]] | None = None
+               ) -> dict[str, tuple[float, str]]:
+        """Where each curve's and point's label goes: its x (SI units) and the
+        TikZ anchor there, the corner of its point clear of the curves, lines,
+        axes, earlier labels and the axis box. A curve in `spots` may take
+        any of those x for its label instead of its `at`."""
+        pl, m = self.panels[panel], self.model
+        page = self.page(panel)
+        frame = placement.Box(0, 0, page.width, page.height)
+        scene = placement.Scene(frame)
+        for curve, y in zip(pl.panel.curves, pl.ys):
+            if curve.stem:
+                for x, v in zip(m.stem_positions(curve), y):
+                    scene.add_line(page([x, x], [0, v]))
+            else:
+                scene.add_line(page(self.x, y))
+        for ln in pl.panel.lines:
+            scene.add_line(page(*_line_ends(ln, m, (m.xmin, m.xmax, pl.ymin, pl.ymax))))
+        for arc in pl.panel.arcs:
+            pts = arc.points(m.env)
+            scene.add_line(page(pts[:, 0], pts[:, 1]))
+        for imp in pl.panel.impulses:
+            x = m.value(imp.x)
+            scene.add_line(page([x, x], [0, m.value(imp.weight)]))
+        if self.middle(panel):
+            scene.add_line(page([m.xmin, m.xmax], [0, 0]))
+            scene.add_line(page([0, 0], [pl.ymin, pl.ymax]))
+        else:
+            scene.add_line(np.array([(frame.x0, frame.y0), (frame.x1, frame.y0),
+                                     (frame.x1, frame.y1), (frame.x0, frame.y1),
+                                     (frame.x0, frame.y0)]))
+        labels = {}
+        for curve in pl.panel.curves:
+            xs = (spots or {}).get(curve.id) or ([m.value(curve.at)] if curve.at else [])
+            if xs:
+                ys = m.sample(np.array(xs, dtype=float), curve)
+                spot, anchor = scene.place(
+                    [(tuple(p), a) for p in page(xs, ys) for a in placement.ABOVE],
+                    placement.text_size(curve.label))
+                labels[curve.id] = (xs[spot // len(placement.ABOVE)], anchor)
+        for pt in pl.panel.points:
+            if pt.label:
+                x = m.value(pt.x)
+                at = tuple(page([x], [m.value(pt.y)])[0])
+                _, anchor = scene.place([(at, a) for a in placement.ABOVE_LEFT],
+                                        placement.text_size(pt.label))
+                labels[pt.id] = (x, anchor)
+        return labels
+
+    def anchors(self, panel: int) -> dict[str, str]:
+        """The TikZ anchor of each curve's and point's label (see `labels`)."""
+        return {k: anchor for k, (_, anchor) in self.labels(panel).items()}
+
+    def middle(self, panel: int) -> bool:
+        """Axes through the origin rather than a box (never with a log axis)."""
+        m = self.model
+        return (m.axes or self.theme.axes) == "middle" and not (m.xlog or
+                                                                self.panels[panel].panel.y.log)
+
     def tick_data(self, axis: str, panel: int = 0) -> list[list[Any]] | None:
         """Ticks for the browser: [position, label], plus the expression (SI
         units) for one that follows a slider."""
@@ -493,6 +580,27 @@ class Layout:
         if ticks is None:
             return None
         return [[at, label, src] if src else [at, label] for at, label, src in ticks]
+
+
+@dataclass
+class Page:
+    """A panel's axis box on the page: data (SI units) to cm from its lower left."""
+
+    x: tuple[float, float, bool]  # min, max, log
+    y: tuple[float, float, bool]
+    width: float
+    height: float
+
+    def __call__(self, x: Any, y: Any) -> np.ndarray:
+        def scale(v: Any, axis: tuple[float, float, bool], size: float) -> np.ndarray:
+            lo, hi, log = axis
+            v = np.asarray(v, dtype=float)
+            if log:
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    v, lo, hi = np.log10(v), math.log10(lo), math.log10(hi)
+            return (v - lo) / (hi - lo) * size
+
+        return np.column_stack((scale(x, self.x, self.width), scale(y, self.y, self.height)))
 
 
 def auto_range(values: list[np.ndarray]) -> tuple[float, float]:
@@ -584,6 +692,20 @@ def break_poles(y: np.ndarray, lo: float, hi: float) -> np.ndarray:
     return y
 
 
+def _line_ends(ln: Line, model: Model, view: tuple[float, float, float, float]
+               ) -> tuple[list[float], list[float]]:
+    """A helper line's ends (SI units), xs and ys: across the view for x and y lines."""
+    x0, x1, y0, y1 = view
+    if ln.kind == "x":
+        x = model.value(ln.coords[0])
+        return [x, x], [y0, y1]
+    if ln.kind == "y":
+        y = model.value(ln.coords[0])
+        return [x0, x1], [y, y]
+    v = [model.value(c) for c in ln.coords]
+    return [v[0], v[2]], [v[1], v[3]]
+
+
 def _num(v: float) -> str:
     return f"{v:.6g}" if math.isfinite(v) else "nan"
 
@@ -631,6 +753,7 @@ class Plot(Component):
         index = 0  # curves are coloured by position across panels
         for i, pl in enumerate(layout.panels):
             panel = pl.panel
+            anchors = layout.anchors(i)
             curves = []
             for c in panel.curves:
                 curve: dict[str, Any] = {"id": c.id, "expr": c.expr.src, "label": c.label,
@@ -638,6 +761,7 @@ class Plot(Component):
                 index += 1
                 if c.at:
                     curve["at"] = c.at.src
+                    curve["anchor"] = anchors[c.id]
                 if c.domain:
                     curve["domain"] = [c.domain[0].src, c.domain[1].src]
                 if c.stem:
@@ -662,8 +786,8 @@ class Plot(Component):
                       and model.aspect != "equal",
                       "ticks": layout.tick_data("y", i)},
                 "f": curves,
-                "points": [{"id": pt.id, "x": pt.x.src, "y": pt.y.src, "label": pt.label}
-                           for pt in panel.points],
+                "points": [{"id": pt.id, "x": pt.x.src, "y": pt.y.src, "label": pt.label,
+                            "anchor": anchors.get(pt.id)} for pt in panel.points],
                 "lines": [{"id": ln.id, "kind": ln.kind, "coords": [c.src for c in ln.coords],
                            "style": ln.style, "label": ln.label, "side": ln.side,
                            "pos": ln.pos, "color": line_color(ln, theme)}
@@ -704,15 +828,15 @@ class Plot(Component):
         index = 0
         for i, pl in enumerate(layout.panels):
             lines.append("\\begin{axis}[" + ",\n  ".join(self._axis_options(layout, i)) + "]")
-            lines += self._panel_tex(layout, pl, index, first_line)
+            lines += self._panel_tex(layout, pl, layout.anchors(i), index, first_line)
             lines.append("\\end{axis}")
             index += len(pl.panel.curves)
             first_line += len(pl.panel.lines)
         lines.append("\\end{tikzpicture}")
         return "\n".join(lines)
 
-    def _panel_tex(self, layout: Layout, pl: PanelLayout, first: int, first_line: int
-                   ) -> list[str]:
+    def _panel_tex(self, layout: Layout, pl: PanelLayout, anchors: dict[str, str], first: int,
+                   first_line: int) -> list[str]:
         model, sx, sy = layout.model, layout.xscale, pl.yscale
         lines = []
         span = pl.ymax - pl.ymin
@@ -737,8 +861,9 @@ class Plot(Component):
             if curve.at:
                 ax = model.value(curve.at)
                 ay = float(model.sample(np.array([ax]), curve)[0])
-                lines.append(f"\\node[anchor=south west, text=napkinc{i}, font=\\small] at "
-                             f"(axis cs:{_num(ax / sx)},{_num(ay / sy)}) {{${curve.label}$}};")
+                lines.append(f"\\node[anchor={anchors[curve.id]}, text=napkinc{i}, "
+                             f"font=\\small] at (axis cs:{_num(ax / sx)},{_num(ay / sy)}) "
+                             f"{{${curve.label}$}};")
         view = (model.xmin / sx, model.xmax / sx, pl.ymin / sy, pl.ymax / sy)
         lines += [self._line_tex(ln, f"napkinl{first_line + k}", model, sx, sy, view)
                   for k, ln in enumerate(pl.panel.lines)]
@@ -753,7 +878,8 @@ class Plot(Component):
                 f"\\napkinend}}")
         for pt in pl.panel.points:
             px, py = model.value(pt.x) / sx, model.value(pt.y) / sy
-            label = f" node[above left, font=\\small] {{${pt.label}$}}" if pt.label else ""
+            label = (f" node[anchor={anchors[pt.id]}, font=\\small] {{${pt.label}$}}"
+                     if pt.label else "")
             lines.append(f"\\addplot[napkin id={pt.id}, only marks, mark=*, mark size=1.6pt,"
                          f" forget plot] coordinates {{({_num(px)},{_num(py)})}}{label};")
         return lines
@@ -762,12 +888,12 @@ class Plot(Component):
     def _axis_options(layout: Layout, index: int) -> list[str]:
         theme, model = layout.theme, layout.model
         pl = layout.panels[index]
-        last, stacked = index == len(layout.panels) - 1, len(layout.panels) > 1
+        last = index == len(layout.panels) - 1
         x0, x1 = model.xmin / layout.xscale, model.xmax / layout.xscale
         y0, y1 = pl.ymin / pl.yscale, pl.ymax / pl.yscale
         options = [
             # Each curve is clipped to the axis; labels and annotations are not.
-            "width=9cm", f"height={(4.2 if stacked else 5.6) * pl.panel.y.size:.3g}cm",
+            f"width={WIDTH:g}cm", f"height={layout.height(index):.3g}cm",
             "clip mode=individual",
             "unbounded coords=jump", "label style={font=\\small}",
             "tick label style={font=\\small}", "legend style={draw=none,font=\\small}",
@@ -788,11 +914,9 @@ class Plot(Component):
             options.append("xmode=log")
         if pl.panel.y.log:
             options.append("ymode=log")
-        middle = (model.axes or theme.axes) == "middle" and not (model.xlog or pl.panel.y.log)
+        middle = layout.middle(index)
         if middle:
-            options += ["axis lines=middle", "axis line style={-{Stealth[length=2mm]}}",
-                        "xlabel style={at={(ticklabel* cs:1)},anchor=north west}",
-                        "ylabel style={at={(ticklabel* cs:1)},anchor=south east}"]
+            options += MIDDLE_AXES
         else:
             options += ["axis lines=box", "grid=major", "grid style={black!12}"]
         if theme.decimal == "comma":
@@ -820,15 +944,8 @@ class Plot(Component):
     def _line_tex(ln: Line, color: str, model: Model, sx: float, sy: float,
                   view: tuple[float, float, float, float]) -> str:
         x0, x1, y0, y1 = view
-        if ln.kind == "x":
-            x = model.value(ln.coords[0]) / sx
-            a, b = (x, y0), (x, y1)
-        elif ln.kind == "y":
-            y = model.value(ln.coords[0]) / sy
-            a, b = (x0, y), (x1, y)
-        else:
-            v = [model.value(c) for c in ln.coords]
-            a, b = (v[0] / sx, v[1] / sy), (v[2] / sx, v[3] / sy)
+        xs, ys = _line_ends(ln, model, (x0 * sx, x1 * sx, y0 * sy, y1 * sy))
+        a, b = (xs[0] / sx, ys[0] / sy), (xs[1] / sx, ys[1] / sy)
         label = ""
         if ln.label:
             if ln.side:  # TikZ's auto is the left side seen along the path

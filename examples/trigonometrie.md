@@ -179,7 +179,7 @@ params:
   fT: 10kHz
 f:
   y: {expr: (x0 + xM*cos(2*pi*fM*t))*cos(2*pi*fT*t), style: thin, label: y(t)}
-  oben: {expr: x0 + xM*cos(2*pi*fM*t), style: dashed, color: accent, label: x_0 + x_M(t), at: 0.55ms}
+  oben: {expr: x0 + xM*cos(2*pi*fM*t), style: dashed, color: accent, label: x_0 + x_M(t), at: 0.25ms}
   unten: {expr: -(x0 + xM*cos(2*pi*fM*t)), style: dashed, color: accent, label: ''}
 legend: false
 ```
