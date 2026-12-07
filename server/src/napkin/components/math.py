@@ -19,6 +19,7 @@ def html_ids(tex: str) -> list[str]:
 class Math(Component):
     kind = "math"
     viewer_validates = True
+    layout_checked = False  # one formula: TeX sets it, nothing can cross it
 
     def normalize(self, spec: dict[str, Any]) -> dict[str, Any]:
         tex = spec["tex"].strip()

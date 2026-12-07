@@ -59,6 +59,11 @@ class Component:
     # the server cannot see (e.g. KaTeX); napkin_show then waits for the
     # viewer's verdict, or compiles statically if no viewer is connected.
     viewer_validates: ClassVar[bool] = False
+    # napkin_show checks the compiled figure for labels that overlap or are crossed
+    # by a line (napkin.layout). Off for kinds whose layout isn't the agent's to change.
+    layout_checked: ClassVar[bool] = True
+    # What moves a label in this kind, appended to a clash warning.
+    layout_hint: ClassVar[str] = ""
 
     def __init__(self, env: Env):
         self.env = env
@@ -76,6 +81,11 @@ class Component:
 
     async def static_svg(self, spec: dict[str, Any], theme: Theme) -> str:
         return await self.env.tex.svg(self.tex(spec, theme))
+
+    async def layout_svg(self, rendered: Rendered, spec: dict[str, Any], theme: Theme) -> str:
+        """The compiled figure the layout check reads: the viewer's SVG, or for a
+        kind the browser draws, its static figure (the same layout, ticks and labels)."""
+        return rendered.svg if rendered.svg is not None else await self.static_svg(spec, theme)
 
     async def viewer_svg(self, spec: dict[str, Any], theme: Theme) -> str:
         """The figure for the viewer, whose block header shows the title (exports keep it)."""

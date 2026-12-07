@@ -98,6 +98,7 @@ class Listing:
 
 class Code(Component):
     kind = "code"
+    layout_checked = False  # a listing: lines of text, set in a grid
 
     def normalize(self, spec: dict[str, Any]) -> dict[str, Any]:
         listing = Listing(spec)

@@ -590,6 +590,7 @@ def _num(v: float) -> str:
 
 class Plot(Component):
     kind = "plot"
+    layout_hint = "move a label (`at`, `pos`, `side`) or change the range or `ticks`"
 
     def normalize(self, spec: dict[str, Any]) -> dict[str, Any]:
         """Canonical form: `x` and sliders as mappings, so merge patches can

@@ -46,7 +46,8 @@ def main(argv: list[str] | None = None) -> int:
                           help="only the figures, without the prose; a PDF gets one page per "
                                "figure, cropped to it (for \\includegraphics[page=n] in LaTeX)")
 
-    p_check = sub.add_parser("check", help="validate a napkin document")
+    p_check = sub.add_parser("check", help="validate a napkin document and its layout "
+                                          "(labels that overlap or are crossed by a line)")
     p_check.add_argument("input", type=Path)
 
     p_catalog = sub.add_parser("catalog", help="the block kinds, or one kind's fields and example")
@@ -79,15 +80,17 @@ def main(argv: list[str] | None = None) -> int:
 
 
 async def _load(path: Path):
+    """The document on a board: the runtime, its errors and its layout warnings."""
     runtime = make_runtime(url="", token="cli", env=make_env(files=path.resolve().parent))
-    result = (await runtime.session.show(path.read_text(), clear=True)).text
-    errors = [line for line in result.splitlines() if line.startswith("error")]
-    return runtime, errors
+    lines = (await runtime.session.show(path.read_text(), clear=True)).text.splitlines()
+    errors = [line for line in lines if line.startswith("error")]
+    warnings = [line for line in lines if line.startswith("warning")]
+    return runtime, errors, warnings
 
 
 async def _render(path: Path, output: Path, fmt: str, figures: bool) -> int:
-    runtime, errors = await _load(path)
-    for line in errors:
+    runtime, errors, warnings = await _load(path)
+    for line in errors + warnings:
         print(line, file=sys.stderr)
     if errors:
         return 1
@@ -98,8 +101,8 @@ async def _render(path: Path, output: Path, fmt: str, figures: bool) -> int:
 
 
 async def _check(path: Path) -> int:
-    _, errors = await _load(path)
-    for line in errors:
+    _, errors, warnings = await _load(path)
+    for line in errors + warnings:
         print(line)
     if not errors:
         print("ok")

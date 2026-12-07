@@ -25,7 +25,9 @@ explains better than words. Send the smallest spec; napkin_catalog lists the \
 kinds and gives each one's fields. The user can click, select and drag in the \
 figure: when they say "this", "that pin" or "here", call napkin_state first, \
 unless the napkin selection is already attached to their message. You only \
-ever get text back.
+ever get text back, and napkin checks the layout for you: a result warns about \
+labels that overlap or are crossed by a line. Fix those with napkin_update; \
+never export an image to check a figure.
 
 Kinds: """
 
@@ -72,7 +74,8 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
         whose info string is the kind. A block with an existing id replaces
         it. Markdown with prose is a document and replaces the whole board;
         so does `clear: true`. Instead of `spec`, `path` opens a Markdown
-        document from disk (absolute path). Returns the ids shown and errors.
+        document from disk (absolute path). Returns the ids shown, errors,
+        and warnings for labels that overlap or are crossed by a line.
         """
         if (spec is None) == (path is None):
             return _result("error: give either `spec` or `path`")

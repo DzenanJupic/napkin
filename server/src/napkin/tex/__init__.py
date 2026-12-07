@@ -20,6 +20,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from .glyphs import Atlas, atlas_body
+
 log = logging.getLogger(__name__)
 
 STY_DIR = Path(__file__).parent
@@ -89,6 +91,8 @@ class TexEngine:
         self._format_lock = asyncio.Lock()
         self._jobs = asyncio.Semaphore(jobs or os.cpu_count() or 2)
         self._version_key = self._compute_version_key()
+        self._atlas: Atlas | None = None
+        self._atlas_lock = asyncio.Lock()
 
     @staticmethod
     def available() -> bool:
@@ -136,6 +140,18 @@ class TexEngine:
 
     async def warm_up(self) -> None:
         await self._format(SVG)
+
+    async def atlas(self) -> Atlas:
+        """Which characters the glyphs of a compiled figure are: an atlas of the
+        fonts, compiled on first use and cached like any figure."""
+        async with self._atlas_lock:
+            if self._atlas is None:
+                try:
+                    self._atlas = Atlas.from_svg(await self.svg(atlas_body()))
+                except TexError as e:
+                    log.warning("could not compile the glyph atlas: %s", e)
+                    self._atlas = Atlas({})
+            return self._atlas
 
     # -- compiling -------------------------------------------------------------
 

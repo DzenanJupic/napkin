@@ -46,6 +46,7 @@ def ident(name: str) -> str:
 
 class Pcb(Component):
     kind = "pcb"
+    layout_checked = False  # silkscreen and copper sit where the board file puts them
 
     def board(self, spec: dict[str, Any]) -> Board:
         if self.env.files is None:

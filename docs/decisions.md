@@ -947,3 +947,32 @@ history.
   so the goldens failed on another TeX Live with identical drawings.
   *Rejected:* comparing goldens as sets of lines (the exported SVGs would
   still differ between machines).
+
+## 2026-12-07: napkin checks its own layout
+
+- **`napkin_show` and `napkin_update` warn about labels that overlap or
+  that a line runs through** (`warning rc: label "−1" is crossed by b3`),
+  and so do `napkin check` and `napkin render`. Agents rendered PNGs and
+  looked at them to catch these, which costs a round trip, an image and
+  often a revision. The check reads the figure napkin compiled anyway:
+  in dvisvgm's SVG a label is one run of glyphs, named by the enclosing
+  `data-napkin-id` and by its text, and a line is a stroke or a dark
+  fill's outline. Glyph boxes are shrunk a little against lines (a label
+  may touch one) and padded against other labels (glyphs may interleave).
+  Pale grey strokes (grids) don't count, nor does a line an opaque fill
+  drawn later hides (a label's background), and clip paths apply. A kind
+  the browser draws (plot, phasor) is checked on its static figure, which
+  has the same layout; slider moves aren't checked. pcb (positions from
+  the board file), math and code opt out. *Rejected:* rasterising and
+  counting overlapping pixels (needs a PNG decoder and two renders, and
+  can't say which element a pixel belongs to); checking in the browser
+  (only with a viewer connected, and the agent's answer can't wait for
+  it); per-component collision estimates only (each kind would need its
+  own, and raw TikZ none).
+- **Glyph text comes from an atlas.** dvisvgm names glyphs `g<font>-<slot>`
+  without saying which font, so a slot can't be read as a character. An
+  atlas of the Computer Modern fonts, compiled once and cached like any
+  figure, tells a figure's fonts apart by outline shape; slots then decode
+  through the OT1, OML and OMS tables. *Rejected:* embedding fonts in the
+  SVG (browsers dropped SVG fonts); wrapping every label in a marker (pgf
+  draws tick labels itself, and raw TikZ wouldn't have them).

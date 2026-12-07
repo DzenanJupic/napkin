@@ -13,7 +13,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from . import schema
+from . import layout, schema
 from .blocks import (
     BlockSource,
     Document,
@@ -238,6 +238,7 @@ class Session:
         if built:
             lines.append("shown: " + ", ".join(built))
         lines += errors
+        lines += await self._layout(list(built.values()))
         if not inline:
             lines += self._viewer_hint()
         return Shown("\n".join(lines) or "nothing to show", list(built), replace_all)
@@ -272,7 +273,8 @@ class Session:
                                   "index": self.items.index(result)})
         errors = await self._await_acks(acks)
         self._changed()
-        return "\n".join([f"updated: {block_id}", *errors])
+        warnings = await self._layout([result])
+        return "\n".join([f"updated: {block_id}", *errors, *warnings])
 
     def _changed(self) -> None:
         if self.on_change:
@@ -319,6 +321,29 @@ class Session:
         results = await self.env.tex.svgs_settled(
             [self.components[b.kind].tex(b.spec, self.theme) for b in blocks])
         return [(b.id, f"TeX: {r}") for b, r in zip(blocks, results) if isinstance(r, TexError)]
+
+    async def _layout(self, blocks: list[Block]) -> list[str]:
+        """Warnings for labels that overlap or are crossed by a line, one line per
+        block, so the agent can fix them without looking at the figure."""
+        checked = [b for b in blocks if self.components[b.kind].layout_checked]
+        if not checked or not self.env.tex.available():
+            return []
+        atlas = await self.env.tex.atlas()
+
+        async def one(block: Block) -> str | None:
+            component = self.components[block.kind]
+            try:
+                svg = await component.layout_svg(block.rendered, block.spec, self.theme)
+                found = await asyncio.to_thread(layout.check, svg, atlas)
+            except Exception:  # the check is advice; the block is shown either way
+                log.exception("layout check of %s failed", block.id)
+                return None
+            if not found:
+                return None
+            hint = f" ({component.layout_hint})" if component.layout_hint else ""
+            return f"warning {block.id}: {layout.report(found)}{hint}"
+
+        return [w for w in await asyncio.gather(*(one(b) for b in checked)) if w]
 
     def _viewer_hint(self) -> list[str]:
         if self.viewers or not self.url:

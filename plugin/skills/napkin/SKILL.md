@@ -66,7 +66,9 @@ it with `napkin_update` (highlight a pin, move a slider, add a curve).
    then send the smallest spec that says it. Name ids after what you will
    talk about (`R1`, `tau`, `GPIO9`): the user's clicks come back with them.
 2. After `napkin_show`, say what to look at, not what the figure shows. If it
-   returns a link, give it to the user once.
+   returns a link, give it to the user once. A `warning` names labels that
+   overlap or are crossed by a line: fix it with `napkin_update`. napkin checks
+   the layout itself, so never export an image to look at a figure.
 3. A longer explanation is a document: Markdown prose with blocks, one
    `napkin_show`. It replaces the board; `napkin_export` turns it into PDF or
    HTML when the user wants to keep it.

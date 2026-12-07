@@ -19,7 +19,8 @@ root:
 ```
 
 `cd server && uv run napkin render some.yaml -o out.png` renders a block or a
-document without an agent; look at the PNG.
+document without an agent; look at the PNG. `napkin check` validates it and
+reports labels that overlap or are crossed by a line (`napkin/layout.py`).
 
 ## Adding a component
 

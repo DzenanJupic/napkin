@@ -200,6 +200,7 @@ def is_anonymous(name: str) -> bool:
 
 class Circuit(Component):
     kind = "circuit"
+    layout_hint = "give the parts more room (`right=2`) or show fewer labels (`labels: names`)"
 
     def normalize(self, spec: dict[str, Any]) -> dict[str, Any]:
         schematic = parse_netlist(spec["netlist"])
