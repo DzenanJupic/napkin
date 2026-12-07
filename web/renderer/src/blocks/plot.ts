@@ -26,6 +26,8 @@ const POINT_GAP = 5; // px between a point and its label, both ways
 // px left of and below the data for the axes' tick labels (only the bottom panel labels x)
 const ROOM_LEFT = 38;
 const ROOM_BELOW = { last: 24, inner: 6 };
+// px right of the data at least: half of a tick label like "500", which centres on the last tick.
+const ROOM_RIGHT = 14;
 
 const CURVE_STYLES = {
   solid: { strokeWidth: 2.5, dash: 0 },
@@ -178,6 +180,7 @@ export class PlotBlock implements BlockRenderer {
     if (grid) {
       const axes = board.defaultAxes as unknown as Record<'x' | 'y', JXG.Axis>;
       for (const side of ['x', 'y'] as const) insideArea(axes[side].defaultTicks, side, area);
+      board.fullUpdate(); // the ticks were made before: without it, labels in the label room stay until a resize
     }
     this.ticks(board, 'x', x, last, grid ? area : null);
     this.ticks(board, 'y', y, true, grid ? area : null);
@@ -562,18 +565,20 @@ function insideArea(ticks: JXG.Ticks, axis: 'x' | 'y', area: () => Box): void {
  * axes' tick labels left of and below it, and a little air above and right. */
 function view(data: PlotData, panel: Panel, w: number, h: number): Box {
   const [x0, x1, y0, y1] = panel.range;
-  const [padL, padR] = edgePads(x1 - x0, w, ROOM_LEFT, 0.02);
+  const [padL, padR] = edgePads(x1 - x0, w, ROOM_LEFT, 0.02, ROOM_RIGHT);
   const [padB, padT] = edgePads(y1 - y0, h, panel.last ? ROOM_BELOW.last : ROOM_BELOW.inner, 0.03);
   const box: Box = [x0 - padL, y1 + padT, x1 + padR, y0 - padB];
   return data.aspect === 'equal' ? equalUnits(box, w, h) : box;
 }
 
 /** Padding in user units: `px` pixels before the data, `after` of the span
- * after it, for a data span drawn into `size` pixels. A board too small for
- * the room gives the data half of it. */
-function edgePads(span: number, size: number, px: number, after: number): [number, number] {
-  const before = (px * (1 + after) * span) / Math.max(size - px, px);
-  return [before, span * after];
+ * after it but at least `least` pixels, for a data span drawn into `size`
+ * pixels. A board too small for the room gives the data half of it. */
+function edgePads(span: number, size: number, px: number, after: number, least = 0): [number, number] {
+  const room = Math.max(size - px, px); // for the data and the air after it
+  const air = Math.max((room * after) / (1 + after), least);
+  const unit = Math.max(room - air, room / 2) / span; // px per user unit
+  return [px / unit, air / unit];
 }
 
 function span(axis: PlotAxis): number {
