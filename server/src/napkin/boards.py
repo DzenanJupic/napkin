@@ -111,7 +111,10 @@ class Boards:
 def board_routes(boards: Boards, auth: KeyAuth | None) -> list[BaseRoute]:
     """`GET /api/board?name=<board>`: the board's viewer link, for an app that
     shows the viewer beside its own agent (a bridge to a headless Claude Code).
-    Takes the same bearer credentials as MCP."""
+    With `view=1`, the compiled board instead (the viewer protocol's `board`
+    message, plus `url`), or only the blocks `ids=a,b`: for an app that
+    shows blocks in its own chat with napkin's embed page. Takes the same
+    bearer credentials as MCP."""
 
     async def board(request: Request) -> JSONResponse:
         if auth is not None:
@@ -124,6 +127,9 @@ def board_routes(boards: Boards, auth: KeyAuth | None) -> list[BaseRoute]:
             session = boards.get(name)
         except ValueError as e:
             return JSONResponse({"error": str(e)}, status_code=400)
+        if request.query_params.get("view") == "1":
+            ids = request.query_params.get("ids")
+            return JSONResponse(session.view(ids.split(",") if ids else None))
         return JSONResponse({"board": name, "url": session.url})
 
     return [Route("/api/board", board)]

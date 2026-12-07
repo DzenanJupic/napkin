@@ -26,7 +26,7 @@ from .claude_code import run_stdio
 from .components import Env
 from .components.circuit import lcapy_schematic
 from .export import Exporter
-from .mcp_tools import build_mcp
+from .mcp_tools import build_mcp, query_param
 from .mcpapp import AppView
 from .pairing import pair_routes, register
 from .parts import PartLibrary
@@ -170,8 +170,7 @@ async def _serve_local(server: uvicorn.Server, sock: socket.socket, runtime: Run
 
 def board_name(ctx: Context) -> str | None:
     """`?board=<name>` on the MCP URL the client connected to."""
-    request = ctx.request_context.request
-    return request.query_params.get("board") if request is not None else None
+    return query_param(ctx, "board")
 
 
 def transport_security(host: str, public_url: str) -> TransportSecuritySettings:

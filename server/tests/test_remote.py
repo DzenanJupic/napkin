@@ -81,6 +81,15 @@ async def test_key_boards_and_restart(state):
             assert h.get("/api/board", headers=key).json()["url"] == main
             assert h.get("/api/board", params={"name": "lab"}).status_code == 401
             assert h.get("/api/board", params={"name": "a/b"}, headers=key).status_code == 400
+        async with client(f"{base}/mcp?board=lab&inline=1", KEY) as c:  # an app embeds it
+            shown = text(await c.call_tool("napkin_show", {"spec": "kind: math\nid: o\ntex: z"}))
+            assert shown == "shown: o"  # no viewer link to hand out
+        with httpx2.Client(base_url=base) as h:  # what the app then shows in its chat
+            view = h.get("/api/board", params={"name": "lab", "view": "1", "ids": "o"},
+                         headers=key).json()
+            assert view["t"] == "board" and [i["id"] for i in view["items"]] == ["o"]
+            everything = h.get("/api/board", params={"name": "lab", "view": "1"}, headers=key)
+            assert [i["id"] for i in everything.json()["items"]] == ["n", "o"]
     with remote(state) as (base, _):  # same state: same links, boards restored
         async with client(f"{base}/mcp", KEY) as c:
             assert text(await c.call_tool("napkin_state", {})) == "selection: none\nno new events"

@@ -38,6 +38,12 @@ def _result(text: str, meta: dict[str, Any] | None = None) -> types.CallToolResu
     return types.CallToolResult(content=[types.TextContent(type="text", text=text)], meta=meta)
 
 
+def query_param(ctx: Context, name: str) -> str | None:
+    """A query parameter of the MCP URL the client connected to (HTTP only)."""
+    request = ctx.request_context.request
+    return request.query_params.get(name) if request is not None else None
+
+
 def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
               auth: KeyAuth | None = None, app: AppView | None = None,
               channel: bool = False) -> MCPServer:
@@ -56,13 +62,18 @@ def build_mcp(session: Resolve, exporter: Exporter, local_files: bool = False,
             revocation_options=RevocationOptions(enabled=True), validate_token_resource=False)}
     apps = Apps() if app is not None and app.available() else None
 
-    def inline(ctx: Context) -> bool:
+    def app_view(ctx: Context) -> bool:
         return apps is not None and client_supports_apps(ctx)
+
+    def inline(ctx: Context) -> bool:
+        """The host shows the blocks in its chat: an MCP App, or an app that
+        embeds boards itself and says so with `?inline=1` on the MCP URL."""
+        return app_view(ctx) or query_param(ctx, "inline") == "1"
 
     def with_view(text: str, ctx: Context, board: Session,
                   ids: list[str] | None) -> types.CallToolResult:
-        """The agent's text, plus for an inline view the blocks `ids` (None: all)."""
-        show = inline(ctx) and (ids is None or bool(ids))
+        """The agent's text, plus for an MCP App the blocks `ids` (None: all)."""
+        show = app_view(ctx) and (ids is None or bool(ids))
         return _result(text, view_meta(board.view(ids)) if show else None)
 
     async def napkin_show(ctx: Context, spec: str | None = None, path: str | None = None,

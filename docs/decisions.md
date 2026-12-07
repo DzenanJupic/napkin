@@ -1001,3 +1001,16 @@ history.
 - **Fixed geometry where a rule suffices:** feedback runs in logic start
   right of the output's name, Karnaugh loops run inside the widest corner
   number.
+
+## 2026-12-07: apps show blocks in their own chat
+
+- **`?inline=1` on the MCP URL and `GET /api/board?view=1&ids=…`.** An app
+  that runs Claude Code headless (BadNotes) shows each figure where the
+  agent made it, in the chat, with the embed page it already ships; a
+  viewer link in the result would only tempt the agent to pass it on. The
+  bridge sees `shown: a, b` in the stream and fetches exactly those blocks,
+  compiled; the agent still only ever gets text. *Rejected:* returning the
+  compiled board in the tool result (it would reach the agent: tokens and
+  principle 2); a WebSocket relay per chat (a connection to keep alive for
+  figures that are done once shown); MCP Apps (Claude Code headless has no
+  MCP App host).

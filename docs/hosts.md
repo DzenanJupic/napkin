@@ -86,6 +86,17 @@ the app shows the board next to its chat:
    ```
 3. Taps in the WebView reach the agent through `napkin_state`.
 
+Or the app shows the blocks in its chat, as an MCP App would:
+
+1. Add `&inline=1` to the MCP URL: results then carry no viewer link for
+   the agent to pass on.
+2. When a `napkin_show` or `napkin_update` result arrives in the stream
+   (`shown: a, b` / `updated: a`), the bridge fetches those blocks,
+   compiled, with `GET /api/board?name=phone&view=1&ids=a,b`, and hands
+   the JSON to the app, which shows it with the embed page (below).
+3. A selection in the app goes along with the user's next message, as the
+   Claude Code prompt hook does.
+
 ### An app, offline: the embed page
 
 The app ships `napkin-embed.html` (one file, 1.9 MB: renderer, styles and
@@ -124,7 +135,7 @@ webView.evaluateJavascript("napkin.receive(${JSONObject.quote(board)})", null)
 |---|---|---|
 | `/mcp` | key or OAuth token | MCP (streamable HTTP) |
 | `/authorize` `/token` `/register` `/revoke` `/login` `/.well-known/…` | | OAuth 2.1 with dynamic client registration and PKCE |
-| `/api/board?name=` | key or OAuth token | a board's viewer link |
+| `/api/board?name=` | key or OAuth token | a board's viewer link; with `view=1` (`&ids=a,b`) its compiled blocks |
 | `/ws?s=<token>` | board token | the viewer protocol ([protocol.md](protocol.md)) |
 | `/api/pair?s=<token>` | board token | the board link and its QR code (SVG) |
 | `/files/<token>/…` | board token | exports |
