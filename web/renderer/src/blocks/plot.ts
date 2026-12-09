@@ -233,7 +233,7 @@ export class PlotBlock implements BlockRenderer {
         fixed: true,
         size: 3,
         strokeColor: '#111',
-        fillColor: '#111',
+        fillColor: point.open ? '#fff' : '#111', // hollow: the value a jump leaves
         name: point.label ? renderTex(point.label) : '',
         withLabel: Boolean(point.label),
         label: { display: 'html', ...corner(point.anchor ?? 'south east', POINT_GAP) },

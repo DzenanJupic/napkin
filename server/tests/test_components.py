@@ -97,6 +97,8 @@ EXPECTED_IDS = {
     "numberline/interval": {"D", "x0"},
     "blockdiagram/bypass": {"A", "H", "V", "s", "W"},
     "plot/histogram": {"h", "p"},
+    "plot/cdf": {"F0", "F1", "F2", "a0", "a1", "b0", "b1"},
+    "plot/support": {"p00", "p10", "p01", "p11"},
     "plot/realizations": {"r1", "r2"},
     "venn/disjoint": {"A", "B", "C", "universe"},
     "venn/shaded": {"A", "B", "C", "shade", "universe"},

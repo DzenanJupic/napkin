@@ -136,6 +136,7 @@ class Point:
     x: expr.Expr
     y: expr.Expr
     label: str
+    open: bool = False  # a hollow circle: the value a jump leaves (a CDF's step)
 
 
 @dataclass
@@ -411,7 +412,8 @@ def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, flo
         px, py = pt if isinstance(pt, list) else (pt["x"], pt["y"])
         label = pt.get("label", default_label(pid)) if isinstance(pt, dict) else default_label(pid)
         path = f"{prefix}points.{pid}"
-        points.append(Point(pid, parse_expr(px, path, names), parse_expr(py, path, names), label))
+        points.append(Point(pid, parse_expr(px, path, names), parse_expr(py, path, names), label,
+                            bool(pt.get("open", False)) if isinstance(pt, dict) else False))
     ys = raw.get("y", {})
     ymin = parse_expr(ys["min"], f"{prefix}y.min", names).value(env) if "min" in ys else None
     ymax = parse_expr(ys["max"], f"{prefix}y.max", names).value(env) if "max" in ys else None
@@ -680,6 +682,8 @@ def _panel_layout(model: Model, panel: Panel, x: np.ndarray, theme: Theme) -> Pa
         values.append(np.zeros(1))  # stems, impulses and bars start at 0
     values += [np.array([model.value(i.weight)]) for i in panel.impulses]
     values += [np.array([h for _, _, h in b.rects]) for b in panel.bars]
+    if not values:  # points alone (a distribution's support): their own range
+        values = [np.array([model.value(pt.y) for pt in panel.points])]
     y = panel.y
     if y.log:
         positive = [v[v > 0] for v in values]
@@ -786,9 +790,10 @@ class Plot(Component):
             raise SpecError(f"`{extra[0]}` goes into each panel when `panels` is given",
                             extra[0])
         for i, panel in enumerate(spec.get("panels", [spec])):
-            if not any(k in panel for k in ("f", "impulses", "bars", "panels")):
+            if not any(k in panel for k in ("f", "impulses", "bars", "points", "panels")):
                 where = f"panels[{i}]" if "panels" in spec else None
-                raise SpecError("needs `f` (curves), `impulses`, `bars` or `panels`", where)
+                raise SpecError("needs `f` (curves), `impulses`, `bars`, `points` or `panels`",
+                                where)
         build_model(spec)
         return spec
 
@@ -852,7 +857,8 @@ class Plot(Component):
                       "ticks": layout.tick_data("y", i)},
                 "f": curves,
                 "points": [{"id": pt.id, "x": pt.x.src, "y": pt.y.src, "label": pt.label,
-                            "anchor": anchors.get(pt.id)} for pt in panel.points],
+                            "anchor": anchors.get(pt.id), **({"open": True} if pt.open else {})}
+                           for pt in panel.points],
                 "lines": [{"id": ln.id, "kind": ln.kind, "coords": [c.src for c in ln.coords],
                            "style": ln.style, "label": ln.label, "side": ln.side,
                            "pos": ln.pos, "color": line_color(ln, theme)}
@@ -951,8 +957,9 @@ class Plot(Component):
             px, py = model.value(pt.x) / sx, model.value(pt.y) / sy
             label = (f" node[anchor={anchors[pt.id]}, font=\\small] {{${pt.label}$}}"
                      if pt.label else "")
-            lines.append(f"\\addplot[napkin id={pt.id}, only marks, mark=*, mark size=1.6pt,"
-                         f" forget plot] coordinates {{({_num(px)},{_num(py)})}}{label};")
+            hollow = ", mark options={fill=white}" if pt.open else ""
+            lines.append(f"\\addplot[napkin id={pt.id}, only marks, mark=*, mark size=1.6pt"
+                         f"{hollow}, forget plot] coordinates {{({_num(px)},{_num(py)})}}{label};")
         return lines
 
     @staticmethod

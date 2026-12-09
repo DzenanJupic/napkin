@@ -1046,4 +1046,8 @@ history.
   the prose of a document (exam transcriptions write `σ ≈ 0,5`, `☒`) needs
   no TeX spelling and pdflatex stays the engine. *Rejected:* LuaLaTeX with
   unicode-math (slower, another engine for one document mode).
+- **plot: hollow points, and plots of points alone.** `open: true` draws a
+  point as a hollow circle, the value a jump leaves, so a discrete CDF is
+  its steps (curves with a `domain`) plus filled and hollow ends. A plot may
+  hold only `points` (the support of a joint PMF); its y range is theirs.
 

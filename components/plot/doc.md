@@ -9,8 +9,8 @@ Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
   SI literals (`4.7k`, `5ms`) label the axes. sin cos exp ln log10 sqrt abs atan2 step rect sinc.
 - `params`: a constant (`5V`, or an expression of earlier params) or a slider `[value, min,
   max]`. Moves reach you via napkin_state; napkin_update `{params: {tau: {value: 2ms}}}`.
-- `points`: name → `[x, y]`. `lines`: `{x: v}`, `{y: v}` or `{from: [x, y], to: [x, y]}` +
-  `label style color side pos` (styles: helper dim solid arrow). `arcs`: `{at, r, from, to}` (rad).
+- `points`: name → `[x, y]` or `{x, y, label, open}` (`open`: hollow, a jump's end). `lines`:
+  `{x: v}`, `{y: v}` or `{from, to}` + `label style color side pos` (helper dim solid arrow); `arcs`.
 - `stem: true`/`T`: a sequence (`marks: true`: dots only); `impulses` → `[at, w]`; `bars` → `{edges|at, heights}`.
 - `ticks: [pi/2, tau]` typeset, follow sliders; `at: x` labels a curve instead of a legend; `style`:
   solid dashed dotted dashdot thin bold; `axes`: box | middle; `log: true`; `aspect: equal`.

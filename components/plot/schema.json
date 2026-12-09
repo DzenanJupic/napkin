@@ -157,7 +157,7 @@
         "$ref": "#/$defs/name"
       },
       "additionalProperties": {
-        "errorMessage": "expected [x, y] or {x, y, label}",
+        "errorMessage": "expected [x, y] or {x, y, label, open}",
         "oneOf": [
           {
             "type": "array",
@@ -178,6 +178,10 @@
               },
               "label": {
                 "$ref": "#/$defs/label"
+              },
+              "open": {
+                "type": "boolean",
+                "description": "a hollow circle: the value a jump leaves (a CDF's step)"
               }
             },
             "required": [
@@ -572,6 +576,11 @@
             "required": [
               "bars"
             ]
+          },
+          {
+            "required": [
+              "points"
+            ]
           }
         ]
       }
@@ -616,6 +625,11 @@
     {
       "required": [
         "bars"
+      ]
+    },
+    {
+      "required": [
+        "points"
       ]
     },
     {
