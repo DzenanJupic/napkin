@@ -441,6 +441,9 @@ class Diagram:
     def _sign(self, s: str, u: str, sign: str) -> str:
         side = self.side[(u, s)]
         anchor, (dx, dy) = SIGN_AT[side]
+        sides = {self.side[(v, s)] for v in self.nodes[s].inputs}
+        if side == "north" and "west" in sides and "east" not in sides:
+            anchor, (dx, dy) = "south west", (0.9, 0.3)  # the west sign sits up left
         return (f"\\node[anchor={anchor}, inner sep=1pt] at "
                 f"([shift={{({dx}mm, {dy}mm)}}]b-{s}.{side}) {{${sign}$}};")
 

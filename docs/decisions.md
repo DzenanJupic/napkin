@@ -1050,4 +1050,6 @@ history.
   point as a hollow circle, the value a jump leaves, so a discrete CDF is
   its steps (curves with a `domain`) plus filled and hollow ends. A plot may
   hold only `points` (the support of a joint PMF); its y range is theirs.
+- **A sum's north sign moves right when a west input has the top left;**
+  an empty `x.label` (`""`) draws no label instead of the variable's name.
 

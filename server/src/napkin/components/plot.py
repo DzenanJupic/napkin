@@ -490,7 +490,7 @@ def build_model(spec: dict[str, Any]) -> Model:
             seen.add(el.id)
     model = Model(
         var=var, xmin=xmin, xmax=xmax, xunit=xs.get("unit") or lo_e.unit or hi_e.unit,
-        xlabel=xs.get("label") or default_label(var),
+        xlabel=xs["label"] if "label" in xs else default_label(var),  # "": none
         xticks=parse_ticks(xs.get("ticks"), "x.ticks", names), xlog=xlog, params=params, env=env,
         panels=panels, legend=spec.get("legend"), axes=spec.get("axes"), title=spec.get("title"),
         aspect=aspect,
@@ -1000,7 +1000,8 @@ class Plot(Component):
             options += [f"at={{(napkinpanel{index - 1}.below south west)}}",
                         "anchor=above north west", "yshift=-0.35cm"]
         if last:
-            options.append(f"xlabel={{${layout.xlabel}$}}")
+            if layout.xlabel:
+                options.append(f"xlabel={{${layout.xlabel}$}}")
         else:
             options.append("xticklabels={}")
         if model.aspect == "equal":
