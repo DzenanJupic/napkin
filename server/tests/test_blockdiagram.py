@@ -70,6 +70,16 @@ def test_a_branch_below_only_where_no_feedback_runs():
     assert d.nodes["F"].row < 0 and d.nodes["F2"].row < 0
 
 
+def test_a_bare_wire_past_main_line_blocks_runs_in_a_row_of_its_own():
+    d = Diagram(example("bypass"))  # W = H(A) - A
+    assert d.bypass[("A", "s")].row == 1 and d.side[("A", "s")] == "south"
+    assert "-| (b-s)" in d.tex() and "(fb-1)" in d.tex()
+    d = Diagram({"blocks": {"e": {"sum": "+-"}, "C": "C", "s": "sum", "G": "G"},
+                 "paths": ["r -> e -> C -> s -> G -> y", "r -> s", "y -> e"]})
+    assert d.bypass[("r", "s")].row == -1  # above: the feedback runs below
+    assert d.side[("r", "s")] == "north"
+
+
 def test_info():
     d = Diagram(example("control-loop"))
     info = d.info()

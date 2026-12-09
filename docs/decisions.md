@@ -1035,4 +1035,15 @@ history.
   id per set, coloured from the palette's end so they stay clear of the
   curves' first colours. *Rejected:* drawing histograms with `lines`
   (no fill, no legend entry, one id per edge).
+- **A bare wire that skips main-line blocks gets a row of its own.** `x ->
+  s` beside `x -> H -> s` (W = H(A) − A) used to run along the main line,
+  through H, into the sum's top. Such a bypass is now a span like a
+  branch without blocks: a row below the main line (above where feedback
+  runs there), entering the sum from that side. A labelled wire into a sum
+  also keeps 6 mm more, so its label clears the sum's sign.
+- **Unicode in TeX: Greek, relations, arrows, set symbols, ☐ ☒ ✓.**
+  napkin.sty maps them to math (`\DeclareUnicodeCharacter`), so a label or
+  the prose of a document (exam transcriptions write `σ ≈ 0,5`, `☒`) needs
+  no TeX spelling and pdflatex stays the engine. *Rejected:* LuaLaTeX with
+  unicode-math (slower, another engine for one document mode).
 

@@ -95,6 +95,7 @@ EXPECTED_IDS = {
     "code/counter": {f"L{n}" for n in range(1, 20)},
     "numberline/inequality": {"A", "B", "S"},
     "numberline/interval": {"D", "x0"},
+    "blockdiagram/bypass": {"A", "H", "V", "s", "W"},
     "plot/histogram": {"h", "p"},
     "plot/realizations": {"r1", "r2"},
     "venn/disjoint": {"A", "B", "C", "universe"},

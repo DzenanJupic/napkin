@@ -1,0 +1,10 @@
+kind: blockdiagram
+id: bypass
+title: Difference of a filtered process and its input
+blocks:
+  H: H(f)
+  s: {sum: "+-"}
+paths:
+  - A -> H -> V -> s -> W
+  - A -> s
+labels: {A: A_t, V: V_t, W: W_t}

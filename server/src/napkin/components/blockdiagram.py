@@ -8,8 +8,9 @@ list of signs, in the order its inputs appear in the paths.
 
 The layout is computed here. The first path is the main line, left to
 right. Other forward paths (parallel branches, feedforward) go in rows
-above it, a second one below; feedback paths run right to left in rows
-under it, inner loops nearer the main line. Columns are a TikZ matrix, so
+above it, a second one below; a bare wire that skips blocks of the main line
+(`x -> s` for `x - G(x)`) runs in a row below it; feedback paths run right
+to left in rows under it, inner loops nearer the main line. Columns are a TikZ matrix, so
 they fit the block contents; wires are orthogonal.
 """
 
@@ -66,7 +67,7 @@ class Span:
     nodes: list[str]  # in signal order
     depth: dict[str, int] = field(default_factory=dict)  # branch: rows away from its base
     ends: tuple[list[str], list[str]] = ([], [])  # feedback: take-off nodes, targets
-    bare: tuple[str, str] | None = None  # feedback without blocks: the back edge
+    bare: tuple[str, str] | None = None  # a wire without blocks: the back edge or bypass
     row: int = 0
 
     def overlaps(self, other: Span) -> bool:
@@ -317,8 +318,12 @@ class Diagram:
 
     def _place_branches(self, forward: list[tuple[str, str]]) -> None:
         """Forward nodes off the main line, in rows above it (or below, where no
-        feedback path runs)."""
+        feedback path runs); bypass wires in rows below it (or above)."""
         spans = []
+        on_main = {n: k for k, n in enumerate(self.main)}
+        for u, v in forward:  # skips blocks of the main line: can't run along it
+            if u in on_main and v in on_main and on_main[v] - on_main[u] > 1:
+                spans.append(Span(self._col(u) + 0.25, self._col(v), [], bare=(u, v)))
         for group in _components([n for n in self.grid if n not in self.main], forward):
             cols = [self.nodes[n].col for n in group]
             lo, hi = min(cols) - 0.5, max(cols)
@@ -337,9 +342,12 @@ class Diagram:
 
         def rows(span: Span) -> list[int]:
             below = not any(f.overlaps(span) for f in self.feedback)
-            return [r for k in range(1, len(spans) + 1) for r in (-k, k) if r < 0 or below]
+            sign = 1 if span.bare else -1  # bypass wires below first, branches above
+            return [r for k in range(1, len(spans) + 1) for r in (sign * k, -sign * k)
+                    if r < 0 or below]
 
         self._stack(spans, rows)
+        self.bypass = {span.bare: span for span in spans if span.bare}
         for span in spans:
             step = -1 if span.row < 0 else 1
             for n in span.nodes:
@@ -357,6 +365,8 @@ class Diagram:
     def _side(self, u: str, s: str) -> str:
         """The side of `s` the wire from `u` enters."""
         src, dst = self.nodes[u], self.nodes[s]
+        if bypass := self.bypass.get((u, s)):
+            return "south" if bypass.row > 0 else "north"
         if dst.kind == "box":
             return "east" if dst.feedback else "west"
         if (u, s) in self.back or src.feedback:
@@ -442,7 +452,8 @@ class Diagram:
 
     def _matrix(self, plans: dict[str, Plan]) -> list[str]:
         placed = [n for n, node in self.nodes.items() if node.kind != "input"]
-        rows = [self.nodes[n].row for n in placed] + [s.row for s in self.feedback]
+        rows = [self.nodes[n].row for n in placed] + \
+            [s.row for s in (*self.feedback, *self.bypass.values())]
         cols = max(self.nodes[n].col for n in placed) + 1
         gaps = [0.0] * cols  # extra mm after each column
         for u, plan in plans.items():
@@ -456,7 +467,7 @@ class Diagram:
             for n in placed:
                 if self.nodes[n].row == row:
                     cells[self.nodes[n].col] = self._node(n)
-            if row > 0 and not any(cells):  # a bare feedback wire's row
+            if not any(cells):  # the row of a bare wire (feedback or bypass)
                 cells[0] = f"\\coordinate (fb-{row});"
             seps = ["&" if row > min(rows) or gaps[c] <= 0 else f"&[{gaps[c]:.1f}mm]"
                     for c in range(cols - 1)]
@@ -484,7 +495,10 @@ class Diagram:
         tks = [] if lone else [f"t-{u}-{k}" for k in range(len(routes))]
         reach = TERMINAL + TAKEOFF * len(tks)
         label = self._wire_label(u)
-        plan = Plan(room=max(TAKEOFF * (len(tks) + 1) + 3, self._label_room(u) if main else 0))
+        # A labelled wire into a sum also keeps its label clear of the sum's sign.
+        signed = main is not None and bool(self.nodes[main].signs)
+        plan = Plan(room=max(TAKEOFF * (len(tks) + 1) + 3,
+                             self._label_room(u) + 6 * signed if main else 0))
         if node.kind == "input":
             at = self._input_at(u, main, reach)
             plan.coordinates.append(f"\\coordinate ({start}) at {at};")
@@ -539,7 +553,7 @@ class Diagram:
 
     def _takeoff_order(self, u: str, s: str) -> tuple[int, int]:
         """Branches first, outer ones nearest the start; then feedback, inner first."""
-        bare = self._bare(u, s)
+        bare = self._bare(u, s) or self.bypass.get((u, s))
         row = bare.row if bare else self.nodes[s].row
         if (u, s) in self.back or self.nodes[s].feedback:
             return (1, row)
@@ -549,7 +563,7 @@ class Diagram:
         return next((f for f in self.feedback if f.bare == (u, s)), None)
 
     def _route(self, u: str, s: str, tk: str, label: str) -> str:
-        if bare := self._bare(u, s):
+        if bare := self._bare(u, s) or self.bypass.get((u, s)):
             return f"({tk}) -- {label}({tk} |- {self._row_ref(bare.row)}) -| (b-{s})"
         if self._horizontal_first(u, s):
             return f"({tk}) -| {label}(b-{s})"
