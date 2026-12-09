@@ -1,0 +1,7 @@
+kind: plot
+id: realizations
+x: {var: n, min: 0, max: 40, label: n}
+y: {min: 0, max: 2, label: x_n}
+f:
+  r1: {expr: "1.4 + 0.6*exp(-n/8)", stem: 1, marks: true, label: "\\text{Musterfolge 1}"}
+  r2: {expr: "0.9*(1 - exp(-n/6))", stem: 1, marks: true, label: "\\text{Musterfolge 2}"}

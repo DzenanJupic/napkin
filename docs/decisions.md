@@ -1014,3 +1014,25 @@ history.
   principle 2); a WebSocket relay per chat (a connection to keep alive for
   figures that are done once shown); MCP Apps (Claude Code headless has no
   MCP App host).
+
+## 2026-12-10: venn; histograms and realizations in plot
+
+- **venn takes what is known, not where the circles go.** `given: ["(A ∪
+  B) ∩ C = ∅", "B ⊆ A"]` in the text's notation fixes which of the 2ⁿ
+  regions exist; a deterministic search (pattern search over centres and
+  radii on a sampled grid) finds circles where exactly those regions have
+  area, forbidden ones with a margin, and the result is checked on a finer
+  grid before it is drawn. Shading and labels are set expressions too, so
+  "schraffieren Sie (A ∪ B) ∩ Cᶜ" is one line and can't shade the wrong
+  lens. Up to three sets: beyond that circles can't show every region, and
+  exam diagrams don't go there. *Rejected:* coordinates in the spec (the
+  agent would place circles by hand and get tangencies wrong); a fixed
+  layout per relation pattern (2⁸ cases for three sets, with subsets).
+- **plot `bars` (histograms, bar charts), `marks` (a sequence as dots only)
+  and the `dashdot` style.** Exams show MATLAB histograms next to a density,
+  several realizations of a random sequence, and three conditional densities
+  told apart by line style. Bars are rectangles from 0 under the curves, one
+  id per set, coloured from the palette's end so they stay clear of the
+  curves' first colours. *Rejected:* drawing histograms with `lines`
+  (no fill, no legend entry, one id per edge).
+

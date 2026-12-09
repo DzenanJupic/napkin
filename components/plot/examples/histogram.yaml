@@ -1,0 +1,10 @@
+kind: plot
+id: histogram
+title: Histogramm gegen WDF
+x: {var: z, min: 0.5, max: 3.5, label: z}
+y: {min: 0, max: 0.7, label: "\\hat f, f_Z"}
+legend: true
+bars:
+  h: {edges: [1, 1.5, 2, 2.5, 3], heights: [0.44, 0.56, 0.52, 0.48], label: "\\text{Histogramm}"}
+f:
+  p: {expr: "z >= 1 and z <= 3 ? 0.5 : 0", label: "f_Z(z)", style: dashdot}

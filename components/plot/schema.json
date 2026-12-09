@@ -57,7 +57,8 @@
         "dashed",
         "dotted",
         "thin",
-        "bold"
+        "bold",
+        "dashdot"
       ]
     },
     "yaxis": {
@@ -98,7 +99,7 @@
         "$ref": "#/$defs/name"
       },
       "additionalProperties": {
-        "errorMessage": "expected an expression string or {expr, label, style, color, at, domain, stem}",
+        "errorMessage": "expected an expression string or {expr, label, style, color, at, domain, stem, marks}",
         "oneOf": [
           {
             "type": "string"
@@ -136,6 +137,10 @@
                     "$ref": "#/$defs/value"
                   }
                 ]
+              },
+              "marks": {
+                "type": "boolean",
+                "description": "with `stem`: dots only, no stems (realizations of a random sequence)"
               }
             },
             "required": [
@@ -390,6 +395,53 @@
         ],
         "additionalProperties": false
       }
+    },
+    "bars": {
+      "type": "object",
+      "description": "Histograms and bar charts: name → {edges, heights} (adjacent bins) or {at, heights, width} (bars at positions).",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "errorMessage": "expected {edges, heights} or {at, heights, width}, with label and color optional",
+        "properties": {
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/value"
+            },
+            "minItems": 2
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/value"
+            },
+            "minItems": 1
+          },
+          "width": {
+            "$ref": "#/$defs/value"
+          },
+          "heights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/value"
+            },
+            "minItems": 1
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "color": {
+            "$ref": "#/$defs/color"
+          }
+        },
+        "required": [
+          "heights"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "properties": {
@@ -499,6 +551,9 @@
           },
           "impulses": {
             "$ref": "#/$defs/impulses"
+          },
+          "bars": {
+            "$ref": "#/$defs/bars"
           }
         },
         "additionalProperties": false,
@@ -511,6 +566,11 @@
           {
             "required": [
               "impulses"
+            ]
+          },
+          {
+            "required": [
+              "bars"
             ]
           }
         ]
@@ -533,6 +593,9 @@
     "aspect": {
       "const": "equal",
       "description": "one scale for both axes (geometry, vectors); needs linear axes"
+    },
+    "bars": {
+      "$ref": "#/$defs/bars"
     }
   },
   "required": [
@@ -548,6 +611,11 @@
     {
       "required": [
         "impulses"
+      ]
+    },
+    {
+      "required": [
+        "bars"
       ]
     },
     {

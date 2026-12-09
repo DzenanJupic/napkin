@@ -19,10 +19,10 @@ part: esp32-c3-supermini
 That is the whole spec for an interactive, datasheet-checked board pinout.
 
 **Status:** early. The components `math`, `plot` (with stacked panels, log
-axes, sequences and Diracs), `circuit`, `pinout`, `bode`, `nyquist`, `pz`,
+axes, sequences, Diracs and histograms), `circuit`, `pinout`, `bode`, `nyquist`, `pz`,
 `rlocus`, `phasor`, `blockdiagram`, `table`, `kmap`, `logic`, `timing`,
 `fsm`, `code`, `numberline`, `field`, `geo3d`, `sfg`, `filter`, `graph`, `band`,
-`smith` and `pcb` (KiCad boards) work end to end, with raw `tikz` as the
+`smith`, `venn` and `pcb` (KiCad boards) work end to end, with raw `tikz` as the
 escape hatch. Whole documents (Markdown with blocks and a theme for a
 course's drawing conventions) show live and export to SVG, PNG,
 self-contained HTML and PDF.

@@ -37,6 +37,9 @@ click, select, drag and move sliders there; you get that back as text.
   about highlighted; move the highlight with `napkin_update` as you go.
 - Inequalities, domains, solution sets: `numberline` in interval notation
   (`"(-inf, -1) ∪ [2, inf)"`); show A, B and the result as rows.
+- Events and sets: `venn` from what is known (`given: ["(A ∪ B) ∩ C = ∅"]`);
+  napkin places the circles, `shade` hatches a set expression. Histograms:
+  `plot` with `bars`; realizations of a random sequence: `stem` + `marks`.
 - ODE systems and fields: `field`. Phase portraits from x' = P, y' = Q
   (`streamlines: true`; napkin finds and classifies the equilibria), E field
   lines of `charges`, B lines around `currents`.

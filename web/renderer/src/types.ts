@@ -67,11 +67,12 @@ export interface PlotCurve {
   expr: string;
   label: string;
   color: string;
-  style: 'solid' | 'dashed' | 'dotted' | 'thin' | 'bold';
+  style: 'solid' | 'dashed' | 'dotted' | 'thin' | 'bold' | 'dashdot';
   at?: string; // x of an inline label
   anchor?: Anchor; // the label's corner at that point, as the server placed it
   domain?: [string, string];
   stem?: string; // a sequence: samples at multiples of this spacing
+  marks?: boolean; // a sequence drawn as dots only, without stems
 }
 
 export interface PlotLine {
@@ -94,6 +95,14 @@ export interface PlotArc {
   from: string;
   to: string;
   label: string | null;
+}
+
+/** A histogram or bar chart: rectangles [x from, x to, height] in SI units, from 0. */
+export interface PlotBars {
+  id: string;
+  label: string;
+  color: string;
+  rects: [number, number, number][];
 }
 
 /** A Dirac impulse: an arrow at `at` with height `weight`. */
@@ -122,6 +131,7 @@ export interface PlotPanel {
   lines: PlotLine[];
   arcs?: PlotArc[];
   impulses: PlotImpulse[];
+  bars?: PlotBars[];
 }
 
 export interface PlotData {

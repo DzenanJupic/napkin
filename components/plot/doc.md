@@ -1,8 +1,8 @@
 # plot: functions of one variable, sequences and Diracs; params with a range become sliders
 
 Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
-(name → expr, or `{expr, label, style, color, at, domain, stem}`), optional `params`,
-`points`, `lines`, `arcs`, `impulses`, `y: {min, max, label, unit, ticks, log, size}`, `legend`,
+(name → expr, or `{expr, label, style, color, at, domain, stem, marks}`), optional `params`,
+`points`, `lines`, `arcs`, `impulses`, `bars`, `y: {min, max, label, unit, ticks, log, size}`, `legend`,
 `axes`, `aspect`, `title`. `panels: [{y, f, points, lines, …}, …]` stack over one x axis.
 
 - Expressions: math.js syntax, always write `*`: `U0*(1 - exp(-t/tau))`, `t < 0 ? 0 : 1`.
@@ -11,9 +11,9 @@ Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
   max]`. Moves reach you via napkin_state; napkin_update `{params: {tau: {value: 2ms}}}`.
 - `points`: name → `[x, y]`. `lines`: `{x: v}`, `{y: v}` or `{from: [x, y], to: [x, y]}` +
   `label style color side pos` (styles: helper dim solid arrow). `arcs`: `{at, r, from, to}` (rad).
-- `stem: true` (or a spacing like `T`) draws a sequence; `impulses`: name → `[at, weight]`.
-- `ticks: [pi/2, tau]` are typeset and follow sliders; `at: x` labels a curve instead of a legend;
-  `style`: solid dashed dotted thin bold; `axes`: box | middle; `log: true`; `aspect: equal`.
+- `stem: true`/`T`: a sequence (`marks: true`: dots only); `impulses` → `[at, w]`; `bars` → `{edges|at, heights}`.
+- `ticks: [pi/2, tau]` typeset, follow sliders; `at: x` labels a curve instead of a legend; `style`:
+  solid dashed dotted dashdot thin bold; `axes`: box | middle; `log: true`; `aspect: equal`.
 
 ```plot
 id: rc

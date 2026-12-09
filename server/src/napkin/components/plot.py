@@ -13,6 +13,7 @@ computed from the formula, never by pgfplots' own math.
 
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass, field
 from typing import Any
@@ -29,13 +30,14 @@ SAMPLES = 800  # enough for ~40 periods of a carrier in view
 MAX_STEMS = 400
 ARC_SAMPLES = 48
 ARC_LABEL = 1.35  # an arc's label sits at this many radii (as in the browser)
-PANEL_KEYS = ("y", "f", "points", "lines", "arcs", "impulses")
+PANEL_KEYS = ("y", "f", "points", "lines", "arcs", "impulses", "bars")
 WIDTH = 9.0  # cm, the figure; pgfplots keeps 45 pt of it for the tick labels
 LABEL_ROOM = 1.581  # cm: those 45 pt
 
 STYLES_TEX = {
     "solid": "line width=1pt", "dashed": "dashed, line width=1pt",
     "dotted": "dotted, line width=1pt", "thin": "line width=0.5pt", "bold": "line width=1.8pt",
+    "dashdot": "dash dot, line width=1pt",
 }
 # Tick labels on a white ground above the plots (pgfplots' standard layers with the
 # tick labels moved up), for axes that curves cross: a curve passing under a tick
@@ -115,6 +117,17 @@ class Curve:
     at: expr.Expr | None = None  # x of an inline label
     domain: tuple[expr.Expr, expr.Expr] | None = None
     stem: expr.Expr | None = None  # spacing of a sequence's samples; None: continuous
+    marks: bool = False  # a sequence drawn as dots only (realizations), without stems
+
+
+@dataclass
+class Bars:
+    """A histogram or bar chart: rectangles from 0 to each height, in SI units."""
+
+    id: str
+    rects: list[tuple[float, float, float]]  # (x from, x to, height)
+    label: str
+    color: int | str | None = None
 
 
 @dataclass
@@ -207,6 +220,7 @@ class Panel:
     lines: list[Line] = field(default_factory=list)
     arcs: list[Arc] = field(default_factory=list)
     impulses: list[Impulse] = field(default_factory=list)
+    bars: list[Bars] = field(default_factory=list)
 
 
 @dataclass
@@ -320,6 +334,9 @@ def _curve(fid: str, f: Any, path: str, names: set[str], var: str) -> Curve:
         return Curve(fid, parse_expr(f, path, names | {var}), fid)
     domain = f.get("domain")
     stem = f.get("stem")
+    if f.get("marks") and stem in (None, False):
+        raise SpecError("`marks` draws a sequence's samples as dots: set `stem` too",
+                        f"{path}.marks")
     return Curve(
         fid, parse_expr(f["expr"], path, names | {var}), f.get("label", fid),
         f.get("style", "solid"), f.get("color"),
@@ -327,7 +344,40 @@ def _curve(fid: str, f: Any, path: str, names: set[str], var: str) -> Curve:
         tuple(parse_expr(v, f"{path}.domain", names) for v in domain) if domain else None,
         parse_expr(1 if stem is True else stem, f"{path}.stem", names)
         if stem not in (None, False) else None,
+        bool(f.get("marks", False)),
     )
+
+
+def _bars(bid: str, raw: dict[str, Any], path: str, names: set[str],
+          env: dict[str, float]) -> Bars:
+    """`{edges, heights}` (adjacent bins, a histogram) or `{at, width, heights}` (bars)."""
+    heights = [parse_expr(h, f"{path}.heights", names).value(env) for h in raw["heights"]]
+    if "edges" in raw:
+        edges = [parse_expr(e, f"{path}.edges", names).value(env) for e in raw["edges"]]
+        if len(edges) != len(heights) + 1:
+            raise SpecError(f"{len(heights)} heights need {len(heights) + 1} edges "
+                            f"(got {len(edges)})", f"{path}.edges")
+        if any(b <= a for a, b in itertools.pairwise(edges)):
+            raise SpecError("edges must increase", f"{path}.edges")
+        rects = [(a, b, h) for a, b, h in zip(edges, edges[1:], heights)]
+    elif "at" in raw:
+        at = [parse_expr(v, f"{path}.at", names).value(env) for v in raw["at"]]
+        if len(at) != len(heights):
+            raise SpecError(f"{len(heights)} heights need as many positions in `at` "
+                            f"(got {len(at)})", f"{path}.at")
+        width = parse_expr(raw.get("width", _min_gap(at)), f"{path}.width", names).value(env)
+        if not width > 0:
+            raise SpecError("width must be above 0", f"{path}.width")
+        rects = [(x - width / 2, x + width / 2, h) for x, h in zip(at, heights)]
+    else:
+        raise SpecError("expected `edges` (a histogram's bins) or `at` (bar positions)", path)
+    return Bars(bid, rects, raw.get("label", bid), raw.get("color"))
+
+
+def _min_gap(at: list[float]) -> float:
+    """Default bar width: 80 % of the closest spacing (1 for a single bar)."""
+    gaps = [b - a for a, b in itertools.pairwise(sorted(at)) if b > a]
+    return 0.8 * min(gaps) if gaps else 1.0
 
 
 def _line(lid: str, ln: dict[str, Any], path: str, names: set[str]) -> Line:
@@ -376,13 +426,17 @@ def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, flo
         raise SpecError("impulses need a linear y axis (they start at 0)", f"{prefix}impulses")
     curves = [_curve(fid, f, f"{prefix}f.{fid}", names, var)
               for fid, f in raw.get("f", {}).items()]
+    bars = [_bars(bid, b, f"{prefix}bars.{bid}", names, env)
+            for bid, b in raw.get("bars", {}).items()]
+    if log and bars:
+        raise SpecError("bars need a linear y axis (they start at 0)", f"{prefix}bars")
     return Panel(
         YAxis(ymin, ymax, ys.get("unit"), ys.get("label", ""),
               parse_ticks(ys.get("ticks"), f"{prefix}y.ticks", names), log, ys.get("size", 1.0)),
         curves, points,
         [_line(lid, ln, f"{prefix}lines.{lid}", names) for lid, ln in raw.get("lines", {}).items()],
         [_arc(aid, a, f"{prefix}arcs.{aid}", names) for aid, a in raw.get("arcs", {}).items()],
-        impulses)
+        impulses, bars)
 
 
 def _check_stems(model: Model, sliders: set[str]) -> None:
@@ -427,7 +481,7 @@ def build_model(spec: dict[str, Any]) -> Model:
         panels = [_panel(spec, "", names, env, var)]
     seen: set[str] = set()
     for p in panels:
-        for el in (*p.curves, *p.points, *p.lines, *p.arcs, *p.impulses):
+        for el in (*p.curves, *p.points, *p.lines, *p.arcs, *p.impulses, *p.bars):
             if el.id in seen:
                 raise SpecError(f"`{el.id}` names two things; ids must be unique in a plot",
                                 "panels" if "panels" in spec else None)
@@ -622,9 +676,10 @@ def auto_range(values: list[np.ndarray]) -> tuple[float, float]:
 def _panel_layout(model: Model, panel: Panel, x: np.ndarray, theme: Theme) -> PanelLayout:
     ys = [model.sample(model.stem_positions(c) if c.stem else x, c) for c in panel.curves]
     values = list(ys)
-    if any(c.stem for c in panel.curves) or panel.impulses:
-        values.append(np.zeros(1))  # stems and impulses start at 0
+    if any(c.stem for c in panel.curves) or panel.impulses or panel.bars:
+        values.append(np.zeros(1))  # stems, impulses and bars start at 0
     values += [np.array([model.value(i.weight)]) for i in panel.impulses]
+    values += [np.array([h for _, _, h in b.rects]) for b in panel.bars]
     y = panel.y
     if y.log:
         positive = [v[v > 0] for v in values]
@@ -678,6 +733,11 @@ def curve_color(curve: Curve, index: int, theme: Theme) -> str:
     return palette_color(curve.color, theme, theme.color(index))
 
 
+def bar_color(bars: Bars, index: int, theme: Theme) -> str:
+    """Bars take the palette from its end, clear of the curves' first colours."""
+    return palette_color(bars.color, theme, theme.palette[-1 - index % len(theme.palette)])
+
+
 def line_color(line: Line, theme: Theme) -> str:
     return palette_color(line.color, theme, theme.helper if line.style == "helper" else INK)
 
@@ -726,9 +786,9 @@ class Plot(Component):
             raise SpecError(f"`{extra[0]}` goes into each panel when `panels` is given",
                             extra[0])
         for i, panel in enumerate(spec.get("panels", [spec])):
-            if not any(k in panel for k in ("f", "impulses", "panels")):
+            if not any(k in panel for k in ("f", "impulses", "bars", "panels")):
                 where = f"panels[{i}]" if "panels" in spec else None
-                raise SpecError("needs `f` (curves), `impulses` or `panels`", where)
+                raise SpecError("needs `f` (curves), `impulses`, `bars` or `panels`", where)
         build_model(spec)
         return spec
 
@@ -766,6 +826,8 @@ class Plot(Component):
                     curve["domain"] = [c.domain[0].src, c.domain[1].src]
                 if c.stem:
                     curve["stem"] = c.stem.src
+                if c.marks:
+                    curve["marks"] = True
                 curves.append(curve)
                 info[c.id] = Info(c.id, ("sequence " if c.stem else "") + c.expr.src)
             for pt in panel.points:
@@ -778,6 +840,9 @@ class Plot(Component):
             for imp in panel.impulses:
                 info[imp.id] = Info(imp.id, f"Dirac impulse at {imp.x.src}, "
                                             f"weight {imp.weight.src}")
+            for b in panel.bars:
+                info[b.id] = Info(b.id, f"{len(b.rects)} bars, heights "
+                                        + ", ".join(f"{h:.4g}" for _, _, h in b.rects))
             panels.append({
                 "y": {"min": pl.ymin, "max": pl.ymax, "scale": pl.yscale, "unit": panel.y.unit,
                       "label": pl.ylabel, "log": panel.y.log, "size": panel.y.size,
@@ -797,6 +862,9 @@ class Plot(Component):
                          for a in panel.arcs],
                 "impulses": [{"id": imp.id, "at": imp.x.src, "weight": imp.weight.src,
                               "label": self._impulse_label(imp, theme)} for imp in panel.impulses],
+                "bars": [{"id": b.id, "label": b.label, "color": bar_color(b, k, theme),
+                          "rects": [list(r) for r in b.rects]}
+                         for k, b in enumerate(panel.bars)],
             })
         data = {
             "title": model.title,
@@ -840,13 +908,16 @@ class Plot(Component):
         model, sx, sy = layout.model, layout.xscale, pl.yscale
         lines = []
         span = pl.ymax - pl.ymin
+        for k, b in enumerate(pl.panel.bars):  # first: under the curves
+            lines += self._bars_tex(b, k, layout, sx, sy)
         for n, (curve, y) in enumerate(zip(pl.panel.curves, pl.ys)):
             i = first + n
             if curve.stem:
                 xs = model.stem_positions(curve)
                 coords = " ".join(f"({_num(x / sx)},{_num(v / sy)})" for x, v in zip(xs, y))
-                lines.append(f"\\addplot[napkin id={curve.id}, color=napkinc{i}, ycomb,"
-                             f" {STYLES_TEX['solid']}, mark=*, mark size=1.5pt]"
+                how = "only marks" if curve.marks else f"ycomb, {STYLES_TEX['solid']}"
+                lines.append(f"\\addplot[napkin id={curve.id}, color=napkinc{i}, {how},"
+                             f" mark=*, mark size={1.1 if curve.marks else 1.5}pt]"
                              f" coordinates {{{coords}}};")
             else:
                 y = break_poles(y, pl.ymin, pl.ymax)
@@ -883,6 +954,23 @@ class Plot(Component):
             lines.append(f"\\addplot[napkin id={pt.id}, only marks, mark=*, mark size=1.6pt,"
                          f" forget plot] coordinates {{({_num(px)},{_num(py)})}}{label};")
         return lines
+
+    @staticmethod
+    def _bars_tex(b: Bars, k: int, layout: Layout, sx: float, sy: float) -> list[str]:
+        """Filled rectangles from 0 under the curves, one id for the whole set."""
+        # pgfplots draws later, so a named colour would hold the last set's value by then
+        hex_ = bar_color(b, k, layout.theme)[1:]
+        r, g, b_ = (int(hex_[i:i + 2], 16) for i in (0, 2, 4))
+        color = f"{{rgb,255:red,{r};green,{g};blue,{b_}}}"
+        style = f"fill={color}, fill opacity=0.35, draw={color}"
+        rects = " ".join(f"(axis cs:{_num(x0 / sx)},0) rectangle (axis cs:{_num(x1 / sx)},"
+                         f"{_num(h / sy)})" for x0, x1, h in b.rects)
+        out = [f"\\pgfplotsextra{{\\napkinbegin{{{b.id}}}\\filldraw[{style}, "
+               f"line width=0.6pt] {rects};\\napkinend}}"]
+        if layout.legend and b.label:
+            out.append(f"\\addlegendimage{{area legend, {style}}}"
+                       f"\\addlegendentry{{${b.label}$}}")
+        return out
 
     @staticmethod
     def _axis_options(layout: Layout, index: int) -> list[str]:

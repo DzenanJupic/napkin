@@ -1,0 +1,6 @@
+kind: venn
+id: shaded
+sets: [A, B, C]
+given: ["C ⊆ A"]
+shade: ["(A ∩ B) ∪ C"]
+regions: {"A^c ∩ B^c": "\\frac{1}{4}"}

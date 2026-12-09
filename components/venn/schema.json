@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "venn",
+  "description": "A Venn diagram of one to three sets, laid out from what is known about them.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "venn"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "sets": {
+      "description": "the sets: a list of names, or name → TeX label",
+      "errorMessage": "expected a list of one to three names, or name → label",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "minProperties": 1,
+          "maxProperties": 3
+        }
+      ]
+    },
+    "given": {
+      "type": "array",
+      "description": "what is known, as statements: `A ∩ C = ∅`, `B ⊆ A`, `A ∪ B ≠ Ω`; every region they don't empty is drawn",
+      "items": {
+        "type": "string"
+      }
+    },
+    "shade": {
+      "description": "set expressions whose regions are hatched: `(A ∪ B) ∩ C^c`",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "regions": {
+      "type": "object",
+      "description": "set expression → TeX label written into that region (a probability, an element)",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    },
+    "universe": {
+      "description": "the label in the box's corner (default \\Omega); false for none",
+      "type": [
+        "string",
+        "boolean"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "sets"
+  ],
+  "additionalProperties": false
+}

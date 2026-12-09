@@ -29,11 +29,13 @@ from .smith import Smith
 from .tikz import Tikz
 from .timing import Timing
 from .transfer import Bode, Nyquist, Pz, Rlocus
+from .venn import Venn
 
 COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
                         Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine,
-                        Field, Geo3d, SignalFlowGraph, Filter, Graph, Band, Smith, Pcb)}
+                        Field, Geo3d, SignalFlowGraph, Filter, Graph, Band, Smith, Pcb,
+                        Venn)}
 KINDS = tuple(COMPONENTS)
 
 

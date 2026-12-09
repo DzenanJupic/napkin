@@ -12,7 +12,7 @@ import JXG from 'jsxgraph';
 import { equalUnits, fromDisplay, PlotModel, toDisplay } from '../plotmodel';
 import { renderTex } from '../tex';
 import type {
-  Anchor, BlockContext, BlockItem, BlockRenderer, PlotArc, PlotAxis, PlotData, PlotLine, PlotPanel, PlotTick,
+  Anchor, BlockContext, BlockItem, BlockRenderer, PlotArc, PlotAxis, PlotBars, PlotData, PlotLine, PlotPanel, PlotTick,
 } from '../types';
 import { formatSI } from '../units';
 
@@ -36,6 +36,8 @@ const CURVE_STYLES = {
   dotted: { strokeWidth: 2.5, dash: 7, lineCap: 'round', dashScale: true },
   thin: { strokeWidth: 1.2, dash: 0 },
   bold: { strokeWidth: 4, dash: 0 },
+  // JSXGraph's long-short dash pattern: the nearest it has to a dash-dot line
+  dashdot: { strokeWidth: 2.5, dash: 6 },
 } as const;
 
 let boards = 0;
@@ -186,11 +188,12 @@ export class PlotBlock implements BlockRenderer {
     this.ticks(board, 'y', y, true, grid ? area : null);
     for (const line of spec.lines) this.line(board, line, area);
     for (const arc of spec.arcs ?? []) this.arc(board, arc);
+    for (const bars of spec.bars ?? []) this.bars(board, bars, y);
     for (const curve of spec.f) {
       const style = CURVE_STYLES[curve.style ?? 'solid'];
       const attrs = { strokeColor: curve.color, highlightStrokeColor: curve.color, name: '' };
       if (curve.stem) {
-        this.stems(board, curve.id, attrs);
+        this.stems(board, curve.id, attrs, curve.marks ?? false);
         continue;
       }
       // RDP smoothing (on by default) measures in user units and drops visible
@@ -242,25 +245,43 @@ export class PlotBlock implements BlockRenderer {
     return board;
   }
 
-  /** A sequence: a stem and a dot per sample, all one element. */
-  private stems(board: JXG.Board, id: string, attrs: Record<string, unknown>): void {
+  /** A sequence: a stem and a dot per sample (or the dots alone), all one element. */
+  private stems(board: JXG.Board, id: string, attrs: Record<string, unknown>, marks: boolean): void {
     const model = this.model!;
     const xAxis = model.data.x;
     for (const xd of model.stems(id)) {
       const top = () => model.y(id, xd);
-      const stem = board.create('segment', [[xd, 0], [xd, top]], {
-        ...attrs, strokeWidth: 2, fixed: true, highlight: false,
-      }) as JXG.GeometryElement;
       const dot = board.create('point', [xd, top], {
-        ...attrs, fillColor: attrs.strokeColor, size: 3, fixed: true, withLabel: false, showInfobox: false, highlight: false,
+        ...attrs, fillColor: attrs.strokeColor, size: marks ? 2 : 3, fixed: true, withLabel: false, showInfobox: false, highlight: false,
       }) as JXG.GeometryElement;
-      for (const el of [stem, dot]) {
+      const parts = [dot];
+      if (!marks) {
+        parts.unshift(board.create('segment', [[xd, 0], [xd, top]], {
+          ...attrs, strokeWidth: 2, fixed: true, highlight: false,
+        }) as JXG.GeometryElement);
+      }
+      for (const el of parts) {
         el.on('down', () => {
           this.ctx.select([id], false);
           this.ctx.probe(id, fromDisplay(xAxis, xd));
         });
         this.mark(id, el, el === dot ? 3 : 2);
       }
+    }
+  }
+
+  /** A histogram or bar chart: filled rectangles from 0, all one element. */
+  private bars(board: JXG.Board, bars: PlotBars, y: PlotAxis): void {
+    const { x } = this.model!.data;
+    for (const [x0, x1, h] of bars.rects) {
+      const [a, b, top] = [toDisplay(x, x0), toDisplay(x, x1), toDisplay(y, h)];
+      const rect = board.create('polygon', [[a, 0], [b, 0], [b, top], [a, top]], {
+        fillColor: bars.color, fillOpacity: 0.35, highlight: false, fixed: true,
+        vertices: { visible: false, fixed: true },
+        borders: { strokeColor: bars.color, strokeWidth: 1.2, highlight: false, fixed: true },
+      }) as JXG.Polygon;
+      rect.on('down', () => this.ctx.select([bars.id], false));
+      this.mark(bars.id, rect as unknown as JXG.GeometryElement, 1.2);
     }
   }
 

@@ -249,6 +249,7 @@ export class PlotModel {
       }
     }
     for (const d of p.impulses) values.push(this.impulse(d.id)[1], 0);
+    for (const b of p.bars ?? []) for (const [, , h] of b.rects) values.push(toDisplay(p.y, h), 0);
     const finite = values.filter(Number.isFinite);
     return finite.length ? [Math.min(...finite), Math.max(...finite)] : null;
   }
