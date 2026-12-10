@@ -1,0 +1,14 @@
+kind: geo2d
+id: wire
+title: Wire with a circular arc (Biot-Savart)
+params: {R: 1}
+paths:
+  w: {path: [[3, 0], [R, 0], {around: [0, 0], by: 90}, [0, 3]], style: bold, arrow: mid,
+      label: I}
+  c: {circle: {center: [0, 0], radius: R}, style: helper}
+points:
+  O: {at: [0, 0], mark: out, label: z}
+angles:
+  alpha: {at: [0, 0], from: 0, to: 90, label: "\\pi/2", radius: 0.45}
+dims:
+  r: {from: [0, 0], to: {pol: [R, 225]}, label: R}

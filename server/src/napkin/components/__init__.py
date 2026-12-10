@@ -15,6 +15,7 @@ from .digital import Kmap, Table
 from .field import Field
 from .filter import Filter
 from .fsm import Fsm
+from .geo2d import Geo2d
 from .geo3d import Geo3d
 from .graph import Graph
 from .logic import Logic
@@ -36,7 +37,7 @@ COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
                         Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine,
                         Field, Geo3d, SignalFlowGraph, Filter, Graph, Band, Smith, Pcb,
-                        Venn, Markov)}
+                        Venn, Markov, Geo2d)}
 KINDS = tuple(COMPONENTS)
 
 

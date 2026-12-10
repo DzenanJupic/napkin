@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "geo2d",
+  "description": "Planar sketches to scale: points and charges, wires with arcs, vectors, dimension lines, regions, angles, coordinate frames.",
+  "type": "object",
+  "$defs": {
+    "polar": {
+      "type": "object",
+      "properties": {
+        "pol": {
+          "type": "array",
+          "items": {
+            "$ref": "napkin:plot#/$defs/value"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[r, φ°]"
+        },
+        "from": {
+          "$ref": "#/$defs/coord"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pol"
+      ]
+    },
+    "coord": {
+      "description": "[x, y], {pol: [r, φ°], from}, a point's name or a vector's name (its tip)",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "napkin:plot#/$defs/value"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/polar"
+        }
+      ]
+    },
+    "arc": {
+      "type": "object",
+      "properties": {
+        "around": {
+          "$ref": "#/$defs/coord"
+        },
+        "by": {
+          "$ref": "napkin:plot#/$defs/value",
+          "description": "signed sweep in degrees (+: counter-clockwise)"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "around",
+        "by"
+      ]
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "geo2d"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "additionalProperties": {
+        "errorMessage": "expected a constant (no sliders)",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "scale": {
+      "$ref": "napkin:plot#/$defs/value",
+      "description": "cm per unit (default: fit the page)"
+    },
+    "points": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "name → coordinates or {at, label, mark, color}",
+      "additionalProperties": {
+        "errorMessage": "expected coordinates or {at, label, mark, color}",
+        "oneOf": [
+          {
+            "$ref": "#/$defs/coord"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/coord"
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "color": {
+                "$ref": "napkin:plot#/$defs/color"
+              },
+              "mark": {
+                "enum": [
+                  "dot",
+                  "charge",
+                  "open",
+                  "out",
+                  "in",
+                  "none"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "at"
+            ]
+          }
+        ]
+      }
+    },
+    "paths": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "wires, edges, boundaries: polylines with arcs, or circles",
+      "additionalProperties": {
+        "errorMessage": "expected {from, to}, {path: [...]} or {circle: {center, radius}}, with style, arrow, label, hatch",
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/coord"
+          },
+          "to": {
+            "$ref": "#/$defs/coord"
+          },
+          "path": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/coord"
+                },
+                {
+                  "$ref": "#/$defs/arc"
+                }
+              ]
+            }
+          },
+          "circle": {
+            "type": "object",
+            "properties": {
+              "center": {
+                "$ref": "#/$defs/coord"
+              },
+              "radius": {
+                "$ref": "napkin:plot#/$defs/value"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "center",
+              "radius"
+            ]
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "style": {
+            "enum": [
+              "solid",
+              "bold",
+              "thin",
+              "dashed",
+              "helper"
+            ]
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          },
+          "label_at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "arrow": {
+            "oneOf": [
+              {
+                "enum": [
+                  "end",
+                  "start",
+                  "both",
+                  "mid"
+                ]
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            ]
+          },
+          "hatch": {
+            "enum": [
+              "left",
+              "right"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "vectors": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "arrows: [dx, dy] or {from, to | dir, label, color, style, components}",
+      "additionalProperties": {
+        "errorMessage": "expected [dx, dy] or {from, to | dir, label, color, style, components}",
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "napkin:plot#/$defs/value"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/coord"
+              },
+              "to": {
+                "$ref": "#/$defs/coord"
+              },
+              "dir": {
+                "$ref": "#/$defs/coord"
+              },
+              "label": {
+                "$ref": "napkin:plot#/$defs/label"
+              },
+              "color": {
+                "$ref": "napkin:plot#/$defs/color"
+              },
+              "style": {
+                "enum": [
+                  "normal",
+                  "bold",
+                  "thin"
+                ]
+              },
+              "components": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "dims": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "dimension lines |<->| between two points",
+      "additionalProperties": {
+        "errorMessage": "expected {from, to, offset, label}",
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/coord"
+          },
+          "to": {
+            "$ref": "#/$defs/coord"
+          },
+          "offset": {
+            "$ref": "napkin:plot#/$defs/value",
+            "description": "units to the left of from → to"
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    "regions": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "areas: materials, half-spaces, cross-sections",
+      "additionalProperties": {
+        "errorMessage": "expected {rect: [P, Q]}, {corners: [...]} or {circle: {center, radius}}, with fill, label",
+        "type": "object",
+        "properties": {
+          "rect": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/coord"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "corners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/coord"
+            },
+            "minItems": 3
+          },
+          "circle": {
+            "type": "object",
+            "properties": {
+              "center": {
+                "$ref": "#/$defs/coord"
+              },
+              "radius": {
+                "$ref": "napkin:plot#/$defs/value"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "center",
+              "radius"
+            ]
+          },
+          "fill": {
+            "enum": [
+              "shade",
+              "hatch",
+              "none"
+            ]
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          },
+          "label_at": {
+            "$ref": "#/$defs/coord"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "angles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "arcs between two sides at a point (the smaller angle)",
+      "additionalProperties": {
+        "errorMessage": "expected {at, from, to, label, right, radius}",
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/coord"
+          },
+          "from": {
+            "description": "[dx, dy], a vector's name, a point's name (towards it) or an angle in degrees",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "$ref": "#/$defs/polar"
+              }
+            ]
+          },
+          "to": {
+            "description": "[dx, dy], a vector's name, a point's name (towards it) or an angle in degrees",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "napkin:plot#/$defs/value"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "$ref": "#/$defs/polar"
+              }
+            ]
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          },
+          "right": {
+            "type": "boolean"
+          },
+          "radius": {
+            "$ref": "napkin:plot#/$defs/value"
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "from",
+          "to"
+        ]
+      }
+    },
+    "texts": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "free labels (TeX math) centred at a point",
+      "additionalProperties": {
+        "errorMessage": "expected {at, text}",
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/coord"
+          },
+          "text": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "napkin:plot#/$defs/color"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "text"
+        ]
+      }
+    },
+    "frames": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "small coordinate frames: two of right/left/up/down, one of out/in (⊙/⊗)",
+      "additionalProperties": {
+        "errorMessage": "expected {at, right|left: x, up|down: y, out|in: z}",
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/coord"
+          },
+          "size": {
+            "type": "number",
+            "description": "arrow length in cm"
+          },
+          "right": {
+            "type": "string"
+          },
+          "left": {
+            "type": "string"
+          },
+          "up": {
+            "type": "string"
+          },
+          "down": {
+            "type": "string"
+          },
+          "out": {
+            "type": "string"
+          },
+          "in": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

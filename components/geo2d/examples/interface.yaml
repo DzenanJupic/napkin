@@ -1,0 +1,14 @@
+kind: geo2d
+id: interface
+title: Tangential $B$ at an interface, $\mu_{r1} = 5\mu_{r2}$
+paths:
+  G: {from: [-2, 0], to: [2, 0], hatch: right, label: \Gamma, label_at: 1}
+vectors:
+  B1: {from: [-0.4, -0.35], dir: [1.5, 0], label: \vec B_1}
+  B2: {from: [-0.4, 0.35], dir: [0.3, 0], label: \vec B_2 = \vec B_1/5, color: accent}
+  n: {from: [1.5, 0], dir: [0, 0.5], label: \vec n}
+texts:
+  m1: {at: [1.8, -0.4], text: '\varepsilon_1, \mu_1'}
+  m2: {at: [1.8, 0.4], text: '\varepsilon_2, \mu_2'}
+frames:
+  xyz: {at: [-1.7, 0.6], right: x, down: y, in: z}

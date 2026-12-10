@@ -1081,3 +1081,21 @@ history.
   a density with a jump is drawn as pieces over domains, one named piece
   carries the legend entry, and the jump gets no vertical line.
 
+## 2026-12-10: geo2d
+
+- **A planar sketch is its own kind, not geo3d seen from above.** Field
+  problems are drawn in the plane: charges at given positions, wires made of
+  straight runs and arcs, an interface with the vectors on either side,
+  dimension lines. geo3d has no arcs, dimensions, hatched edges or ⊙/⊗, and
+  its projection and hidden-line logic would only be in the way. geo2d keeps
+  geo3d's shape (name → spec sections, every name an id, coordinates by
+  value, polar or by a point's name, two-pass label placement) so a spec
+  reads the same.
+- **An arc continues a path** (`{around: C, by: degrees}`): its radius is the
+  distance from the point before, so a conductor that runs in, around and
+  out is one path, one id and one arrow (`arrow: mid` sits on the arc when
+  the straight runs are equal).
+- **Server-rendered only** (TikZ → SVG, like venn and geo3d): nothing in a
+  sketch moves, so a browser renderer would be a second copy to keep in
+  step for no gain.
+

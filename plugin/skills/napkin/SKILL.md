@@ -45,6 +45,9 @@ click, select, drag and move sliders there; you get that back as text.
 - ODE systems and fields: `field`. Phase portraits from x' = P, y' = Q
   (`streamlines: true`; napkin finds and classifies the equilibria), E field
   lines of `charges`, B lines around `currents`.
+- Planar setups drawn to scale: `geo2d` for point charges, wires with arcs
+  (Biot-Savart), field vectors at a material interface (`hatch` marks the
+  edge), dimension lines, angles, ⊙/⊗ frames and conductors.
 - Vectors in space, planes, cross products, cylindrical or spherical
   coordinates, Gaussian surfaces: `geo3d` (`cross: [a, b]` is computed, a
   point with `frame: spherical` shows r, θ, φ and its unit vectors).
