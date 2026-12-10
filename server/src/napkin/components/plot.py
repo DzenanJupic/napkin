@@ -118,6 +118,8 @@ class Curve:
     domain: tuple[expr.Expr, expr.Expr] | None = None
     stem: expr.Expr | None = None  # spacing of a sequence's samples; None: continuous
     marks: bool = False  # a sequence drawn as dots only (realizations), without stems
+    # shaded area: True down to 0, (a, b) down to 0 over a..b, a curve id: between the two
+    fill: bool | str | tuple[expr.Expr, expr.Expr] = False
 
 
 @dataclass
@@ -255,6 +257,33 @@ class Model:
             y[(x < lo) | (x > hi)] = np.nan
         return y
 
+    def fill_area(self, curve: Curve, curves: list[Curve], samples: int = 400
+                  ) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+        """The shaded area of a curve with `fill`: runs of (x, upper, lower) where
+        both bounds are defined."""
+        lo, hi = self.xmin, self.xmax
+        other = next((c for c in curves if c.id == curve.fill), None)
+        spans = [c.domain for c in (curve, other) if c is not None and c.domain]
+        if isinstance(curve.fill, tuple):
+            spans.append(curve.fill)
+        for a, b in spans:
+            lo, hi = max(lo, self.value(a)), min(hi, self.value(b))
+        if not lo < hi:
+            return []
+        x = np.linspace(lo, hi, samples)
+        upper = self.sample(x, curve)
+        lower = self.sample(x, other) if other else np.zeros_like(x)
+        ok = np.isfinite(upper) & np.isfinite(lower)
+        runs, start = [], None
+        for k, good in enumerate([*ok, False]):
+            if good and start is None:
+                start = k
+            elif not good and start is not None:
+                if k - start > 1:
+                    runs.append((x[start:k], upper[start:k], lower[start:k]))
+                start = None
+        return runs
+
     def stem_positions(self, curve: Curve) -> np.ndarray:
         """Where a sequence has samples: multiples of its spacing in view."""
         assert curve.stem is not None
@@ -346,7 +375,20 @@ def _curve(fid: str, f: Any, path: str, names: set[str], var: str) -> Curve:
         parse_expr(1 if stem is True else stem, f"{path}.stem", names)
         if stem not in (None, False) else None,
         bool(f.get("marks", False)),
+        _fill(f.get("fill", False), f"{path}.fill", names, stem),
     )
+
+
+def _fill(raw: Any, path: str, names: set[str], stem: Any
+          ) -> bool | str | tuple[expr.Expr, expr.Expr]:
+    if raw is False:
+        return False
+    if stem not in (None, False):
+        raise SpecError("`fill` shades the area under a continuous curve, not a sequence", path)
+    if isinstance(raw, list):
+        a, b = (parse_expr(v, path, names) for v in raw)
+        return a, b
+    return raw  # True, or a curve's name (checked with its panel)
 
 
 def _bars(bid: str, raw: dict[str, Any], path: str, names: set[str],
@@ -428,6 +470,14 @@ def _panel(raw: dict[str, Any], prefix: str, names: set[str], env: dict[str, flo
         raise SpecError("impulses need a linear y axis (they start at 0)", f"{prefix}impulses")
     curves = [_curve(fid, f, f"{prefix}f.{fid}", names, var)
               for fid, f in raw.get("f", {}).items()]
+    for c in curves:
+        if isinstance(c.fill, str) and c.fill not in {o.id for o in curves if o is not c}:
+            raise SpecError(f"`{c.fill}` is not another curve of this panel "
+                            f"(curves: {', '.join(o.id for o in curves)})",
+                            f"{prefix}f.{c.id}.fill")
+        if c.fill is not False and log:
+            raise SpecError("`fill` needs a linear y axis (it shades down to 0)",
+                            f"{prefix}f.{c.id}.fill")
     bars = [_bars(bid, b, f"{prefix}bars.{bid}", names, env)
             for bid, b in raw.get("bars", {}).items()]
     if log and bars:
@@ -678,8 +728,9 @@ def auto_range(values: list[np.ndarray]) -> tuple[float, float]:
 def _panel_layout(model: Model, panel: Panel, x: np.ndarray, theme: Theme) -> PanelLayout:
     ys = [model.sample(model.stem_positions(c) if c.stem else x, c) for c in panel.curves]
     values = list(ys)
-    if any(c.stem for c in panel.curves) or panel.impulses or panel.bars:
-        values.append(np.zeros(1))  # stems, impulses and bars start at 0
+    if any(c.stem or c.fill is True or isinstance(c.fill, tuple) for c in panel.curves) \
+            or panel.impulses or panel.bars:
+        values.append(np.zeros(1))  # stems, impulses, bars and fills start at 0
     values += [np.array([model.value(i.weight)]) for i in panel.impulses]
     values += [np.array([h for _, _, h in b.rects]) for b in panel.bars]
     if not values:  # points alone (a distribution's support): their own range
@@ -833,6 +884,9 @@ class Plot(Component):
                     curve["stem"] = c.stem.src
                 if c.marks:
                     curve["marks"] = True
+                if c.fill is not False:
+                    curve["fill"] = ([e.src for e in c.fill] if isinstance(c.fill, tuple)
+                                     else c.fill)
                 curves.append(curve)
                 info[c.id] = Info(c.id, ("sequence " if c.stem else "") + c.expr.src)
             for pt in panel.points:
@@ -916,6 +970,9 @@ class Plot(Component):
         span = pl.ymax - pl.ymin
         for k, b in enumerate(pl.panel.bars):  # first: under the curves
             lines += self._bars_tex(b, k, layout, sx, sy)
+        for n, curve in enumerate(pl.panel.curves):
+            if curve.fill is not False:
+                lines += self._fill_tex(curve, f"napkinc{first + n}", pl, model, sx, sy)
         for n, (curve, y) in enumerate(zip(pl.panel.curves, pl.ys)):
             i = first + n
             if curve.stem:
@@ -961,6 +1018,21 @@ class Plot(Component):
             lines.append(f"\\addplot[napkin id={pt.id}, only marks, mark=*, mark size=1.6pt"
                          f"{hollow}, forget plot] coordinates {{({_num(px)},{_num(py)})}}{label};")
         return lines
+
+    @staticmethod
+    def _fill_tex(curve: Curve, color: str, pl: PanelLayout, model: Model, sx: float,
+                  sy: float) -> list[str]:
+        """A hatched, lightly tinted area under the curve (or between two)."""
+        span = pl.ymax - pl.ymin
+        out = []
+        for x, upper, lower in model.fill_area(curve, pl.panel.curves):
+            upper, lower = (np.clip(v, pl.ymin - span, pl.ymax + span) for v in (upper, lower))
+            ring = [*zip(x, upper), *zip(x[::-1], lower[::-1])]
+            path = " -- ".join(f"(axis cs:{_num(a / sx)},{_num(b / sy)})" for a, b in ring)
+            out.append(f"\\pgfplotsextra{{\\fill[{color}, fill opacity=0.15] {path} -- cycle;"
+                       f"\\fill[pattern=north east lines, pattern color={color}] {path}"
+                       " -- cycle;}")
+        return out
 
     @staticmethod
     def _bars_tex(b: Bars, k: int, layout: Layout, sx: float, sy: float) -> list[str]:

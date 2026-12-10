@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "markov",
+  "description": "The transition graph of a Markov chain from its probabilities or matrix.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "markov"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "P": {
+      "type": "object",
+      "description": "state → {next state: probability}; numeric rows must sum to 1",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "propertyNames": {
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "additionalProperties": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "a probability: 2/3, 0.5, or TeX like p or 1-p (not checked)"
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "description": "the transition matrix, rows and columns in the order of `states`",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "a probability: 2/3, 0.5, or TeX like p or 1-p (not checked)"
+        }
+      }
+    },
+    "stochastic": {
+      "enum": [
+        "columns",
+        "rows"
+      ],
+      "description": "which sums of `matrix` are 1: columns (next = Π p) or rows (next = p Π); found from the numbers unless both are"
+    },
+    "states": {
+      "type": "array",
+      "description": "the states in drawing order (needed with `matrix`)",
+      "items": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "pattern": "^[A-Za-z0-9_]+$"
+      }
+    },
+    "gap": {
+      "type": "array",
+      "description": "[a, b]: ⋯ between neighbouring states a and b of a row; their edges become stubs",
+      "items": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "active": {
+      "description": "a state to fill, the current one",
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^[A-Za-z0-9_]+$"
+    },
+    "layout": {
+      "enum": [
+        "ring",
+        "row"
+      ],
+      "description": "ring (default from 3 states) or row"
+    },
+    "at": {
+      "type": "object",
+      "description": "state → [x, y] grid position (1 = one state spacing), for every state",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "P"
+      ]
+    },
+    {
+      "required": [
+        "matrix",
+        "states"
+      ]
+    }
+  ],
+  "additionalProperties": false
+}

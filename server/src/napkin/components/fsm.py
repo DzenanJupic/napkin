@@ -199,11 +199,13 @@ def _sides(m: Machine, pos: dict[str, complex], centre: complex) -> dict[tuple[s
 class Layout:
     pos: dict[str, complex]  # cm
     loops: dict[str, float]  # state -> direction (degrees) of its self loop
-    initial: str  # left | above | right | below
+    initial: str | None  # left | above | right | below; None: no initial arrow
     sides: dict[tuple[str, str], str]  # label side of each edge: left | right
 
 
-def layout(m: Machine, spec: dict[str, Any]) -> Layout:
+def layout(m: Any, spec: dict[str, Any]) -> Layout:
+    """Places a graph of states: anything with `states` (in order), `edges` ((src, dst)
+    -> Edge) and `initial` (a state, or None for no initial arrow), like a Machine."""
     given = spec.get("at")
     if given:
         missing = [s for s in m.states if s not in {str(k) for k in given}]
@@ -246,9 +248,11 @@ def layout(m: Machine, spec: dict[str, Any]) -> Layout:
             leaving[src].append(d + e.bend)
             leaving[dst].append(d + 180 - e.bend)
     arrows = {"left": 180, "above": 90, "below": 270, "right": 0}
-    initial = max(arrows, key=lambda w: (_angle_gap(arrows[w], leaving[m.initial]),
-                                         w == "left"))
-    leaving[m.initial].append(arrows[initial])
+    initial = None
+    if m.initial is not None:
+        initial = max(arrows, key=lambda w: (_angle_gap(arrows[w], leaving[m.initial]),
+                                             w == "left"))
+        leaving[m.initial].append(arrows[initial])
     loops = {}
     for (src, dst) in m.edges:
         if src == dst:
@@ -261,6 +265,25 @@ def layout(m: Machine, spec: dict[str, Any]) -> Layout:
 
 def _node(s: str) -> str:
     return f"q{s}"
+
+
+def edge_path(lay: Layout, e: Edge, label: str) -> str:
+    """The TikZ path from an edge's source node to its target, label included:
+    a self loop where the layout found room, else straight or bent."""
+    if e.src == e.dst:
+        t = lay.loops[e.src]
+        return (f"to[out={t + 20:.0f}, in={t - 20:.0f}, loop, min distance=8mm, looseness=7] "
+                f"node[anchor={t + 180:.0f}] {{${label}$}}")
+    bend = f"[bend left={e.bend}]" if e.bend else ""
+    return f"to{bend} node[auto={lay.sides[(e.src, e.dst)]}] {{${label}$}}"
+
+
+def tikz_head(theme: Theme, radius: float = RADIUS) -> list[str]:
+    """The colour and tikzpicture opening shared by state diagrams."""
+    return [tex_color("napkinaccent", theme.accent),
+            "\\begin{tikzpicture}[>={Stealth[length=2.4mm]}, line width=0.7pt,"
+            f" every state/.style={{minimum size={2 * radius:.2f}cm, line width=0.8pt,"
+            " inner sep=1pt}, initial text={}, font=\\small]"]
 
 
 class Fsm(Component):
@@ -293,10 +316,7 @@ class Fsm(Component):
         m = Machine(spec)
         lay = layout(m, spec)
         moore = m.kind == "moore"
-        lines = [tex_color("napkinaccent", theme.accent),
-                 "\\begin{tikzpicture}[>={Stealth[length=2.4mm]}, line width=0.7pt,"
-                 f" every state/.style={{minimum size={2 * RADIUS:.2f}cm, line width=0.8pt,"
-                 " inner sep=1pt}, initial text={}, font=\\small]"]
+        lines = tikz_head(theme)
         for s in m.states:
             opts = ["state"]
             if moore:
@@ -315,14 +335,7 @@ class Fsm(Component):
                          f"({_node(s)}) at ({p.real:.3f},{p.imag:.3f}) {{{text}}};"
                          "\\end{scope}")
         for (src, dst), e in m.edges.items():
-            label = ",\\ ".join(e.labels)
-            if src == dst:
-                t = lay.loops[src]
-                path = (f"to[out={t + 20:.0f}, in={t - 20:.0f}, loop, min distance=8mm, "
-                        f"looseness=7] node[anchor={t + 180:.0f}] {{${label}$}}")
-            else:
-                bend = f"[bend left={e.bend}]" if e.bend else ""
-                path = f"to{bend} node[auto={lay.sides[(src, dst)]}] {{${label}$}}"
+            path = edge_path(lay, e, ",\\ ".join(e.labels))
             lines.append(f"\\begin{{scope}}[napkin id={e.id}]\\draw[->] ({_node(src)}) {path} "
                          f"({_node(dst)});\\end{{scope}}")
         lines.append("\\end{tikzpicture}")

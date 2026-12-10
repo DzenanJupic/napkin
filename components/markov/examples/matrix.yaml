@@ -1,0 +1,9 @@
+kind: markov
+id: matrix
+title: "Π für L = 2 (Spalten summieren zu 1)"
+layout: row
+states: [0, 1, 2]
+matrix:
+  - [2/3, 1/2, 0]
+  - [1/3, 1/6, 1/2]
+  - [0, 1/3, 1/2]

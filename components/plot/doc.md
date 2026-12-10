@@ -1,7 +1,7 @@
 # plot: functions of one variable, sequences and Diracs; params with a range become sliders
 
 Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
-(name → expr, or `{expr, label, style, color, at, domain, stem, marks}`), optional `params`,
+(name → expr, or `{expr, label, style, color, at, domain, stem, marks, fill}`), optional `params`,
 `points`, `lines`, `arcs`, `impulses`, `bars`, `y: {min, max, label, unit, ticks, log, size}`, `legend`,
 `axes`, `aspect`, `title`. `panels: [{y, f, points, lines, …}, …]` stack over one x axis.
 
@@ -11,9 +11,9 @@ Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
   max]`. Moves reach you via napkin_state; napkin_update `{params: {tau: {value: 2ms}}}`.
 - `points`: name → `[x, y]` or `{x, y, label, open}` (`open`: hollow, a jump's end). `lines`:
   `{x: v}`, `{y: v}` or `{from, to}` + `label style color side pos` (helper dim solid arrow); `arcs`.
-- `stem: true`/`T`: a sequence (`marks: true`: dots only); `impulses` → `[at, w]`; `bars` → `{edges|at, heights}`.
-- `ticks: [pi/2, tau]` typeset, follow sliders; `at: x` labels a curve instead of a legend; `style`:
-  solid dashed dotted dashdot thin bold; `axes`: box | middle; `log: true`; `aspect: equal`.
+- `stem: true`/`T`: a sequence (`marks`: dots only); `fill: true|[a, b]|g`: hatched area to 0 or to g;
+  `impulses` → `[at, w]`; `bars` → `{edges|at, heights}`; `ticks: [pi/2, tau]` follow sliders; `at: x`
+  labels a curve; `style`: solid dashed dotted dashdot thin bold; `axes`: box|middle; `log`; `aspect: equal`.
 
 ```plot
 id: rc

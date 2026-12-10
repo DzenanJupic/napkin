@@ -99,7 +99,7 @@
         "$ref": "#/$defs/name"
       },
       "additionalProperties": {
-        "errorMessage": "expected an expression string or {expr, label, style, color, at, domain, stem, marks}",
+        "errorMessage": "expected an expression string or {expr, label, style, color, at, domain, stem, marks, fill}",
         "oneOf": [
           {
             "type": "string"
@@ -141,6 +141,20 @@
               "marks": {
                 "type": "boolean",
                 "description": "with `stem`: dots only, no stems (realizations of a random sequence)"
+              },
+              "fill": {
+                "description": "a hatched area: true down to 0, [a, b] down to 0 over a..b (a probability under a density), or another curve's name: between the two",
+                "oneOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "$ref": "#/$defs/name"
+                  },
+                  {
+                    "$ref": "#/$defs/point"
+                  }
+                ]
               }
             },
             "required": [

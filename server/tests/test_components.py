@@ -99,6 +99,10 @@ EXPECTED_IDS = {
     "plot/histogram": {"h", "p"},
     "plot/cdf": {"F0", "F1", "F2", "a0", "a1", "b0", "b1"},
     "plot/support": {"p00", "p10", "p01", "p11"},
+    "plot/area": {"fX"},
+    "markov/buffer": {"0", "1", "2", "L", "0-0", "0-1", "1-0", "1-1", "1-2", "2-1", "2-2",
+                      "2-L", "L-2", "L-L"},
+    "markov/matrix": {"0", "1", "2", "0-0", "0-1", "1-0", "1-1", "1-2", "2-1", "2-2"},
     "plot/realizations": {"r1", "r2"},
     "venn/disjoint": {"A", "B", "C", "universe"},
     "venn/shaded": {"A", "B", "C", "shade", "universe"},
@@ -369,7 +373,31 @@ async def test_plot_arrows_arcs_and_equal_aspect(env):
      "f: `f` goes into each panel"),
     ({"x": ["t", 0, 1], "panels": [{"f": {"a": "t"}}, {"f": {"a": "t"}}]},
      "`a` names two things"),
+    ({"x": ["t", 0, 1], "f": {"a": {"expr": "t", "fill": "b"}}},
+     "f.a.fill: `b` is not another curve of this panel"),
+    ({"x": ["n", 0, 9], "f": {"a": {"expr": "n", "stem": True, "fill": True}}},
+     "f.a.fill: `fill` shades the area under a continuous curve"),
 ])
 async def test_plot_new_feature_errors(env, spec, message):
     with pytest.raises(SpecError, match=re.escape(message)):
         COMPONENTS["plot"](env).normalize(spec)
+
+
+async def test_plot_fill_shades_down_to_zero_over_a_span_or_between_curves(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({"x": ["x", -2, 2], "f": {
+        "top": {"expr": "x/2 + 2", "domain": [0, 1], "fill": True},
+        "bell": {"expr": "exp(-x^2)", "fill": [-1, 1]},
+        "low": {"expr": "x/4", "fill": "bell"}}})
+    model = build_model(spec)
+    top, bell, low = model.panels[0].curves
+    (x, upper, lower), = model.fill_area(top, model.panels[0].curves)
+    assert (x[0], x[-1]) == (0, 1) and upper[-1] == pytest.approx(2.5) and not lower.any()
+    (x, _, _), = model.fill_area(bell, model.panels[0].curves)
+    assert (x[0], x[-1]) == (-1, 1)
+    (x, upper, lower), = model.fill_area(low, model.panels[0].curves)
+    assert (x[0], x[-1]) == (-2, 2) and lower[0] == pytest.approx(math.exp(-4))
+    assert plot.tex(spec, Theme()).count("pattern=north east lines") == 3
+    data = (await plot.render(spec, Theme())).data
+    fills = [c.get("fill") for c in data["panels"][0]["f"]]
+    assert fills[0] is True and [float(v) for v in fills[1]] == [-1, 1] and fills[2] == "bell"

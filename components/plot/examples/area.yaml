@@ -1,0 +1,8 @@
+kind: plot
+id: area
+title: "P(-1 < X ≤ 1) unter der Dichte von N(0, 1)"
+x: {var: x, min: -3.5, max: 3.5, ticks: [-1, 1]}
+y: {label: "f_X(x)"}
+axes: middle
+f:
+  fX: {expr: exp(-x^2/2)/sqrt(2*pi), label: "f_X", fill: [-1, 1]}

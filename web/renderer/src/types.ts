@@ -73,6 +73,7 @@ export interface PlotCurve {
   domain?: [string, string];
   stem?: string; // a sequence: samples at multiples of this spacing
   marks?: boolean; // a sequence drawn as dots only, without stems
+  fill?: boolean | string | [string, string]; // shaded area: to 0, to 0 over [a, b], or to another curve
 }
 
 export interface PlotLine {

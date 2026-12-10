@@ -18,6 +18,7 @@ from .fsm import Fsm
 from .geo3d import Geo3d
 from .graph import Graph
 from .logic import Logic
+from .markov import Markov
 from .math import Math
 from .numberline import NumberLine
 from .pcb import Pcb
@@ -35,7 +36,7 @@ COMPONENTS: dict[str, type[Component]] = {
     c.kind: c for c in (Math, Plot, Circuit, Pinout, Tikz, Bode, Nyquist, Pz, Rlocus, Phasor,
                         Table, Kmap, Timing, Logic, Fsm, BlockDiagram, Code, NumberLine,
                         Field, Geo3d, SignalFlowGraph, Filter, Graph, Band, Smith, Pcb,
-                        Venn)}
+                        Venn, Markov)}
 KINDS = tuple(COMPONENTS)
 
 

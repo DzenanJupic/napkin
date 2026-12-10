@@ -22,7 +22,7 @@ That is the whole spec for an interactive, datasheet-checked board pinout.
 axes, sequences, Diracs and histograms), `circuit`, `pinout`, `bode`, `nyquist`, `pz`,
 `rlocus`, `phasor`, `blockdiagram`, `table`, `kmap`, `logic`, `timing`,
 `fsm`, `code`, `numberline`, `field`, `geo3d`, `sfg`, `filter`, `graph`, `band`,
-`smith`, `venn` and `pcb` (KiCad boards) work end to end, with raw `tikz` as the
+`smith`, `venn`, `markov` and `pcb` (KiCad boards) work end to end, with raw `tikz` as the
 escape hatch. Whole documents (Markdown with blocks and a theme for a
 course's drawing conventions) show live and export to SVG, PNG,
 self-contained HTML and PDF.

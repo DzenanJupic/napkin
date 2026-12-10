@@ -39,7 +39,9 @@ click, select, drag and move sliders there; you get that back as text.
   (`"(-inf, -1) ∪ [2, inf)"`); show A, B and the result as rows.
 - Events and sets: `venn` from what is known (`given: ["(A ∪ B) ∩ C = ∅"]`);
   napkin places the circles, `shade` hatches a set expression. Histograms:
-  `plot` with `bars`; realizations of a random sequence: `stem` + `marks`.
+  `plot` with `bars`; realizations of a random sequence: `stem` + `marks`; a
+  probability as an area: `fill: [a, b]` on the density. Markov chains: `markov`
+  from `P` or the matrix (rows that are numbers must sum to 1).
 - ODE systems and fields: `field`. Phase portraits from x' = P, y' = Q
   (`streamlines: true`; napkin finds and classifies the equilibria), E field
   lines of `charges`, B lines around `currents`.

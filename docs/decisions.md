@@ -1053,3 +1053,25 @@ history.
 - **A sum's north sign moves right when a west input has the top left;**
   an empty `x.label` (`""`) draws no label instead of the variable's name.
 
+## 2026-12-10: markov; fill in plot
+
+- **markov is its own kind, not an fsm mode.** A chain has probabilities
+  where an automaton has inputs, no initial arrow, and a check worth having:
+  numeric probabilities stay exact fractions, and a state whose probabilities
+  do not sum to 1 is an error, which catches transcription slips. It reuses
+  fsm's layout (fsm's `layout` now takes any graph with `states`, `edges`
+  and an optional `initial`) and its edge drawing.
+- **A matrix is read by its sums.** Columns summing to 1 mean next = Π p
+  (the convention of TUM's Stochastische Signale), rows mean next = p Π;
+  `stochastic` decides only when both hold for a non-symmetric matrix or an
+  entry is symbolic.
+- **`gap: [a, b]` draws a chain of unknown length** as fsm states with a ⋯
+  pseudo-state between a and b; the edges a → b and b → a become two stubs
+  each, labelled alike, under one id. That keeps the spec a real chain (its
+  sums check) while the figure shows the generic state L.
+- **`fill` shades under a curve** (hatched in TeX, tinted in the browser):
+  `true` down to 0 over its domain, `[a, b]` only there (a probability under
+  a density), or a curve's name for the area between them. A separate
+  `areas` field was the alternative; fill on the curve needs no second copy
+  of the expression.
+

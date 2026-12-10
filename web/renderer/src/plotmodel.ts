@@ -53,6 +53,7 @@ interface CurveFns {
   domain?: [Fn, Fn];
   at?: Fn;
   stem?: Fn;
+  fill?: [Fn, Fn]; // a shaded span [a, b] under the curve
 }
 
 export class PlotModel {
@@ -81,6 +82,7 @@ export class PlotModel {
           domain: c.domain ? [compile(c.domain[0]), compile(c.domain[1])] : undefined,
           at: c.at ? compile(c.at) : undefined,
           stem: c.stem ? compile(c.stem) : undefined,
+          fill: Array.isArray(c.fill) ? [compile(c.fill[0]), compile(c.fill[1])] : undefined,
         });
       }
       for (const p of panel.points) this.pointFns.set(p.id, { panel: i, x: compile(p.x), y: compile(p.y) });
@@ -134,6 +136,12 @@ export class PlotModel {
     const d = this.curves.get(curve)!.domain;
     const [lo, hi] = d ? [d[0](this.env), d[1](this.env)] : [x.min, x.max];
     return [toDisplay(x, lo), toDisplay(x, hi)];
+  }
+
+  /** The span [a, b] a curve's `fill` shades, in display units; null if none is given. */
+  fillSpan(curve: string): [number, number] | null {
+    const f = this.curves.get(curve)!.fill;
+    return f ? [toDisplay(this.data.x, f[0](this.env)), toDisplay(this.data.x, f[1](this.env))] : null;
   }
 
   /** A sequence's sample positions (display units): multiples of its spacing in view. */

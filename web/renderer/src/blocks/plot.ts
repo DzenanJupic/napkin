@@ -12,7 +12,8 @@ import JXG from 'jsxgraph';
 import { equalUnits, fromDisplay, PlotModel, toDisplay } from '../plotmodel';
 import { renderTex } from '../tex';
 import type {
-  Anchor, BlockContext, BlockItem, BlockRenderer, PlotArc, PlotAxis, PlotBars, PlotData, PlotLine, PlotPanel, PlotTick,
+  Anchor, BlockContext, BlockItem, BlockRenderer, PlotArc, PlotAxis, PlotBars, PlotCurve, PlotData, PlotLine, PlotPanel,
+  PlotTick,
 } from '../types';
 import { formatSI } from '../units';
 
@@ -189,6 +190,7 @@ export class PlotBlock implements BlockRenderer {
     for (const line of spec.lines) this.line(board, line, area);
     for (const arc of spec.arcs ?? []) this.arc(board, arc);
     for (const bars of spec.bars ?? []) this.bars(board, bars, y);
+    for (const curve of spec.f) if (curve.fill) this.fill(board, curve);
     for (const curve of spec.f) {
       const style = CURVE_STYLES[curve.style ?? 'solid'];
       const attrs = { strokeColor: curve.color, highlightStrokeColor: curve.color, name: '' };
@@ -268,6 +270,31 @@ export class PlotBlock implements BlockRenderer {
         this.mark(id, el, el === dot ? 3 : 2);
       }
     }
+  }
+
+  /** The shaded area of a curve with `fill`: down to 0 (over its domain or [a, b])
+   * or down to another curve. Recomputed on every update, so it follows sliders. */
+  private fill(board: JXG.Board, curve: PlotCurve): void {
+    const model = this.model!;
+    const SAMPLES = 200;
+    const area = board.create('curve', [[], []], {
+      fillColor: curve.color, fillOpacity: 0.2, strokeWidth: 0, highlight: false, fixed: true,
+    }) as JXG.Curve;
+    area.updateDataArray = function (this: JXG.Curve) {
+      const other = typeof curve.fill === 'string' ? curve.fill : null;
+      let [lo, hi] = model.domain(curve.id);
+      const span = other ? model.domain(other) : model.fillSpan(curve.id);
+      const spans = span ? [span] : [];
+      for (const [a, b] of spans) [lo, hi] = [Math.max(lo, a), Math.min(hi, b)];
+      const xs: number[] = [];
+      for (let k = 0; hi > lo && k <= SAMPLES; k++) xs.push(lo + ((hi - lo) * k) / SAMPLES);
+      const upper = xs.map((xd) => model.y(curve.id, xd));
+      const lower = xs.map((xd) => (other ? model.y(other, xd) : 0));
+      this.dataX = [...xs, ...[...xs].reverse()];
+      this.dataY = [...upper, ...lower.reverse()];
+    };
+    board.update();
+    area.on('down', () => this.ctx.select([curve.id], false));
   }
 
   /** A histogram or bar chart: filled rectangles from 0, all one element. */
