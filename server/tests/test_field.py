@@ -10,7 +10,7 @@ import pytest
 
 from napkin import flow
 from napkin.blocks import SpecError
-from napkin.components.field import Field, Figure
+from napkin.components.field import Field, Figure, _level_step
 from napkin.theme import Theme
 
 
@@ -141,6 +141,40 @@ def test_the_view_fits_the_sources():
     assert fig.axes == "none"
 
 
+def wedge():
+    """+1 at 30° in a 90° corner of grounded plates: three images."""
+    c, d = math.cos(math.pi / 6), math.sin(math.pi / 6)
+    return {"charges": {"Q": {"at": [c, d], "q": 1}, "A": {"at": [c, -d], "q": -1},
+                        "B": {"at": [-c, d], "q": -1}, "C": {"at": [-c, -d], "q": 1}},
+            "x": [-0.5, 2], "y": [-0.5, 2], "lines": 0,
+            "region": [[0, 0], [3, 0], [3, 3], [0, 3]],
+            "walls": {"px": {"from": [3, 0], "to": [0, 0]}, "py": {"path": [[0, 0], [0, 3]],
+                                                                    "label": "B"}}}
+
+
+def test_a_region_hides_its_images_and_clips_the_lines():
+    fig, pic = picture(wedge())
+    assert [fig.inside(s.x, s.y) for s in fig.sources] == [True, False, False, False]
+    assert pic.info["A"].summary.endswith("an image outside the region, not drawn")
+    assert pic.info["px"].summary == "conductor (wall) (3, 0) – (0, 0)"
+    assert {layer.id for layer in pic.layers} == {"equipotentials"}  # lines: 0
+    tex = Field.__new__(Field).tex(wedge(), Theme())
+    assert tex.count("\\clip") == 2 and "-- cycle;" in tex
+    assert "napkin id=Q]" in tex and "napkin id=A]" not in tex
+    assert "napkin id=px" in tex and "napkin id=py" in tex and "$B$" in tex
+
+
+def test_in_a_region_the_levels_split_its_own_potential():
+    spec = wedge()
+    free = Figure({k: v for k, v in spec.items() if k not in ("region", "walls")}, Theme())
+    fig = Figure(spec, Theme())
+    px, py = np.meshgrid(*fig.grid())
+    phi = sum(s.q / np.maximum(np.hypot(px - p[0], py - p[1]), 1e-9)
+              for s, p in zip(fig.sources, (fig.paper(s.x, s.y) for s in fig.sources)))
+    # The images weaken the field near the walls, so the steps get finer.
+    assert _level_step(fig, px, py, phi) < _level_step(free, px, py, phi)
+
+
 def test_tex_marks_every_id():
     spec = linear(-0.5, 1, -1, -0.5, through={"A": [1, 0]}, streamlines=True, nullclines=True)
     tex = Field.__new__(Field).tex(spec, Theme())
@@ -165,6 +199,12 @@ def test_tex_marks_every_id():
     ({"x": [-1, 1], "y": [-1, 1], "f": ["1", "0"], "through": {"eq1": [0, 0]}}, "through.eq1",
      "a name napkin uses"),
     ({"charges": {"Q": {"at": [0, 0], "q": 0}}}, "charges.Q.q", "`q` is 0"),
+    ({"charges": {"Q": {"at": [0, 0], "q": 1}}, "region": [[0, 0], [1, 0]]}, "region",
+     "at least three corners"),
+    ({"charges": {"Q": {"at": [0, 0], "q": 1}}, "walls": {"Q": {"from": [0, 0], "to": [1, 0]}}},
+     "walls.Q", "rename the wall"),
+    ({"x": [-1, 1], "y": [-1, 1], "f": ["1", "0"], "region": [[0, 0], [1, 0], [0, 1]]},
+     "region", "`region` goes with `charges` or `currents`"),
 ])
 def test_errors_name_the_field(spec, where, message):
     with pytest.raises(SpecError) as e:

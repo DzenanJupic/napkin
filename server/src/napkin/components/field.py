@@ -12,6 +12,11 @@ One source per block:
 - `currents`: straight wires across the plane. B lines are contours of A_z in
   equal steps, so their density is the field strength.
 
+With charges or currents, `region` (a polygon) is the solution region of a
+boundary value problem: lines and equipotentials are drawn only inside it, and
+sources outside it are images, computed but not drawn. `walls` are the
+conductors that bound it, drawn bold on top.
+
 Everything is computed on paper (cm in the figure's box, see `napkin.flow`).
 The axis is pgfplots; the content is plain TikZ on top of it.
 """
@@ -45,7 +50,8 @@ RESERVED = {"arrows", "streamlines", "nullclines", "lines", "equipotentials"}
 SOURCES = ("f", "charges", "currents")
 ONLY = {"through": ("f",), "streamlines": ("f",), "arrows": ("f",), "equilibria": ("f",),
         "nullclines": ("f",), "aspect": ("f",), "equipotentials": ("charges",),
-        "lines": ("charges", "currents")}  # fields that go with some sources only
+        "lines": ("charges", "currents"), "region": ("charges", "currents"),
+        "walls": ("charges", "currents")}  # fields that go with some sources only
 
 
 @dataclass
@@ -70,6 +76,15 @@ class Source:
     y: float
     q: float  # charge, or current (> 0: out of the plane)
     label: str
+
+
+@dataclass
+class Wall:
+    """A conductor bounding the region: a bold polyline."""
+
+    name: str
+    points: list[tuple[float, float]]
+    label: str | None
 
 
 @dataclass
@@ -142,6 +157,8 @@ class Figure:
                 raise SpecError(f"`{key}` goes with `{'` or `'.join(sources)}`", key)
         self.env = params_env(spec)
         self.title = spec.get("title")
+        self.region: list[tuple[float, float]] | None = None
+        self.walls: list[Wall] = []
         if self.source == "f":
             self._vector_field(spec)
         else:
@@ -197,6 +214,7 @@ class Figure:
             if not q:
                 raise SpecError(f"`{key}` is 0: nothing to draw; drop it", f"{path}.{key}")
             self.sources.append(Source(name, x, y, q, raw.get("label", expr.name_tex(name))))
+        self._boundary(spec)
         self.lines = spec.get("lines", LINES[self.source])
         levels = spec.get("equipotentials", True)
         self.levels = 0 if levels is False else LEVELS if levels is True else int(levels)
@@ -209,6 +227,36 @@ class Figure:
         units = self.theme.units
         self.x = _axis(spec.get("x", [cx - half_x, cx + half_x]), "x", "x", self.env, units)
         self.y = _axis(spec.get("y", [cy - half_y, cy + half_y]), "y", "y", self.env, units)
+
+    def _boundary(self, spec: dict[str, Any]) -> None:
+        if "region" in spec:
+            if len(spec["region"]) < 3:
+                raise SpecError("`region` is a polygon: give at least three corners", "region")
+            self.region = [self._point(c, f"region[{k}]") for k, c in enumerate(spec["region"])]
+        taken = RESERVED | {s.name for s in self.sources}
+        for name, raw in spec.get("walls", {}).items():
+            path = f"walls.{name}"
+            if name in taken:
+                raise SpecError(f"`{name}` is already a source's or napkin's name; rename the "
+                                "wall", path)
+            corners = raw["path"] if "path" in raw else [raw["from"], raw["to"]]
+            self.walls.append(Wall(name, [self._point(c, path) for c in corners],
+                                   raw.get("label")))
+
+    def _point(self, raw: Any, path: str) -> tuple[float, float]:
+        x, y = (parse_expr(v, path, set(self.env)).value(self.env) for v in raw)
+        return x, y
+
+    def inside(self, x: Any, y: Any) -> Any:
+        """In the region (everywhere without one); even-odd rule, for numbers or arrays."""
+        x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+        hit = np.ones(x.shape, dtype=bool)
+        if self.region is not None:
+            hit[...] = False
+            for (x1, y1), (x2, y2) in zip(self.region, self.region[1:] + self.region[:1]):
+                if y1 != y2:  # a level edge is never crossed
+                    hit ^= ((y1 > y) != (y2 > y)) & (x < x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+        return hit if hit.ndim else bool(hit)
 
     # -- coordinates -----------------------------------------------------------------
 
@@ -379,8 +427,9 @@ def _source_picture(fig: Figure) -> Picture:
     if fig.source == "charges":
         if fig.levels:
             _equipotentials(fig, at, pic)
-        _field_lines(fig, at, pic)
-    else:
+        if fig.lines:
+            _field_lines(fig, at, pic)
+    elif fig.lines:
         _b_lines(fig, at, pic)
     for s in fig.sources:
         sign = "+" if s.q > 0 else "−"
@@ -390,7 +439,12 @@ def _source_picture(fig: Figure) -> Picture:
         else:
             text = f"current {sign}{_num(abs(s.q))} {where}, " + \
                 ("out of the plane (⊙)" if s.q > 0 else "into the plane (⊗)")
+        if not fig.inside(s.x, s.y):
+            text += "; an image outside the region, not drawn"
         pic.info[s.name] = Info(s.name, text)
+    for w in fig.walls:
+        corners = " – ".join(f"({_num(x)}, {_num(y)})" for x, y in w.points)
+        pic.info[w.name] = Info(w.name, f"conductor (wall) {corners}")
     return pic
 
 
@@ -440,15 +494,25 @@ def _field_lines(fig: Figure, at: list[np.ndarray], pic: Picture) -> None:
     pic.info["lines"] = Info("lines", f"field lines of E: {per} (∝ |q|)")
 
 
+def _level_step(fig: Figure, px: np.ndarray, py: np.ndarray, phi: np.ndarray) -> float:
+    """Equal steps, so the strongest charge alone has its outermost level at 0.45
+    of the box's shorter side. In a region the images pull the potential down
+    near the walls: there the levels split what the region holds (all but its
+    hottest twentieth, next to the charges)."""
+    if fig.region:
+        inside = fig.inside(*fig.data(np.stack([px, py], axis=-1)))
+        if inside.any():
+            return float(np.quantile(np.abs(phi[inside]), 0.95)) / fig.levels
+    return max(abs(s.q) for s in fig.sources) / (0.45 * min(fig.size))
+
+
 def _equipotentials(fig: Figure, at: list[np.ndarray], pic: Picture) -> None:
     gx, gy = fig.grid()
     px, py = np.meshgrid(gx, gy)
     phi = np.zeros_like(px)
     for s, p in zip(fig.sources, at):
         phi += s.q / np.maximum(np.hypot(px - p[0], py - p[1]), 1e-9)
-    # Equal steps, so the strongest charge alone has its outermost level at
-    # 0.45 of the box's shorter side.
-    step = max(abs(s.q) for s in fig.sources) / (0.45 * min(fig.size))
+    step = _level_step(fig, px, py, phi)
     signs = {s.q > 0 for s in fig.sources}
     levels = [sign * k * step for sign in (1, -1) if (sign > 0) in signs
               for k in range(1, fig.levels + 1)]
@@ -647,14 +711,26 @@ class Field(Component):
         w, h = fig.size
         lines += ["\\begin{tikzpicture}",
                   f"\\begin{{scope}}\\clip (0,0) rectangle ({w:.3f},{h:.3f});"]
+        if fig.region:
+            corners = " -- ".join(_pt(fig.paper(x, y)) for x, y in fig.region)
+            lines.append(f"\\begin{{scope}}\\clip {corners} -- cycle;")
         for layer in pic.layers:
             lines += _layer_tex(layer)
+        if fig.region:
+            lines.append("\\end{scope}")
+        for wall in fig.walls:
+            line = " -- ".join(_pt(fig.paper(x, y)) for x, y in wall.points)
+            lines.append(f"\\draw[napkin id={wall.name}, napkinink, line width=1.6pt, "
+                         f"line cap=round] {line};")
         lines.append("\\end{scope}")
         lines += _axis_tex(fig)  # on top, so tick labels stay readable on middle axes
         lines += [_label_tex(at, text, color, fig.size) for at, text, color in pic.labels]
+        lines += [_label_tex(fig.paper(*wall.points[-1]), wall.label, "napkinink", fig.size)
+                  for wall in fig.walls if wall.label]
         if fig.source != "f":
-            centre = np.mean([fig.paper(s.x, s.y) for s in fig.sources], axis=0)
-            for s in fig.sources:
+            shown = [s for s in fig.sources if fig.inside(s.x, s.y)]
+            centre = np.mean([fig.paper(s.x, s.y) for s in shown or fig.sources], axis=0)
+            for s in shown:
                 lines += _source_tex(fig, s, centre)
         for dot in pic.dots:
             lines += _dot_tex(dot)

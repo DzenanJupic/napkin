@@ -273,9 +273,9 @@
     },
     "lines": {
       "type": "integer",
-      "minimum": 1,
+      "minimum": 0,
       "maximum": 64,
-      "description": "field lines from the largest charge (16) or around the strongest wire (8)"
+      "description": "field lines from the largest charge (16) or around the strongest wire (8); 0: none"
     },
     "equipotentials": {
       "description": "equipotentials per sign (6); false hides them",
@@ -289,6 +289,58 @@
           "maximum": 20
         }
       ]
+    },
+    "region": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "napkin:plot#/$defs/point"
+      },
+      "description": "the solution region, a polygon [[x, y], …]: lines and equipotentials only inside, sources outside it are images (computed, not drawn)"
+    },
+    "walls": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "napkin:plot#/$defs/name"
+      },
+      "description": "name → {from, to} or {path: [[x, y], …]}, with optional label; conductors drawn bold on top",
+      "additionalProperties": {
+        "errorMessage": "expected {from: [x, y], to: [x, y]} or {path: [[x, y], …]}, with optional label",
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "napkin:plot#/$defs/point"
+          },
+          "to": {
+            "$ref": "napkin:plot#/$defs/point"
+          },
+          "path": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "napkin:plot#/$defs/point"
+            }
+          },
+          "label": {
+            "$ref": "napkin:plot#/$defs/label"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          {
+            "required": [
+              "path"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      }
     },
     "axes": {
       "enum": [
