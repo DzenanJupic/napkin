@@ -1062,6 +1062,7 @@ class Plot(Component):
             # Each curve is clipped to the axis; labels and annotations are not.
             f"width={WIDTH:g}cm", f"height={layout.height(index):.3g}cm",
             "clip mode=individual",
+            "scaled ticks=false",  # SI prefixes come from napkin, not a ·10^4 on the label
             "unbounded coords=jump", "label style={font=\\small}",
             "tick label style={font=\\small}", "legend style={draw=none,font=\\small}",
             "legend pos=outer north east", "legend cell align=left",

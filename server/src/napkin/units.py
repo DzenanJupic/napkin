@@ -136,6 +136,8 @@ def format_si(value: float, unit: str | None = None, digits: int = 3, ascii: boo
 def format_number_tex(value: float, digits: int = 4, decimal: str = "point") -> str:
     """A plain number for TeX, `{,}` as decimal comma."""
     text = f"{value:.{digits}g}"
+    if "e" in text and value == round(value) and abs(value) < 1e6:
+        text = str(round(value))  # 10000, not 1·10^4
     if "e" in text:
         mantissa, exp = text.split("e")
         text = f"{mantissa}\\cdot 10^{{{int(exp)}}}"

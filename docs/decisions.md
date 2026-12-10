@@ -1074,4 +1074,7 @@ history.
   a density), or a curve's name for the area between them. A separate
   `areas` field was the alternative; fill on the curve needs no second copy
   of the expression.
+- **Ticks print whole numbers below a million in full** (10000, not 1·10⁴),
+  and pgfplots' own tick scaling is off: it put a stray `· 10^4` on the axis
+  label. SI prefixes stay napkin's job.
 

@@ -401,3 +401,10 @@ async def test_plot_fill_shades_down_to_zero_over_a_span_or_between_curves(env):
     data = (await plot.render(spec, Theme())).data
     fills = [c.get("fill") for c in data["panels"][0]["f"]]
     assert fills[0] is True and [float(v) for v in fills[1]] == [-1, 1] and fills[2] == "bell"
+
+
+def test_large_whole_tick_numbers_print_in_full():
+    from napkin.units import format_number_tex
+    assert format_number_tex(10000) == "10000"
+    assert format_number_tex(0.25) == "0.25"
+    assert format_number_tex(1.5e7) == "1.5\\cdot 10^{7}"
