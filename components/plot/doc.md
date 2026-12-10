@@ -3,7 +3,7 @@
 Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
 (name → expr, or `{expr, label, style, color, at, domain, stem, marks, fill}`), optional `params`,
 `points`, `lines`, `arcs`, `impulses`, `bars`, `y: {min, max, label, unit, ticks, log, size}`, `legend`,
-`axes`, `aspect`, `title`. `panels: [{y, f, points, lines, …}, …]` stack over one x axis.
+`axes` (box|middle), `aspect` (equal), `title`. `panels: [{y, f, points, lines, …}, …]` stack over one x axis.
 
 - Expressions: math.js syntax, always write `*`: `U0*(1 - exp(-t/tau))`, `t < 0 ? 0 : 1`.
   SI literals (`4.7k`, `5ms`) label the axes. sin cos exp ln log10 sqrt abs atan2 step rect sinc.
@@ -13,7 +13,7 @@ Fields: `x: [var, min, max]` or `{var, min, max, label, unit, ticks, log}`, `f`
   `{x: v}`, `{y: v}` or `{from, to}` + `label style color side pos` (helper dim solid arrow); `arcs`.
 - `stem: true`/`T`: a sequence (`marks`: dots only); `fill: true|[a, b]|g`: hatched area to 0 or to g;
   `impulses` → `[at, w]`; `bars` → `{edges|at, heights}`; `ticks: [pi/2, tau]` follow sliders; `at: x`
-  labels a curve; `style`: solid dashed dotted dashdot thin bold; `axes`: box|middle; `log`; `aspect: equal`.
+  labels a curve, `label: ""` keeps it out of the legend; `style`: solid dashed dotted dashdot thin bold.
 
 ```plot
 id: rc

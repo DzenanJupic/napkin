@@ -408,3 +408,15 @@ def test_large_whole_tick_numbers_print_in_full():
     assert format_number_tex(10000) == "10000"
     assert format_number_tex(0.25) == "0.25"
     assert format_number_tex(1.5e7) == "1.5\\cdot 10^{7}"
+
+
+async def test_plot_curves_labelled_empty_stay_out_of_the_legend(env):
+    plot = COMPONENTS["plot"](env)
+    spec = plot.normalize({"x": ["y", -1, 6], "f": {
+        "minus": {"expr": "y", "label": "f_1"},
+        "low": {"expr": "0", "domain": [-1, 3], "label": ""},
+        "plus": {"expr": "0.5", "domain": [3, 5], "label": "f_2"}}})
+    tex = plot.tex(spec, Theme())
+    assert tex.count("forget plot") == 1 and tex.count("\\addlegendentry") == 2
+    alone = plot.normalize({"x": ["y", 0, 1], "f": {"a": "y", "b": {"expr": "0", "label": ""}}})
+    assert "\\addlegendentry" not in plot.tex(alone, Theme())  # one named curve: no legend

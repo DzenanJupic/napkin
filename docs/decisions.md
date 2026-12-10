@@ -1077,4 +1077,7 @@ history.
 - **Ticks print whole numbers below a million in full** (10000, not 1·10⁴),
   and pgfplots' own tick scaling is off: it put a stray `· 10^4` on the axis
   label. SI prefixes stay napkin's job.
+- **`label: ""` keeps a curve out of the legend** (pgfplots `forget plot`):
+  a density with a jump is drawn as pieces over domains, one named piece
+  carries the legend entry, and the jump gets no vertical line.
 

@@ -586,7 +586,8 @@ class Layout:
         m = self.model
         if m.legend is not None:
             return m.legend
-        return len(m.curves) > 1 and not any(c.at for c in m.curves)
+        named = [c for c in m.curves if c.label]  # label "": a piece of another curve
+        return len(named) > 1 and not any(c.at for c in m.curves)
 
     def ticks(self, axis: str, panel: int = 0) -> list[tuple[float, str, str | None]] | None:
         """(position in display units, TeX label, the position's expression if it
@@ -988,9 +989,11 @@ class Plot(Component):
                     y = np.clip(y, pl.ymin - span, pl.ymax + span)
                 coords = " ".join(f"({_num(x / sx)},{_num(v / sy)})"
                                   for x, v in zip(layout.x, y))
+                unlisted = ", forget plot" if not curve.label else ""
                 lines.append(f"\\addplot[napkin id={curve.id}, color=napkinc{i},"
-                             f" {STYLES_TEX[curve.style]}, mark=none] coordinates {{{coords}}};")
-            if layout.legend:
+                             f" {STYLES_TEX[curve.style]}, mark=none{unlisted}]"
+                             f" coordinates {{{coords}}};")
+            if layout.legend and curve.label:
                 lines.append(f"\\addlegendentry{{${curve.label}$}}")
             if curve.at:
                 ax = model.value(curve.at)

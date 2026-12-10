@@ -445,7 +445,7 @@ export class PlotBlock implements BlockRenderer {
 
   private legend(data: PlotData): HTMLElement {
     const legend = div('nk-legend');
-    for (const curve of data.panels.flatMap((p) => p.f)) {
+    for (const curve of data.panels.flatMap((p) => p.f).filter((c) => c.label)) { // "": unlisted
       const entry = document.createElement('button');
       entry.type = 'button';
       entry.className = 'nk-legend-entry';
