@@ -367,8 +367,9 @@ class Scene:
             raise SpecError("expected {rect: [P, Q]}, {corners: [...]} or "
                             "{circle: {center, radius}}", path)
         fill = raw.get("fill", "shade")
-        if fill not in ("shade", "hatch", "none"):
-            raise SpecError("fill: shade, hatch or none", f"{path}.fill")
+        if fill not in ("shade", "hatch", "white", "none"):
+            raise SpecError("fill: shade, hatch, white (covers what is below) or none",
+                            f"{path}.fill")
         centre = circle[0] if circle else corners.mean(axis=0)
         at = self._coords(raw["label_at"], f"{path}.label_at") if "label_at" in raw else centre
         return Region(name, corners, circle, fill, raw.get("color"), raw.get("label"), at)
@@ -587,6 +588,8 @@ class Drawing:
             shape = " -- ".join(self.pt(c) for c in r.corners) + " -- cycle"
         if r.fill == "shade":
             body = [f"\\fill[{color}, opacity=0.14] {shape};"]
+        elif r.fill == "white":
+            body = [f"\\fill[white] {shape};"]
         elif r.fill == "hatch":
             body = [f"\\fill[{color}, opacity=0.08] {shape};",
                     f"\\fill[pattern=north east lines, pattern color={color}] {shape};"]

@@ -359,6 +359,7 @@
             "enum": [
               "shade",
               "hatch",
+              "white",
               "none"
             ]
           },

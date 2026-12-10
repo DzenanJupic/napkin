@@ -13,7 +13,7 @@ Sections are name → spec maps; every name is a clickable id. Coordinates: `[x,
 - `vectors`: `[dx, dy]` or `{from, to | dir, label, color, style, components}` (dashed legs).
   `dims`: `{from, to, label, offset}`: a |<->| dimension line, `offset` units to the left.
 - `regions`: `{rect: [P, Q]}`, `{corners: […]}`, `{circle: {center, radius}}`; `fill`
-  shade|hatch|none, `label` (at `label_at`). `texts`: `{at, text}` (TeX, centred).
+  shade|hatch|white (covers)|none, `label` (at `label_at`). `texts`: `{at, text}` (TeX, centred).
 - `angles`: `{at, from, to, label, right, radius}`; sides: a point, a vector, [dx, dy] or
   degrees (the smaller angle; `right: true`: the square). `frames`: `{at, right: x, up: y, out: z}`.
 
