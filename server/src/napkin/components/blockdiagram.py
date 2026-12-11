@@ -192,6 +192,11 @@ class Diagram:
                     break
                 self.main.append(name)
         self.first_input = self.main[0] if self.nodes[self.main[0]].kind == "input" else None
+        # An input that starts a path through more than one name leads a signal chain
+        # of its own (a second sampler, a parallel channel): it enters from the left
+        # like the main line's input, not from above like a carrier.
+        self.chain_heads = {names[0] for names, _ in chains[1:] if len(names) > 2
+                            and self.nodes.get(names[0], Node("", "")).kind == "input"}
         self._layout()
 
     def wire(self, node: str) -> str:
@@ -372,10 +377,18 @@ class Diagram:
         if (u, s) in self.back or src.feedback:
             return "south"
         if src.kind == "input":
-            return "west" if u == self.first_input and s == self.main[1] else "north"
+            if u == self.first_input and s == self.main[1] or u in self.chain_heads:
+                return "west"
+            return "south" if self._occupied(dst.col, dst.row - 1) and not self._occupied(
+                dst.col, dst.row + 1) else "north"
         if src.row == dst.row:
             return "west"
         return "north" if src.row < dst.row else "south"
+
+    def _occupied(self, col: int, row: int) -> bool:
+        """Whether a block sits at (col, row): a carrier can't come in from there."""
+        return any(n.kind != "input" and n.col == col and n.row == row
+                   for n in self.nodes.values())
 
     def _free_sides(self, s: str) -> None:
         """Inputs (disturbances, carriers) move to a free side of a sum or mul."""

@@ -5,14 +5,14 @@ Fields: `blocks` (name → TeX in a box, `sum`, `{sum: "+-"}` or `mul`), `paths`
 
 - `paths`: DOT edge chains, `r -> e -> C -> G -> y`. The first is the main line, drawn
   left to right. Further paths add branches (drawn above or below) and feedback (drawn
-  below, right to left, nested loops outside); a branch starts where its first name is.
-- Names that aren't blocks are signals: one nothing leads to is an input, one that
-  ends a path is an output, any other names its wire (`C -> u -> G`). `labels: {x: x(t)}`
-  sets a signal's TeX (default: `x1` as x_1).
+  below, right to left, nested loops outside); a branch starts where its first name is,
+  an input that starts one (`x2 -> M2 -> s`) from the left, a carrier (`c -> M`) above.
+- Names that aren't blocks are signals: inputs (nothing leads to them), outputs (they end
+  a path) or wire names (`C -> u -> G`); `labels: {x: x(t)}` sets their TeX (`x1`: x_1).
 - `{sum: "+-"}`: one sign per input, in the order the inputs first appear in `paths`
   (Simulink's list of signs). Plain `sum` adds and draws no signs; `mul` multiplies.
-- A box takes one input (join signals with a sum). Its TeX is math: `\frac{K}{1+sT}`.
-- Ids: block names and signal names (inputs, outputs, named wires).
+- A box takes one input (join signals with a sum); its TeX is math: `\frac{K}{1+sT}`.
+  Ids: block names and signal names (inputs, outputs, named wires).
 
 ```blockdiagram
 id: loop

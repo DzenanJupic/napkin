@@ -1110,3 +1110,12 @@ history.
   differential equation that H(s)·sᴺ yields instead of a difference
   equation. *Rejected:* `blockdiagram` with 1/s blocks (its main-line
   layout tangles the feedback and feedforward taps of a direct form).
+
+## 2026-12-11: blockdiagram: a second input chain
+
+- **An input that starts a path through several names enters from the
+  left.** Two samplers summed into one signal (`x1 -> M1 -> S`, `x2 -> M2 ->
+  S`) put the second chain in a branch row; its input used to come in from
+  above like a carrier, collide with the carrier and get pushed through the
+  block below. Now it leads its row from the left, and a carrier whose block
+  has a branch block right above it comes in from below.

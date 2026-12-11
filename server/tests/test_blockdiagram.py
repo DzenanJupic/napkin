@@ -56,6 +56,15 @@ def test_parallel_branches_go_above_and_below():
     assert d.side[("I", "s")] == "north" and d.side[("D", "s")] == "south"
 
 
+def test_a_second_input_chain_enters_from_the_left_and_carriers_dodge_it():
+    d = Diagram({"blocks": {"M1": "mul", "M2": "mul", "S": "sum"},
+                 "paths": ["x1 -> M1 -> y1 -> S -> z", "s1 -> M1", "x2 -> M2 -> y2 -> S",
+                           "s2 -> M2"]})
+    assert d.nodes["M2"].row == -1 and d.nodes["M2"].col == d.nodes["M1"].col
+    assert d.side[("x2", "M2")] == "west" and d.side[("s2", "M2")] == "north"
+    assert d.side[("s1", "M1")] == "south"  # M2 sits right above M1
+
+
 def test_a_feedback_path_stretches_the_main_line_to_fit():
     d = Diagram({"blocks": {"e": {"sum": "+-"}, "G": "G", "H1": "H_1", "H2": "H_2"},
                  "paths": ["r -> e -> G -> y", "y -> H1 -> H2 -> e"]})
