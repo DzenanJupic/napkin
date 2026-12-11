@@ -150,6 +150,18 @@ class Diagram:
                 raise SpecError(f"`{s}` is not a signal (signals: {', '.join(self.signals)})",
                                 f"labels.{s}")
         self.labels = {s: labels.get(s, name_tex(s, euler=False)) for s in self.signals}
+        self.groups: dict[str, tuple[list[str], str]] = {}
+        for name, group in spec.get("groups", {}).items():
+            name, where = str(name), f"groups.{name}"
+            if name in self.nodes or name in self.signals:
+                raise SpecError(f"`{name}` already names a block or signal; give the group "
+                                "its own name", where)
+            members = [str(m) for m in group["blocks"]]
+            for m in members:
+                if m not in blocks:
+                    raise SpecError(f"`{m}` is not a block (blocks: {', '.join(spec['blocks'])})",
+                                    f"{where}.blocks")
+            self.groups[name] = (members, str(group.get("label", "")))
 
         def driver(name: str) -> str:
             return source.get(name, name)
@@ -429,6 +441,9 @@ class Diagram:
             else:
                 ins += [self.wire(node.square)] if node.square else []
                 out[n] = Info(n, f"product {n} = {' · '.join(ins)}")
+        for g, (members, label) in self.groups.items():
+            named = f" {label}" if label else ""
+            out[g] = Info(g, f"group{named}: {', '.join(members)}")
         for net in self.nets.values():
             if net.name and net.driver != net.name:
                 kind = "output" if net.output else "signal"
@@ -460,8 +475,18 @@ class Diagram:
                                      for u, sign in zip(node.inputs, node.signs)])
             if node.square:
                 lines += _scoped(self.nets[node.square].name or node.square, self._square(s))
+        for g, (members, label) in self.groups.items():
+            lines += _scoped(g, [self._frame(g, members, label)])
         lines.append("\\end{tikzpicture}")
         return "\n".join(lines)
+
+    @staticmethod
+    def _frame(g: str, members: list[str], label: str) -> str:
+        """A group's dashed frame round its blocks, its label centred on top."""
+        fit = "".join(f"(b-{m})" for m in members)
+        text = f", label={{[inner sep=1.5pt]above:${label}$}}" if label else ""
+        return (f"\\node[draw, dashed, line width=0.6pt, inner xsep=3mm, inner ysep=3.5mm, "
+                f"fit={fit}{text}] (g-{g}) {{}};")
 
     def _sign(self, s: str, u: str, sign: str) -> str:
         side = self.side[(u, s)]

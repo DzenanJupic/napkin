@@ -62,6 +62,39 @@
           "number"
         ]
       }
+    },
+    "groups": {
+      "type": "object",
+      "description": "name → {blocks, label}: a dashed frame round blocks that form a subsystem",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "label": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "blocks"
+        ],
+        "additionalProperties": false,
+        "errorMessage": "expected {blocks: [G1, G2], label: h(t)}"
+      }
     }
   },
   "required": [

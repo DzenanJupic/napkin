@@ -144,3 +144,25 @@ def test_a_mul_given_one_input_twice_squares_it():
 def test_errors(spec, message):
     with pytest.raises(SpecError, match=re.escape(message)):
         COMPONENTS["blockdiagram"](None).normalize(spec)
+
+
+def test_a_group_frames_its_blocks_with_a_label_on_top():
+    spec = {"blocks": {"H1": "h_1(t)", "H2": "h_2(t)", "s": "sum", "H3": "h_3(t)"},
+            "paths": ["x -> H1 -> s -> r -> H3 -> y", "x -> H2 -> s"],
+            "groups": {"h": {"blocks": ["H1", "H2", "s"], "label": "h(t)"}}}
+    d = Diagram(spec)
+    assert d.groups == {"h": (["H1", "H2", "s"], "h(t)")}
+    assert d.info()["h"].summary == "group h(t): H1, H2, s"
+    frame = next(line for line in d.tex().splitlines() if "dashed" in line)
+    assert "fit=(b-H1)(b-H2)(b-s)" in frame and "above:$h(t)$" in frame
+
+
+@pytest.mark.parametrize("groups, path", [
+    ({"h": {"blocks": ["H9"]}}, "groups.h.blocks"),
+    ({"x": {"blocks": ["H1"]}}, "groups.x"),
+])
+def test_a_group_holds_blocks_and_has_a_name_of_its_own(groups, path):
+    spec = {"blocks": {"H1": "h_1(t)"}, "paths": ["x -> H1 -> y"], "groups": groups}
+    with pytest.raises(SpecError) as err:
+        Diagram(spec)
+    assert err.value.path == path
