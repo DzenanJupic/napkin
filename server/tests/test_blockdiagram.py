@@ -109,6 +109,16 @@ def test_tex():
     assert "{$-$}" in tex and "node[left] {$r$}" in tex
 
 
+def test_a_mul_given_one_input_twice_squares_it():
+    spec = {"blocks": {"M": "mul", "S": "S"}, "paths": ["x -> M -> q -> S -> y", "x -> M"]}
+    d = Diagram(spec)
+    assert d.nodes["M"].inputs == ["x"] and d.nodes["M"].square == "x"
+    assert d.info()["M"].summary == "product M = x · x"
+    tex = COMPONENTS["blockdiagram"](None).tex(spec, Theme())
+    assert "($(b-M.west) + (-4.5mm, 0.0mm)$) -- ++(0mm, -6mm) -| (b-M.south)" in tex
+    assert "\\fill ($(b-M.west) + (-4.5mm, 0.0mm)$) circle" in tex
+
+
 @pytest.mark.parametrize("spec,message", [
     ({"blocks": {"G": "G"}, "paths": ["r - G"]}, "paths.0: expected names joined by ->"),
     ({"blocks": {"G": "G"}, "paths": ["G"]}, "paths.0: expected names joined by ->"),
@@ -128,6 +138,8 @@ def test_tex():
     ({"blocks": {"G": "G", "H": "H"}, "paths": ["r -> G -> y", "x -> H -> z"]},
      "paths: `H` is not connected to the first path"),
     ({**LOOP, "labels": {"q": "q"}}, "labels.q: `q` is not a signal (signals: r, y)"),
+    ({"blocks": {"M": "mul"}, "paths": ["x -> M -> y", "x -> M", "x -> M"]},
+     "paths.2: `M` takes `x` twice already; a mul squares, it does not cube"),
 ])
 def test_errors(spec, message):
     with pytest.raises(SpecError, match=re.escape(message)):

@@ -4,7 +4,8 @@ The spec names the blocks (TeX in a box, `sum`, `mul`) and connects them
 with DOT edge chains: `r -> e -> C -> G -> y`. Names that are not blocks are
 signals: a signal no edge leads to is an input, a signal that ends a path is
 an output, any other names the wire it is on. A sum's signs are Simulink's
-list of signs, in the order its inputs appear in the paths.
+list of signs, in the order its inputs appear in the paths. A `mul` given the
+same input twice squares it: the second copy branches off just before it.
 
 The layout is computed here. The first path is the main line, left to
 right. Other forward paths (parallel branches, feedforward) go in rows
@@ -31,6 +32,8 @@ SIGNS = re.compile(r"^[+\-| ]+$")
 GAP = 9.0  # mm between columns, before take-offs and wire labels widen a gap
 TAKEOFF = 3.5  # mm between take-off points on a wire, and from its start
 TERMINAL = 11.0  # mm an input or output wire reaches out of the matrix
+OUTWARD = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}
+OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 SIGN_AT = {  # a sum's sign beside the arrowhead of each input: anchor, shift (mm)
     "west": ("south east", (-0.3, 0.9)), "north": ("south east", (-0.9, 0.3)),
     "south": ("north east", (-0.9, -0.3)), "east": ("south west", (0.3, 0.9))}
@@ -46,6 +49,7 @@ class Node:
     col: int = 0
     row: int = 0  # 0: the main line; < 0 above it; > 0 below it
     feedback: bool = False  # on a feedback path, drawn right to left below the main line
+    square: str = ""  # mul: the input it takes twice (x · x)
 
 
 @dataclass
@@ -168,6 +172,11 @@ class Diagram:
                 self.edges.append((u, b))
                 self.nodes[b].inputs.append(u)
                 self.nets[u].sinks.append(b)
+            elif self.nodes[b].kind == "mul":
+                if self.nodes[b].square:
+                    raise SpecError(f"`{b}` takes `{self.wire(u)}` twice already; a mul "
+                                    "squares, it does not cube", where)
+                self.nodes[b].square = u
         for names, _ in chains:
             if names[-1] in source:
                 self.nets[source[names[-1]]].output = True
@@ -418,6 +427,7 @@ class Diagram:
                 terms = "".join(f" {sign} {w}" for sign, w in zip(signs, ins)).strip()
                 out[n] = Info(n, f"sum {n} = {terms.removeprefix('+ ')}")
             else:
+                ins += [self.wire(node.square)] if node.square else []
                 out[n] = Info(n, f"product {n} = {' · '.join(ins)}")
         for net in self.nets.values():
             if net.name and net.driver != net.name:
@@ -448,6 +458,8 @@ class Diagram:
             if node.signs:
                 lines += _scoped(s, [self._sign(s, u, sign)
                                      for u, sign in zip(node.inputs, node.signs)])
+            if node.square:
+                lines += _scoped(self.nets[node.square].name or node.square, self._square(s))
         lines.append("\\end{tikzpicture}")
         return "\n".join(lines)
 
@@ -459,6 +471,23 @@ class Diagram:
             anchor, (dx, dy) = "south west", (0.9, 0.3)  # the west sign sits up left
         return (f"\\node[anchor={anchor}, inner sep=1pt] at "
                 f"([shift={{({dx}mm, {dy}mm)}}]b-{s}.{side}) {{${sign}$}};")
+
+    def _square(self, s: str) -> list[str]:
+        """A mul's second copy of its squared input: a take-off just before the mul,
+        round into a free side next to the side the input comes in."""
+        u = self.nodes[s].square
+        side = self.side[(u, s)]
+        used = {self.side[(v, s)] for v in self.nodes[s].inputs}
+        free = next((f for f in ("south", "north", "west", "east")
+                     if f not in used and f != OPPOSITE[side]), None)
+        if free is None:
+            raise SpecError(f"`{s}` has no free side for the second `{self.wire(u)}`",
+                            f"blocks.{s}")
+        (ox, oy), (fx, fy) = OUTWARD[side], OUTWARD[free]
+        takeoff = f"($(b-{s}.{side}) + ({ox * (TAKEOFF + 1):.1f}mm, {oy * (TAKEOFF + 1):.1f}mm)$)"
+        turn = "-|" if fy else "|-"
+        return [f"\\draw[->] {takeoff} -- ++({fx * 6}mm, {fy * 6}mm) {turn} (b-{s}.{free});",
+                f"\\fill {takeoff} circle (1.3pt);"]
 
     def _node(self, n: str) -> str:
         node = self.nodes[n]
