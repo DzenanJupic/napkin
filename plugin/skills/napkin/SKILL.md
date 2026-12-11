@@ -20,7 +20,8 @@ click, select, drag and move sliders there; you get that back as text.
 - A transfer function: `bode` (with sliders), `nyquist` for stability, `pz`
   for its poles and zeros, `rlocus` for a gain sweep. Write H(s) and let
   napkin compute the curves. A digital filter's structure (FIR, direct
-  forms, transposed): `filter` from H(z) or `b`/`a`.
+  forms, transposed): `filter` from H(z) or `b`/`a`; the analog structure
+  with integrators 1/s: `filter` with `time: continuous` and H(s).
 - A control loop or signal chain: `blockdiagram`. Name the blocks, list the
   paths (`r -> e -> C -> G -> y`, `y -> e`); napkin lays it out. Mason's
   rule: `sfg` with branch gains (`x1 -> x2: G1`); napkin computes the

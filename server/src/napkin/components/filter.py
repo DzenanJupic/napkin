@@ -1,4 +1,5 @@
-"""filter: digital filter structures computed from H(z) or its coefficients.
+"""filter: digital filter structures computed from H(z) or its coefficients, and
+the same structures in continuous time from H(s) (`time: continuous`).
 
 H(z) = (b0 + b1 z⁻¹ + … + bN z⁻ᴺ) / (1 + a1 z⁻¹ + … + aN z⁻ᴺ), given as `H`
 or as the lists `b` and `a`. The structure is drawn in block style: adders,
@@ -13,6 +14,10 @@ boxes. A zero coefficient has no gain, an adder with one input none.
 
 Every adder knows what it sums, so a click gives its output as an equation;
 the output gives the difference equation.
+
+In continuous time the z⁻¹ boxes become integrators 1/s, H(s) is read in s⁻¹
+the way H(z) is read in z⁻¹, signals are x(t), and the output gives the
+differential equation.
 """
 
 from __future__ import annotations
@@ -34,6 +39,39 @@ ADDER = 0.17  # adder radius
 DELAY = (0.38, 0.27)  # half width, half height of a z⁻¹ box
 GAIN = (0.24, 0.2)  # half length, half width of a gain triangle
 FORMS = {"fir": ("direct", "transposed"), "iir": ("direct2", "direct1", "transposed")}
+TIMES = ("discrete", "continuous")
+
+
+@dataclass(frozen=True)
+class Time:
+    """Discrete time (z⁻¹ delays, x[n]) or continuous time (1/s integrators, x(t))."""
+
+    continuous: bool = False
+
+    @property
+    def var(self) -> str:
+        return "s" if self.continuous else "z"
+
+    @property
+    def block(self) -> str:
+        return "integrator" if self.continuous else "delay"
+
+    @property
+    def block_tex(self) -> str:
+        return r"\frac{1}{s}" if self.continuous else "z^{-1}"
+
+    def label(self, name: str) -> str:
+        """A terminal's TeX label."""
+        return f"{name}(t)" if self.continuous else f"{name}[n]"
+
+    def signal(self, name: str, k: int) -> str:
+        """The signal after k blocks: name[n-k], or the k-fold integral of name(t)."""
+        if self.continuous:
+            return f"{name}(t)" if k == 0 else f"∫{name}(t)" if k == 1 else f"∫^{k} {name}(t)"
+        return f"{name}[n]" if k == 0 else f"{name}[n-{k}]"
+
+    def derivative(self, name: str, m: int) -> str:
+        return name + "'" * m + "(t)" if m <= 3 else f"{name}^({m})(t)"
 
 
 # -- coefficients ------------------------------------------------------------------
@@ -69,24 +107,26 @@ def _trim(cs: list[Any]) -> list[Any]:
     return cs
 
 
-def coefficients(spec: dict[str, Any]) -> Coefficients:
+def coefficients(spec: dict[str, Any], time: Time = Time()) -> Coefficients:
     sp = tf._sympy()
+    v = time.var
     if "H" in spec:
         if "b" in spec or "a" in spec:
             raise SpecError("give `H` or `b` and `a`, not both", "H")
         h = _value(spec["H"], "H")
-        z, q = sp.Symbol("z"), sp.Symbol("q")
+        z, q = sp.Symbol(v), sp.Symbol("q")
         if not h.has(z):
-            raise SpecError("H does not depend on z: write it in z (z^-1 for a delay)", "H")
+            raise SpecError(f"H does not depend on {v}: write it in {v} ({v}^-1 for "
+                            f"{'an' if time.continuous else 'a'} {time.block})", "H")
         num, den = sp.fraction(sp.cancel(sp.together(h.subs(z, 1 / q))))
         try:
             b = [sp.expand(c) for c in reversed(sp.Poly(num, q).all_coeffs())]
             a = [sp.expand(c) for c in reversed(sp.Poly(den, q).all_coeffs())]
         except sp.PolynomialError:
-            raise SpecError("H must be a ratio of polynomials in z", "H") from None
+            raise SpecError(f"H must be a ratio of polynomials in {v}", "H") from None
         if a[0] == 0:
-            raise SpecError("H is not causal: the denominator needs a z^0 term after "
-                            "writing it in z^-1", "H")
+            raise SpecError(f"H is not {'proper' if time.continuous else 'causal'}: the "
+                            f"denominator needs a {v}^0 term after writing it in {v}^-1", "H")
         b, a = [sp.simplify(c / a[0]) for c in b], [sp.simplify(c / a[0]) for c in a]
     elif "b" in spec:
         b = [_value(c, f"b[{k}]") for k, c in enumerate(spec["b"])]
@@ -96,19 +136,15 @@ def coefficients(spec: dict[str, Any]) -> Coefficients:
                 raise SpecError("a[0] must be 1: divide b and a by it", "a[0]")
             b, a = [_divided(c, a[0]) for c in b], [_divided(c, a[0]) for c in a]
     else:
-        raise SpecError("give `H` (in z) or the coefficients `b` and `a`")
+        raise SpecError(f"give `H` (in {v}) or the coefficients `b` and `a`")
     out = Coefficients(_trim([_clean(c) for c in b]), _trim([_clean(c) for c in a]))
     if out.order == 0:
         raise SpecError("H is a constant gain: there is no structure to draw", "H" if "H" in spec
                         else "b")
     if out.order > MAX_ORDER:
-        raise SpecError(f"order {out.order}: at most {MAX_ORDER} delays fit; split H into "
-                        "second-order sections", "H" if "H" in spec else "b")
+        raise SpecError(f"order {out.order}: at most {MAX_ORDER} {time.block}s fit; split H "
+                        "into second-order sections", "H" if "H" in spec else "b")
     return out
-
-
-def _signal(name: str, delay: int) -> str:
-    return f"{name}[n]" if delay == 0 else f"{name}[n-{delay}]"
 
 
 def _sum_text(terms: list[tuple[Any, str]]) -> str:
@@ -174,6 +210,7 @@ class Sketch:
     over plain wires."""
 
     theme: Theme
+    block: str = "z^{-1}"  # the TeX in a delay box
     parts: list[Part] = field(default_factory=list)
     wires: list[str] = field(default_factory=list)
 
@@ -191,7 +228,7 @@ class Sketch:
         w, h = DELAY
         self.parts.append(Part(pid, [
             f"\\draw[fill=white] {_pt(x - w, y - h)} rectangle {_pt(x + w, y + h)};",
-            f"\\node[font=\\small] at {_pt(x, y)} {{$z^{{-1}}$}};"], info))
+            f"\\node[font=\\small] at {_pt(x, y)} {{${self.block}$}};"], info))
 
     def gain(self, pid: str, x: float, y: float, d: tuple[int, int], c: Any, info: str) -> None:
         """A triangle pointing along d, its coefficient beside it."""
@@ -245,7 +282,11 @@ def _edge(x: float, y: float, side: str, size: tuple[float, float] | float) -> t
 
 class Structure:
     def __init__(self, spec: dict[str, Any], theme: Theme):
-        self.c = coefficients(spec)
+        time = spec.get("time", TIMES[0])
+        if time not in TIMES:
+            raise SpecError("time is discrete or continuous", "time")
+        self.time = Time(time == "continuous")
+        self.c = coefficients(spec, self.time)
         kind = "fir" if self.c.fir else "iir"
         self.form = spec.get("form", FORMS[kind][0])
         if self.form not in FORMS[kind]:
@@ -256,7 +297,7 @@ class Structure:
         self.y = spec.get("output", "y")
         if self.x == self.y:
             raise SpecError("input and output need different names", "output")
-        self.sketch = Sketch(theme)
+        self.sketch = Sketch(theme, self.time.block_tex)
         self.adders = 0
         n = self.c.order
         self.b = [self.c.b[k] if k < len(self.c.b) else 0 for k in range(n + 1)]
@@ -271,21 +312,34 @@ class Structure:
         self.adders += 1
         return f"s{self.adders}"
 
+    def _signal(self, name: str, k: int) -> str:
+        return self.time.signal(name, k)
+
+    def _block_info(self, name: str, k: int) -> str:
+        return f"{self.time.block}: {self._signal(name, k - 1)} → {self._signal(name, k)}"
+
     def difference_equation(self) -> str:
-        terms = [(c, _signal(self.x, k)) for k, c in enumerate(self.b) if c != 0]
-        terms += [(-c, _signal(self.y, k)) for k, c in enumerate(self.a) if k and c != 0]
-        return f"{_signal(self.y, 0)} = {_sum_text(terms)}"
+        """y[n] = Σ b_k x[n-k] − Σ a_k y[n-k]; in continuous time the differential
+        equation y⁽ᴺ⁾ = Σ b_k x⁽ᴺ⁻ᵏ⁾ − Σ a_k y⁽ᴺ⁻ᵏ⁾ that H(s) multiplied by sᴺ gives."""
+        n = self.c.order
+        sig = ((lambda name, k: self.time.derivative(name, n - k)) if self.time.continuous
+               else self._signal)
+        terms = [(c, sig(self.x, k)) for k, c in enumerate(self.b) if c != 0]
+        terms += [(-c, sig(self.y, k)) for k, c in enumerate(self.a) if k and c != 0]
+        return f"{sig(self.y, 0)} = {_sum_text(terms)}"
 
     def h_text(self) -> str:
+        v = self.time.var
+
         def poly(cs: list[Any]) -> str:
-            return _sum_text([(c, f"z^-{k}" if k else "") for k, c in enumerate(cs) if c != 0])
+            return _sum_text([(c, f"{v}^-{k}" if k else "") for k, c in enumerate(cs) if c != 0])
 
         num, den = poly(self.b), poly(self.a)
         return num if den == "1" else f"({num})/({den})"
 
     def _io_info(self) -> tuple[str, str]:
-        return (f"input {_signal(self.x, 0)}",
-                f"output {self.difference_equation()}; H(z) = {self.h_text()}")
+        return (f"input {self._signal(self.x, 0)}",
+                f"output {self.difference_equation()}; H({self.time.var}) = {self.h_text()}")
 
     # -- FIR ------------------------------------------------------------------------
 
@@ -295,12 +349,12 @@ class Structure:
         s, n, x = self.sketch, self.c.order, self.x
         y_tap, y_sum = -1.0, -2.0
         nodes = [(k * COL, 0.0) for k in range(n + 1)]
-        s.terminal(x, [(-LEAD, 0.0), nodes[0]], f"{x}[n]", "left",
+        s.terminal(x, [(-LEAD, 0.0), nodes[0]], self.time.label(x), "left",
                    self._io_info()[0], arrow=False)
         for k in range(1, n + 1):
             dx = (k - 0.5) * COL
             s.wire(nodes[k - 1], _edge(dx, 0.0, "w", DELAY))
-            s.delay(f"d{k}", dx, 0.0, f"delay: {_signal(x, k - 1)} → {_signal(x, k)}")
+            s.delay(f"d{k}", dx, 0.0, self._block_info(x, k))
             s.wire(_edge(dx, 0.0, "e", DELAY), nodes[k], arrow=False)
         taps = [k for k in range(n + 1) if self.b[k] != 0]
         for k in taps:
@@ -309,11 +363,11 @@ class Structure:
                 s.dot(gx, 0.0)
             s.wire((gx, 0.0), (gx, y_tap + GAIN[0]))
             s.gain(f"b{k}", gx, y_tap, (0, -1), self.b[k],
-                   _gain_info(f"b{k}", self.b[k], _signal(x, k)))
-        sums = {k: [(self.b[k], _signal(x, k))] for k in taps}
+                   _gain_info(f"b{k}", self.b[k], self._signal(x, k)))
+        sums = {k: [(self.b[k], self._signal(x, k))] for k in taps}
         head = self._row_chain(taps, lambda k: (k * COL, y_tap - GAIN[0]), y_sum, sums,
-                               _signal(self.y, 0))
-        s.terminal(self.y, [head, (n * COL + LEAD, y_sum)], f"{self.y}[n]", "right",
+                               self._signal(self.y, 0))
+        s.terminal(self.y, [head, (n * COL + LEAD, y_sum)], self.time.label(self.y), "right",
                    self._io_info()[1])
 
     def _row_chain(self, cols: list[int], at: Any, y: float,
@@ -344,21 +398,21 @@ class Structure:
         along the bottom."""
         s, n, x = self.sketch, self.c.order, self.x
         y_tap, y_sum = -1.0, -2.0
-        s.terminal(x, [(-LEAD, 0.0), (n * COL, 0.0)], f"{x}[n]", "left", self._io_info()[0],
+        s.terminal(x, [(-LEAD, 0.0), (n * COL, 0.0)], self.time.label(x), "left", self._io_info()[0],
                    arrow=False)
         prev: tuple[float, float] | None = None
         for col in range(n + 1):
             k = n - col  # the coefficient in this column
             gx = col * COL
-            terms = ([(self.b[k], _signal(x, 0))] if self.b[k] != 0 else []) + (
-                [(_one(), f"v{k + 1}[n-1]")] if col else [])
+            terms = ([(self.b[k], self._signal(x, 0))] if self.b[k] != 0 else []) + (
+                [(_one(), self._signal(f"v{k + 1}", 1))] if col else [])
             if self.b[k] != 0:
                 if col < n:
                     s.dot(gx, 0.0)
                 s.wire((gx, 0.0), (gx, y_tap + GAIN[0]))
                 s.gain(f"b{k}", gx, y_tap, (0, -1), self.b[k],
-                       _gain_info(f"b{k}", self.b[k], _signal(x, 0)))
-            name = _signal(self.y, 0) if k == 0 else f"v{k}[n]"
+                       _gain_info(f"b{k}", self.b[k], self._signal(x, 0)))
+            name = self._signal(self.y, 0) if k == 0 else self._signal(f"v{k}", 0)
             if col and self.b[k] != 0:
                 sid = self._next_adder()
                 s.adder(sid, gx, y_sum, f"adder: {name} = {_sum_text(terms)}")
@@ -376,23 +430,23 @@ class Structure:
             if col < n:
                 dx = (col + 0.5) * COL
                 s.wire(out, _edge(dx, y_sum, "w", DELAY))
-                s.delay(f"d{k}", dx, y_sum, f"delay: v{k}[n] → v{k}[n-1]")
+                s.delay(f"d{k}", dx, y_sum, self._block_info(f"v{k}", 1))
                 prev = _edge(dx, y_sum, "e", DELAY)
             else:
                 prev = out
         assert prev is not None
-        s.terminal(self.y, [prev, (n * COL + LEAD, y_sum)], f"{self.y}[n]", "right",
+        s.terminal(self.y, [prev, (n * COL + LEAD, y_sum)], self.time.label(self.y), "right",
                    self._io_info()[1])
 
     # -- IIR ------------------------------------------------------------------------
 
     def _delay_column(self, cx: float, name: str, ids: str) -> None:
-        """Nodes name[n-k] down a column at cx, a z⁻¹ between each."""
+        """Nodes name[n-k] down a column at cx, a z⁻¹ (or 1/s) between each."""
         s, n = self.sketch, self.c.order
         for k in range(1, n + 1):
             yd = -(k - 0.5) * ROW
             s.wire((cx, -(k - 1) * ROW), _edge(cx, yd, "n", DELAY))
-            s.delay(f"{ids}{k}", cx, yd, f"delay: {_signal(name, k - 1)} → {_signal(name, k)}")
+            s.delay(f"{ids}{k}", cx, yd, self._block_info(name, k))
             s.wire(_edge(cx, yd, "s", DELAY), (cx, -k * ROW), arrow=False)
 
     def _taps(self, cx: float, gx: float, rows: list[int], coeffs: list[Any], key: str,
@@ -407,7 +461,7 @@ class Structure:
             c = -coeffs[k] if negate else coeffs[k]
             s.wire((cx, yk), (gx - d * GAIN[0], yk), arrow=False)
             s.gain(f"{key}{k}", gx, yk, (d, 0), c,
-                   _gain_info(f"{key}{k}", coeffs[k], _signal(signal, k), feedback=negate))
+                   _gain_info(f"{key}{k}", coeffs[k], self._signal(signal, k), feedback=negate))
 
     def _column_chain(self, rows: list[int], gx: float, ax: float, gain_side: int,
                       sums: dict[int, list[tuple[Any, str]]], name: str) -> Top:
@@ -443,19 +497,19 @@ class Structure:
         self._taps(0.0, -SIDE / 2, fb, self.a, "a", "w", negate=True, end=n)
         self._taps(0.0, SIDE / 2, ff, self.b, "b", "w", negate=False, end=n)
         # Left: x and the feedback sum into the top adder, which makes w[n].
-        sums = {k: [(-self.a[k], _signal("w", k))] for k in fb}
+        sums = {k: [(-self.a[k], self._signal("w", k))] for k in fb}
         top = self._column_chain(fb, -SIDE / 2, -SIDE, -1, sums, "partial sum")
         sid = self._next_adder()
-        total = [(_one(), _signal(x, 0))] + [(-self.a[k], _signal("w", k)) for k in fb]
-        s.adder(sid, -SIDE, 0.0, f"adder: w[n] = {_sum_text(total)}")
+        total = [(_one(), self._signal(x, 0))] + [(-self.a[k], self._signal("w", k)) for k in fb]
+        s.adder(sid, -SIDE, 0.0, f"adder: {self._signal('w', 0)} = {_sum_text(total)}")
         s.wire(_exit(top, "n"), _edge(-SIDE, 0.0, "s", ADDER))
         s.wire(_edge(-SIDE, 0.0, "e", ADDER), (0.0, 0.0), arrow=False)
-        s.terminal(x, [(-SIDE - LEAD, 0.0), _edge(-SIDE, 0.0, "w", ADDER)], f"{x}[n]", "left",
+        s.terminal(x, [(-SIDE - LEAD, 0.0), _edge(-SIDE, 0.0, "w", ADDER)], self.time.label(x), "left",
                    self._io_info()[0])
         # Right: the weighted taps sum to y, which leaves at the top row.
-        sums = {k: [(self.b[k], _signal("w", k))] for k in ff}
-        top = self._column_chain(ff, SIDE / 2, SIDE, 1, sums, _signal(y, 0))
-        s.terminal(y, [*_to_row0(top, "e"), (SIDE + LEAD, 0.0)], f"{y}[n]", "right",
+        sums = {k: [(self.b[k], self._signal("w", k))] for k in ff}
+        top = self._column_chain(ff, SIDE / 2, SIDE, 1, sums, self._signal(y, 0))
+        s.terminal(y, [*_to_row0(top, "e"), (SIDE + LEAD, 0.0)], self.time.label(y), "right",
                    self._io_info()[1])
 
     def _direct1(self) -> None:
@@ -469,19 +523,19 @@ class Structure:
         fb = [k for k in range(1, n + 1) if self.a[k] != 0]
         self._taps(cx, cx + SIDE / 2, ff, self.b, "b", x, negate=False, end=n)
         self._taps(cy, cy - SIDE / 2, fb, self.a, "a", y, negate=True, end=n)
-        s.terminal(x, [(cx - LEAD, 0.0), (cx, 0.0)], f"{x}[n]", "left", self._io_info()[0],
+        s.terminal(x, [(cx - LEAD, 0.0), (cx, 0.0)], self.time.label(x), "left", self._io_info()[0],
                    arrow=False)
-        sums = {k: [(self.b[k], _signal(x, k))] for k in ff}
+        sums = {k: [(self.b[k], self._signal(x, k))] for k in ff}
         btop = self._column_chain(ff, cx + SIDE / 2, bx, 1, sums, "partial sum")
-        sums = {k: [(-self.a[k], _signal(y, k))] for k in fb}
+        sums = {k: [(-self.a[k], self._signal(y, k))] for k in fb}
         atop = self._column_chain(fb, cy - SIDE / 2, ax, -1, sums, "partial sum")
         sid = self._next_adder()
-        total = [(self.b[k], _signal(x, k)) for k in ff] + \
-            [(-self.a[k], _signal(y, k)) for k in fb]
-        s.adder(sid, ax, 0.0, f"adder: {_signal(y, 0)} = {_sum_text(total)}")
+        total = [(self.b[k], self._signal(x, k)) for k in ff] + \
+            [(-self.a[k], self._signal(y, k)) for k in fb]
+        s.adder(sid, ax, 0.0, f"adder: {self._signal(y, 0)} = {_sum_text(total)}")
         s.wire(*_to_row0(btop, "e"), _edge(ax, 0.0, "w", ADDER))
         s.wire(_exit(atop, "n"), _edge(ax, 0.0, "s", ADDER))
-        s.terminal(y, [_edge(ax, 0.0, "e", ADDER), (cy + LEAD, 0.0)], f"{y}[n]", "right",
+        s.terminal(y, [_edge(ax, 0.0, "e", ADDER), (cy + LEAD, 0.0)], self.time.label(y), "right",
                    self._io_info()[1])
         s.dot(cy, 0.0)
 
@@ -492,7 +546,7 @@ class Structure:
         lx, rx = -SIDE, SIDE
         ff = [k for k in range(n + 1) if self.b[k] != 0]
         fb = [k for k in range(1, n + 1) if self.a[k] != 0]
-        s.terminal(x, [(lx - LEAD, 0.0), (lx, 0.0), (lx, -max(ff) * ROW)], f"{x}[n]", "left",
+        s.terminal(x, [(lx - LEAD, 0.0), (lx, 0.0), (lx, -max(ff) * ROW)], self.time.label(x), "left",
                    self._io_info()[0], arrow=False)
         self._taps(lx, lx / 2, ff, self.b, "b", x, negate=False, end=max(ff))
         self._taps(rx, rx / 2, fb, self.a, "a", y, negate=True, end=max(fb))
@@ -501,12 +555,12 @@ class Structure:
             yk = -k * ROW
             ins = []
             if k in ff:
-                ins.append(("w", (lx / 2 + GAIN[0], yk), (self.b[k], _signal(x, 0))))
+                ins.append(("w", (lx / 2 + GAIN[0], yk), (self.b[k], self._signal(x, 0))))
             if k in fb:
-                ins.append(("e", (rx / 2 - GAIN[0], yk), (-self.a[k], _signal(y, 0))))
+                ins.append(("e", (rx / 2 - GAIN[0], yk), (-self.a[k], self._signal(y, 0))))
             if below is not None:
-                ins.append(("s", below, (_one(), f"v{k + 1}[n-1]")))
-            name = _signal(y, 0) if k == 0 else f"v{k}[n]"
+                ins.append(("s", below, (_one(), self._signal(f"v{k + 1}", 1))))
+            name = self._signal(y, 0) if k == 0 else self._signal(f"v{k}", 0)
             if len(ins) > 1:
                 sid = self._next_adder()
                 s.adder(sid, 0.0, yk, f"adder: {name} = {_sum_text([t for *_, t in ins])}")
@@ -522,10 +576,10 @@ class Structure:
             if k:
                 yd = -(k - 0.5) * ROW
                 s.wire(out, _edge(0.0, yd, "s", DELAY))
-                s.delay(f"d{k}", 0.0, yd, f"delay: v{k}[n] → v{k}[n-1]")
+                s.delay(f"d{k}", 0.0, yd, self._block_info(f"v{k}", 1))
                 below = _edge(0.0, yd, "n", DELAY)
             else:
-                s.terminal(y, [out, (rx + LEAD, 0.0)], f"{y}[n]", "right", self._io_info()[1])
+                s.terminal(y, [out, (rx + LEAD, 0.0)], self.time.label(y), "right", self._io_info()[1])
         s.dot(rx, 0.0)
         s.wire((rx, 0.0), (rx, -max(fb, default=0) * ROW), arrow=False)
 

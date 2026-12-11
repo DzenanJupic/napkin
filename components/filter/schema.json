@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "filter",
-  "description": "A digital filter structure (FIR, direct forms, transposed) computed from H(z) or its coefficients.",
+  "description": "A digital filter structure (FIR, direct forms, transposed) computed from H(z) or its coefficients; with time: continuous the same structures with integrators from H(s).",
   "type": "object",
   "properties": {
     "kind": {
@@ -19,12 +19,12 @@
         "string",
         "number"
       ],
-      "description": "H(z) in expression syntax, e.g. (1 + z^-1)/(1 - 0.5*z^-1)."
+      "description": "H(z) in expression syntax, e.g. (1 + z^-1)/(1 - 0.5*z^-1); H(s) when time is continuous."
     },
     "b": {
       "type": "array",
       "minItems": 1,
-      "description": "numerator coefficients b0, b1, … (of z^0, z^-1, …): numbers or names",
+      "description": "numerator coefficients b0, b1, … (of z^0, z^-1, …; of s^0, s^-1, … in continuous time): numbers or names",
       "items": {
         "$ref": "#/$defs/coefficient"
       }
@@ -45,6 +45,13 @@
         "transposed"
       ],
       "description": "FIR: direct (default) or transposed; IIR: direct2 (default), direct1 or transposed"
+    },
+    "time": {
+      "enum": [
+        "discrete",
+        "continuous"
+      ],
+      "description": "discrete (default): z^-1 delays, signals x[n]; continuous: 1/s integrators, signals x(t), H in s"
     },
     "input": {
       "$ref": "napkin:plot#/$defs/name",

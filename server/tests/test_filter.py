@@ -6,7 +6,7 @@ import pytest
 
 from napkin.blocks import SpecError
 from napkin.components import COMPONENTS
-from napkin.components.filter import Structure, coefficients
+from napkin.components.filter import Structure, Time, coefficients
 from napkin.theme import Theme
 
 
@@ -53,6 +53,22 @@ def test_fir_forms_and_direct1_ids():
     assert df1["s2"] == "adder: v[n] = u[n] - u[n-1] + 0.8*v[n-1]"
 
 
+def test_continuous_time_integrators_and_differential_equation():
+    c = coefficients({"H": "(s^2 + 2*s - 3)/(s^2 + 4)"}, Time(continuous=True))
+    assert [float(v) for v in c.b] == [1, 2, -3] and [float(v) for v in c.a] == [1, 0, 4]
+    spec = {"b": [1, 2, -3], "a": [1, 0, 4], "time": "continuous"}
+    info = _info(spec)
+    assert info["s1"] == "adder: w(t) = x(t) - 4*∫^2 w(t)"
+    assert info["s3"] == "adder: y(t) = w(t) + 2*∫w(t) - 3*∫^2 w(t)"
+    assert info["d2"] == "integrator: ∫w(t) → ∫^2 w(t)"
+    assert info["y"] == ("output y''(t) = x''(t) + 2*x'(t) - 3*x(t) - 4*y(t); "
+                         "H(s) = (1 + 2*s^-1 - 3*s^-2)/(1 + 4*s^-2)")
+    tex = Structure(spec, Theme()).tex()
+    assert r"$\frac{1}{s}$" in tex and "$x(t)$" in tex and "z^{-1}" not in tex
+    transposed = _info({**spec, "form": "transposed"})
+    assert transposed["s2"] == "adder: v1(t) = 2*x(t) + ∫v2(t)"
+
+
 def test_coefficients_follow_the_decimal_comma():
     tex = Structure({"b": [0.25, 0.5]}, Theme(decimal="comma")).tex()
     assert "0{,}25" in tex and "napkin id=b1" in tex
@@ -70,6 +86,9 @@ def test_coefficients_follow_the_decimal_comma():
     ({"b": [1, 1], "a": [1, 0.5], "form": "direct"},
      "form: an IIR filter takes form direct2, direct1 or transposed"),
     ({"b": [1, 1], "input": "y"}, "output: input and output need different names"),
+    ({"H": "1/(1 + z^-1)", "time": "continuous"}, "H: H does not depend on s"),
+    ({"H": "s", "time": "continuous"}, "H: H is not proper"),
+    ({"b": [1, 1], "time": "analog"}, "time: time is discrete or continuous"),
 ])
 def test_errors_name_the_field(env, spec, message):
     with pytest.raises(SpecError, match=re.escape(message)):

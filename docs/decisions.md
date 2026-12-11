@@ -1099,3 +1099,14 @@ history.
   sketch moves, so a browser renderer would be a second copy to keep in
   step for no gain.
 
+## 2026-12-11: filter in continuous time
+
+- **`time: continuous` on `filter`, not a new kind.** Signals and systems
+  courses draw an analog system as the same direct forms with integrators
+  1/s in place of z⁻¹ (an exam asks for H(s) from such a structure). The
+  structures, the coefficient handling and the click-through sums are the
+  same; only the block, the signal names (x(t), ∫w(t)) and the variable of
+  H change, so a flag keeps one code path. The output gives the
+  differential equation that H(s)·sᴺ yields instead of a difference
+  equation. *Rejected:* `blockdiagram` with 1/s blocks (its main-line
+  layout tangles the feedback and feedforward taps of a direct form).
